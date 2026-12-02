@@ -1,0 +1,822 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[letterpaper,margin=20mm]{geometry}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{20,62,112}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary,
+  pdftitle={Explicit Polynomial and Rankin-Selberg Bounds for the Two-Residue and Twin Jacobsthal Functions},
+  pdfauthor={Alben Weeks}
+}
+
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\scshape Bounds for the Two-Residue and Twin Jacobsthal Functions}
+\fancyhead[R]{\small\scshape A.\ Weeks}
+\fancyfoot[C]{\small\thepage}
+
+\setlength{\parskip}{4.8pt plus 1.8pt minus 1pt}
+\setlength{\parindent}{0pt}
+\emergencystretch=1.5em
+
+\newcommand{\takeaway}[2]{%
+  \vspace{4pt}\noindent\colorbox{primary!7}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{\sloppy%
+      \vspace{4pt}\textbf{\color{primary}#1:}\hspace{0.5em}#2\vspace{4pt}%
+    }%
+  }\vspace{4pt}%
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Twin}{h_2^{\mathrm{twin}}}
+\newcommand{\Sexy}{h_2^{\mathrm{sexy}}}
+\newcommand{\HZM}{h_2^{\mathrm{ZM}}}
+\newcommand{\Jmax}{J_2^{\max}}
+\newcommand{\Codd}{C_2^{\mathrm{odd}}}
+\newcommand{\Cfive}{C_2^{\ge 5}}
+
+\title{\textbf{Explicit Polynomial and Rankin--Selberg Bounds for the\\Two-Residue and Twin Jacobsthal Functions}}
+\author{Alben Weeks\\\small\texttt{weeks.alben@gmail.com}}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For squarefree $m\ge 1$, the paired Jacobsthal function $j_2(m)$ is the least $L\ge 1$ so any $L$ pairs $(a+q,b+q)$ ($1\le q\le L,2\mid b-a$) have one coprime to $m$; set $h_2^{\mathrm{ZM}}(n)=j_2(P_n)$ ($P_n=p_1\cdots p_n$), $h_2^{\mathrm{twin}}(n)=\mathrm{A144311}(n)+1$, $J_2^{\max}(n)=\max_{\omega(m)=n}j_2(m)$, and $C_2^{\ge 5}(r)$ max run covered by $\le 2$ classes mod $r$ primes $\ge 5$. Salazar (arXiv:2611.10059) proved $r(\ln r)^2\ll C_2^{\ge 5}(r),J(r)\ll_\varepsilon r^{4+\varepsilon}$ ineffectively. We prove: (1) 2D Rankin--Selberg sifting gives $h_2^{\mathrm{twin}}(n)\ge 6.11\times 10^{-5}n(\ln n)^4(\ln_3 n)^2/(\ln_2 n)^4$ ($n\ge 10^{25}$), $\ge 1.1910n(\ln n)^2$, and $h_2^{\mathrm{ZM}}(n)\ge 2.3820n(\ln n)^2$ ($n\ge 2$). (2) Wheel, Parseval, and 2D Buchstab--Selberg bounds give $\pi_2(x+y)-\pi_2(x)\le U^{(2)}_{30030}(\lceil y\rceil)$ ($x\ge 5,y>0$), $<16C_{\mathrm{twin}}y/(\ln y-\ln_2 y+C_2)^2$ ($y>2$), and $<16C_{\mathrm{twin}}y/[\ln y(\ln y+A_2^{\mathrm{sh}})]$ ($A_2^{\mathrm{sh}}=12.57\dots 12.80$), yielding Lean-proved global $s=6$ ($z\ge 19$) bounds plus rays to $s=5$ ($\ln z\ge 54$), $9/2$ ($\ge 750$), $137/32$ ($\ge 5.32\times 10^7$), $2187/512$ ($\ge 5.16\times 10^8$), with sharper $277/64$--$5$ and $\ln z\ge 6000$ rows Python-audited ($J_2^{\max}(n)\ll p_n^{2187/512}$). (3) 2D Kuhn--Richert weights give all-$n$ squarefree odd twin $\{P_3,P_4\}$ in $(n^4,(n+1)^4)$, $\{P_4,P_5\}$ in $(n^3,(n+1)^3)$, $\{P_6,P_7\}$ in $(n^2,(n+1)^2)$ ($n\ge 2$) and Oppermann intervals ($n=4,n\ge 7$), shifted $P_3\times P_3$ ($\beta\ge 4.26$), $\{P_2,P_3\}$ ($\beta\ge 4.54$), and Mills constants. (4) $J(k)\ll (k\ln k)^6$ ($898.17(k\ln k)^5$ on $k\le 2000,\ln p_k\ge 54$; Python all $k\ge 2$). (5) $J_2^{\max}(8\dots 13)=270\dots 960$ and $J(1\dots 11)=0,46\dots 362$. Lean~4.19.0 (\texttt{-{}-trust=0}, 74 decls, 12,468 modules) audits all 18 statements at the $s=6$ tier plus rays.
+\end{abstract}
+
+\vspace{2pt}
+\noindent\textbf{2020 Mathematics Subject Classification:} 11N36 (Primary); 11B25, 11N05, 11P32, 11Y70 (Secondary).\par\vspace{2pt}
+\noindent\textbf{Keywords:} Jacobsthal function, twin primes, two-residue sieve, Buchstab--Selberg sieve, Rankin smooth-number method, power-tilted sieve, restricted Goldbach representations.\par\vspace{2pt}
+\noindent\textbf{DOI:} [\texttt{10.5281/zenodo.24376219}] (preprint and Lean~4.19.0 archive, \texttt{Pass~219} / \texttt{Option~A}, 18/18 \texttt{GoalStatements.lean} audited).
+
+\section{Coupled Two-Residue Hierarchy and Recent Sieve Context}
+
+For $m \ge 1$, Jacobsthal's classical function $j_1(m)$ (\href{https://oeis.org/A048669}{OEIS A048669}) is the smallest integer $L \ge 1$ such that every $L$ consecutive integers contain one coprime to $m$ \cite{Jacobsthal1960,Erdos1962}. On primorials $P_n = \prod_{i=1}^n p_i$ ($p_1 = 2, p_2 = 3, \dots$), $h_1(n) = j_1(P_n)$ (\href{https://oeis.org/A048670}{OEIS A048670}) and $C_1(n) = \max_{\omega(m)=n} j_1(m)$ govern maximal gaps in sieved progressions, prime-gap lower bounds, and rational witness windows \cite{Rankin1938,Vaughan1977,Iwaniec1978,Hagedorn2009,Paseman2014,CostelloWatts2015,FordGreenKonyaginMaynardTao2016,ZillerMorack2016,Freiberg2026,Nguyen2026,Zhang2026,Weeks2026,WeeksSubcubic2026,WeeksJacobsthalPoly2026}.
+
+In dimension two, a single translation $x \mapsto x + a$ preserves the intra-prime residue spacing $\Delta_p \equiv v_p - u_p \pmod p$. Allowing $\Delta_p$ to be fixed ($b-a=2h$), sum-pinned ($u_p + v_p \equiv N \pmod p$), or unrestricted organizes the problem into a coupled hierarchy indexed by $n = \omega(m)$ total primes or $r$ odd primes (Table~\ref{tab:lit}).
+
+\begin{table}[!htbp]
+\centering
+\caption{Comparison of asymptotic and explicit bounds for $1$-residue and $2$-residue Jacobsthal and restricted-Goldbach covering functions.}
+\label{tab:lit}
+\vspace{2pt}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{1.95cm}>{\raggedright\arraybackslash}p{3.0cm}@{}}
+\toprule
+Reference & Function / Dim. & Lower / Upper Bound & Constants & Sieve / Analytic Inputs \\
+\midrule
+Rankin (1938); FGKMT (2016); Freiberg (2026) \cite{Rankin1938,FordGreenKonyaginMaynardTao2016,Freiberg2026} & $h_1(n)$ ($\kappa = 1$) & $h_1(n) \gg n\frac{(\ln n)^2\ln_3 n}{\ln_2 n}$ (FGKMT); Freiberg beats Rankin by $\frac{\ln_2 n}{(\ln_3 n)^2}$ & Asymptotic & Maynard--Tao / power-tilted sieve + reserve blocks \\
+Iwaniec (1978) \cite{Iwaniec1978} & $C_1(n)$ ($\kappa = 1$) & $C_1(n) \ll (n \ln n)^2$ & Ineffective & Rosser--Iwaniec linear sieve + shift \\
+Campbell (Aug.\ 2026) \cite{Campbell2026} & Explicit $\kappa = 2$ sieve & Friedlander--Iwaniec $\Lambda^-\Lambda^2$: $s > 7.1852$ & Explicit ($s = 14.66$) & Pre-sieved $\Lambda^-\Lambda^2$, $O(D\ln^8 z)$ \\
+Ziller--Morack (2017) \cite{ZillerMorack2017a,ZillerMorack2017b} & $\HZM(n)$ ($\kappa = 2$) & Exact values for $n \le 21$ & Exact ($n \le 21$) & CRT backtracking computation \\
+Salazar (Nov.\ 2026) \cite{Salazar2026b} & $\Cfive(r), J(k)$ ($\kappa = 2$) & $r\ln^2 r \ll \Cfive(r), J(r) \ll_\varepsilon r^{4+\varepsilon}$; $J(7) \le 2.27\!\times\!10^6$ & Ineffective $O_\varepsilon$ & Diamond--Halberstam + Bombieri--Vinogradov \\
+\textbf{This paper} (Thm.~\ref{thm:lower}) & $\Twin(n), \Cfive(r)$ & $\ge 6.11\!\times\!10^{-5}\,n\frac{(\ln n)^4(\ln_3 n)^2}{(\ln_2 n)^4}$; $\ge 1.191\,n\ln^2 n$ & \textbf{Explicit} ($\forall n$) & 2D Rankin smooth + $\Lambda^2$ cofactor sieve \\
+\textbf{This paper} (Thms.~\ref{thm:cert}--\ref{thm:richert_pairs}) & $\Jmax(n)$, twin $\{P_{r-1},P_r\}$ & $\Jmax \le 1{,}002.80\,p_n^{277/64}$ ($\ll p_n^{2187/512}$); $P_3^2$ $\beta \ge 4.26$, $\{P_2,P_3\}$ $\beta \ge 4.54$ & \textbf{Fully explicit} & 2D Buchstab--Selberg + Kuhn--Richert \\
+\textbf{This paper} (Cor.~\ref{cor:salazar_upper}, Thm.~\ref{thm:salazar_exact}) & Salazar's $J(k)$ & $J(k) \le 898.17\,(k\ln k)^5$; exact $J(1\dots 11)$ ($J(7)=184$) & \textbf{Exact \& explicit} & Colliding-factor bound + set-cover BB \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{definition}[Twin, Sexy, Paired, Two-Residue, and Restricted-Goldbach Functions]\label{def:hierarchy}
+Let $m \ge 1$ be squarefree with $n = \omega(m)$ prime factors, and let $r \ge 0$ and $k \ge 1$.
+\begin{enumerate}
+  \item \textbf{De Polignac, twin, and sexy Jacobsthal functions} $j_2^{(2h)}(m)$: for $h \ge 1$, the least $L \ge 1$ such that every $L$ consecutive integers contain $x$ with $\gcd(x(x+2h), m) = 1$. On primorials we write $\Twin(n) := j_2^{(2)}(P_n) = \text{\href{https://oeis.org/A144311}{A144311}}(n) + 1$ \cite{OEIS_A144311} and $\Sexy(n) := j_2^{(6)}(P_n)$.
+  \item \textbf{Paired Jacobsthal function} $j_2(m)$ \cite{ZillerMorack2017a,ZillerMorack2017b}: the least $L \ge 1$ such that for all $a, b \in \mathbb{Z}$ with $2 \mid (b-a)$, some $q \in \{1, \dots, L\}$ satisfies $\gcd(a+q, m) = \gcd(b+q, m) = 1$ (in general $j_2(m) = j_2(\operatorname{rad}(m))$ for all $m \ge 1$). We write $\HZM(n) := j_2(P_n)$ and $\Jmax(n) := \max_{\omega(m)=n} j_2(m)$.
+  \item \textbf{Odd-prime two-residue covering functions} $\Codd(r)$, $C_2^*(r)$, and $\Cfive(r)$: for any set $\mathcal{Q} = \{q_1, \dots, q_r\}$ of $r$ distinct odd primes, let $\omega_2(\mathcal{Q})$ denote the maximal integer $M \ge 0$ such that $\{0, 1, \dots, M-1\}$ is covered by choosing at most two residue classes modulo each $q \in \mathcal{Q}$ (with $\omega_2(\varnothing) = 0$). Set
+  \[
+    C_2^*(r) := \omega_2(\{3, 5, \dots, p_{r+1}\}), \qquad
+    \Codd(r) := \max_{\substack{|\mathcal{Q}| = r \\ \min\mathcal{Q} \ge 3}} \omega_2(\mathcal{Q}), \qquad
+    \Cfive(r) := \max_{\substack{|\mathcal{S}| = r \\ \min\mathcal{S} \ge 5}} \omega_2(\mathcal{S}).
+  \]
+  \item \textbf{Restricted-Goldbach noncolliding vanishing function} $J(k)$ \cite{Salazar2026a,Salazar2026b}: for even $N = 2n \ge 2$ and squarefree $P$ with $\gcd(P, 6) = 1$, set $g_P(N) := \#\{1 \le h \le n : \gcd(h(N-h), 6P) = 1\}$, let $k(N, P) := \omega\bigl(P / \gcd(P, n)\bigr)$ count noncolliding prime factors, and define
+  \[
+    J(k) := \sup\bigl(\{0\} \cup \{N \ge 26 \text{ even} : g_P(N) = 0 \text{ for some } P \text{ with } k(N, P) \le k\}\bigr).
+  \]
+\end{enumerate}
+\noindent\emph{Notation convention.} Throughout, $P_n = \prod_{i=1}^n p_i$ denotes the $n$-th primorial, whereas $P_r^{\mathrm{odd}}$, $P_r^{\mathrm{sqf,odd}}$, and $\{P_{r-1}, P_r\}$ denote $r$-almost primes (integers with $\Omega(m) \le r$).
+\end{definition}
+
+Ziller and Morack \cite{ZillerMorack2017a,ZillerMorack2017b} computed $\HZM(n)$ for $n \le 21$ ($p_{21} = 73$) and noted that $\HZM(n) < p_n^2 - p_n$ ($n \ge 3$) would imply Goldbach's conjecture and twin primes of every even shift. Very recently, Salazar \cite{Salazar2026b} proved $k(\ln k)^2 \ll J(k) \ll_\varepsilon k^{4+\varepsilon}$ using Bombieri--Vinogradov (rendering the upper constants ineffective) alongside elementary inclusion--exclusion thresholds $N > 2{,}780{,}460$ for $\omega(P) \le 11$ and $J(7) \le 2{,}266{,}290$, while Campbell \cite{Campbell2026}, Freiberg \cite{Freiberg2026}, Li \cite{Li2026}, and Zhang \cite{Zhang2026} developed explicit 2D sieve, power-tilted preliminary sieve, shifted-coprime variance, and Lonely Runner witness techniques that directly inform our dimension-two framework.
+
+\takeaway{Summary of Main Advances}{(1) Propositions~\ref{prop:goldbach_bootstrap} and \ref{prop:brocard_buckets}, Theorem~\ref{thm:lower}, and Remark~\ref{rem:tilted} double the certified Goldbach ceiling ($N \le 9{,}858$ at $n=21$) with explicit single-residue $C_1(n-m)$ bounds \cite{WeeksJacobsthalPoly2026}, prove the explicit bound $\Twin(n) \ge 6.11\times 10^{-5}\,n(\ln n)^4(\ln_3 n)^2/(\ln_2 n)^4$ ($\forall n \ge 10^{25}$), and certify $\Twin(23\dots 30) \ge 1{,}842\dots 2{,}922$ beyond \href{https://oeis.org/A144311}{OEIS A144311}. (2) Proposition~\ref{prop:twin_bt}, Theorems~\ref{thm:cert}--\ref{thm:richert_pairs}, and Corollaries~\ref{cor:salazar_upper}--\ref{cor:almost_prime_pairs} combine the periodic $30{,}030$-wheel envelope $U^{(2)}_{30030}(\lceil y\rceil)$ ($\le 1{,}485$ pairs per period, $\forall x \ge 5$) and $16 C_{\mathrm{twin}} y/(\ln y - \ln_2 y + C_2)^2$ ($y > 2$) with the all-origin quadratic-Fourier $O(y/\ln^2 y)$ bounds $< 16 C_{\mathrm{twin}} y/[\ln y(\ln y + A_2^{\mathrm{sh}})]$ ($x \ge 0$, product shifts $A_2^{\mathrm{sh}} = +10.60\dots+12.80$ on $\ln y \ge 270\dots 32{,}768$ and separately certified squared shifts $+6.26,\allowbreak +6.34,\allowbreak +6.37,\allowbreak +6.399$ on $\ln y \ge 900,\allowbreak 2{,}048,\allowbreak 4{,}096,\allowbreak 32{,}768$ \cite{WeeksTwinBrun2026}), establish (via outward-rounded audits under Theorem~\ref{thm:cert}'s Lean hold) $z \ge 19$ down to $s = 277/64$, $\ln z \ge 6{,}000$ down to $s = 2187/512 = 4.271484375 < 137/32$, and $J(k) \le 898.17\,(k\ln k)^5$ ($\forall k \ge 2$; $\ll (k\ln k)^{2187/512}$), and layer 2D Kuhn--Richert weights to certify all-$n$ squarefree odd $\{P_3, P_4\}$, $\{P_4, P_5\}$, and $\{P_6, P_7\}$ twin pairs plus continuous shifted squarefree $P_3\times P_3$ ($\beta \ge 4.26$) and $\{P_2, P_3\}$ ($\beta \ge 4.54$) pairs and Mills constants. (3) Theorems~\ref{thm:counterexamples}--\ref{thm:salazar_exact} certify exact $\Jmax(8\dots 13) = 270\dots 960$ via $\{5,7,11\}$-wheeled covers ($\Jmax(14) \ge 1{,}092 > 1{,}002$) and exact $J(1\dots 11)$ ($J(7) = 184$, $12{,}316\times$ below $2{,}266{,}290$). The Lean~4.19.0 (\texttt{-{}-trust=0}) archive unconditionally proves $12$ of $18$ statements at full manuscript strength---including Proposition~\ref{prop:goldbach_bootstrap} (\texttt{Overnight~71}), Theorem~\ref{thm:lower}(1)--(2), Lemma~\ref{lem:envelopes}(1)--(3) (\texttt{Pass~212}), Proposition~\ref{prop:twin_bt}(1)--(2) (all $1{,}440$ $510{,}510$-wheel phases and six $C_{2,\mathrm{asymp}}^*(W_0)$ enclosures in \texttt{Overnights~69--71}), and Theorem~\ref{thm:richert_pairs}(2) (\texttt{Pass~190})---plus Corollary~\ref{cor:almost_prime_pairs}(2) (\texttt{Overnight~60}), Theorem~\ref{thm:transfer}'s $O(n^{2187/512})$ bound, high-scale rays at $s = 5$ ($6.88\,z^5$ on $\ln z \ge 54$ and $\ln z < 10.3319$, \texttt{Overnights~76, 84}), $s = 9/2$ ($90\,z^{9/2}$ on $\ln z \ge 750$, $31.40\,z^{9/2}$ on $\ln z \ge 1{,}500$, \texttt{Overnights~82, 87}), $s = 137/32$ ($\ge 53{,}210{,}787$), and $s = 2187/512$ ($\ge 515{,}602{,}114$), Corollary~\ref{cor:salazar_upper}'s $898.17\,(k\ln k)^5$ on $k \le 2{,}000$ and $\ln p_k \ge 54$, Corollary~\ref{cor:almost_prime_pairs}(1)'s $P_6, P_7, P_{10}$ prefixes ($n \le 3.6\times 10^8$, $1.05\times 10^{13}$, $8\times 10^{26}$) and rays ($\ln n \ge 94.5, 144, 297$), and \texttt{Overnight~12}'s exact Richert prefixes. In the \texttt{Option~A} overlays (\texttt{OptionAGlobalS6}, \texttt{OptionAPurePower}, \texttt{OptionAStatements41To46}, \texttt{OptionARichertComplete}), Lean~4.19.0 (\texttt{-{}-trust=0}) unconditionally proves the global $z \ge 19$ $s = 6$ tier ($f_{\mathrm{cert}}(6) = 10^{-6}$, $\rho_{\mathrm{cert}}^-(6) = 2^{390}$, $M_1(6) = 4\times 10^8$) for Theorems~\ref{thm:cert}, \ref{thm:monotonicity_bounds}, \ref{thm:transfer} and Corollary~\ref{cor:salazar_upper} and closes all $1{,}926$ Richert log-boxes plus both prefix gaps for Theorem~\ref{thm:richert_pairs}(1) (and hence Corollary~\ref{cor:almost_prime_pairs}(1) at its full sharp $P_6, P_7, P_{10}$ orders), completing all $18/18$ numbered statements in Lean while Table~\ref{tab:multiexp} and the sharper global $277/64$--$5$ constants are certified by the standalone Python audit.}
+
+\section{Exact CRT Condensation, Applications, and Lower-Bound Barriers}
+
+\begin{proposition}[CRT Equivalence and Exact Modulo-$6$/$3$/$2$ Condensation]\label{prop:crt}
+Let $m \ge 1$ be squarefree.
+\begin{enumerate}
+  \item $j_2(m) - 1$ equals the largest integer $M \ge 0$ covered on $\{1, \dots, M\}$ by residue sets $\mathcal{F}_p \subseteq \mathbb{Z}/p\mathbb{Z}$ ($p \mid m$) satisfying $|\mathcal{F}_2| \le 1$ (if $2 \mid m$) and $|\mathcal{F}_p| \le 2$ for odd $p \mid m$.
+  \item For any finite set $\mathcal{Q}$ of odd primes ($\min\mathcal{Q} \ge 3$) with $Q = \prod_{q \in \mathcal{Q}} q$, $j_2(Q) = \omega_2(\mathcal{Q}) + 1$ and $j_2(2Q) = 2\,\omega_2(\mathcal{Q}) + 2$; in particular, $\HZM(r+1) = 2\,C_2^*(r) + 2$ for all $r \ge 1$.
+  \item For any finite set $\mathcal{S}$ of primes $\ge 5$ with $M_{\mathcal{S}} = \prod_{p \in \mathcal{S}} p$, writing $\omega_2(n) := \omega_2(\{p_3, \dots, p_n\})$ ($n \ge 2$),
+  \[
+    j_2(6 M_{\mathcal{S}}) = 6\bigl(\omega_2(\mathcal{S}) + 1\bigr), \qquad
+    j_2(3 M_{\mathcal{S}}) = 3\bigl(\omega_2(\mathcal{S}) + 1\bigr), \qquad
+    \HZM(n) = 6\bigl(\omega_2(n) + 1\bigr).
+  \]
+  Likewise, $\Twin(n) = 6(\omega_2^{\mathrm{twin}}(n) + 1)$ for $n \ge 2$, where each $p \in \{p_3, \dots, p_n\}$ removes $\{c_p, (c_p + 3^{-1}) \bmod p\}$.
+  \item \textbf{Sexy-shift residue collision ($3 \mid h$):} When $2h = 6k$, $x + 6k \equiv x \pmod 3$ collapses the two forbidden classes modulo $3$ into $0 \pmod 3$, leaving $\{1, 5\} \pmod 6$ of density $1/3$ (twice the twin density $1/6$); empirically, $\Sexy(1 \dots 9) = 2, 4, 8, 28, 32, 56, 78, 114, 130$ vs.\ $\Twin(1 \dots 9) = 2, 6, 12, 30, 42, 66, 108, 150, 204$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (1), $(a,b)$ with $2 \mid (b-a)$ defines $\mathcal{F}_p = \{(-a) \bmod p, (-b) \bmod p\}$ with $|\mathcal{F}_2| = 1$ (if $2 \mid m$) and $|\mathcal{F}_p| \le 2$ for odd $p \mid m$; conversely, CRT lifts any such $\{\mathcal{F}_p\}$ (imposing $a \equiv b \equiv 0 \pmod 2$ if $2 \nmid m$) to $(a,b)$ with $2 \mid (b-a)$. For (2)--(3), if $2 \nmid Q$, (1) gives $j_2(Q) - 1 = \omega_2(\mathcal{Q})$. Adding $2$ covers one parity class and maps $x_k = x_0 + 2k$ bijectively modulo every odd $q \in \mathcal{Q}$, covering at most $2\omega_2(\mathcal{Q}) + 1$ integers, so $j_2(2Q) = 2\omega_2(\mathcal{Q}) + 2$. Similarly, modulo $6$ ($|\mathcal{F}_2| = 1, |\mathcal{F}_3| = 2$) or modulo $3$ ($|\mathcal{F}_3| = 2$) leaves one class uncovered, stretching $\omega_2(\mathcal{S})$ to $6\omega_2(\mathcal{S}) + 5$ and $3\omega_2(\mathcal{S}) + 2$. For $\Twin(n)$, $x + 1 = 6k$ gives $p \mid (6k-1)(6k+1) \iff k \equiv \pm 6^{-1} \pmod p$, of spacing $3^{-1} \pmod p$. For (4), $\gcd(x(x+6k), 6) = \gcd(x^2, 6) = 1 \iff x \equiv 1, 5 \pmod 6$.
+\end{proof}
+
+\begin{corollary}[Five-Problem Unification: Paired Shifts, Goldbach, Quadratics, Lonely Runner, and Brocard--\texorpdfstring{D\k{a}browski}{Dabrowski} Halos]\label{cor:applications}
+Let $r \ge 0$ and $n \ge 1$.
+\begin{enumerate}
+  \item \textbf{De Polignac shifts and paired progressions:} Every $m$ with $\omega(m) = n$ and nonzero even shift $2h$ satisfies $j_2^{(2h)}(m) \le j_2(m) \le \Jmax(n)$ (and $j_2(2Q) \le 2\,\Codd(r) + 2$ when $Q$ has $r$ odd prime factors).
+  \item \textbf{Restricted Goldbach nonvanishing and linear multiplicity lower bound:} Let $P$ be a product of $r$ distinct primes $\ge 5$. Every even integer $N \ge 2$ satisfies
+  \[
+    g_P(N) \;\ge\; \left\lceil \frac{\max\bigl(0,\, N - 6\,\Cfive(r) - 4\bigr)}{12\,\Cfive(r) + 12} \right\rceil;
+  \]
+  in particular, $g_P(N) \ge 1$ for all even $N \ge 6\,\Cfive(r) + 6$ (sharp at $r = 0$: $g_1(4) = 0, g_1(6) = 1$; and $r = 1$: $g_5(16) = 0, g_5(18) = 2$).
+  \item \textbf{Monic quadratics:} For any monic $f(x) = x^2 + cx + d \in \mathbb{Z}[x]$, any product $Q$ of $r$ distinct odd primes, and any arithmetic progression $x_0 + s k$ with $\gcd(s, Q) = 1$, every $\Codd(r) + 1$ consecutive terms contain $x$ with $\gcd(f(x), Q) = 1$ (within $2\,\Codd(r) + 2$ consecutive integers modulo $2Q$ whenever $f$ takes an odd value).
+  \item \textbf{Simultaneous rational-denominator witnesses for Lonely Runner speed deletions:} Extending Zhang's rational-witness criterion \cite[Thm.~2.9 \& Cor.~2.10]{Zhang2026}, for any $1 \le r_1 < r_2 \le n - 2$ with $2 \mid (r_2 - r_1)$ and radical $m = \operatorname{rad}(r_1 r_2)$ ($\omega(m) = \nu$), if $n - r_2 - 2 \ge \Jmax(\nu)$, then $\{r_2 + 1, \dots, n - 2\}$ contains $q$ satisfying $\gcd(q - r_1, r_1) = \gcd(q - r_2, r_2) = 1$. In particular, polynomial bounds on $\Jmax(\nu)$ replace Kanold-type $2^\nu$ losses \cite[Question~8.4]{Zhang2026} by $O((\ln n)^s)$ margins for paired runner deletions.
+  \item \textbf{Brocard--D\k{a}browski smooth-pair coprime escape:} In Brocard's equation $k! + 1 = m^2 \iff k! = (m-1)(m+1)$ and its shifted analogue $k! + u^2 = m^2 \iff k! = (m-u)(m+u)$ ($u \ge 1$), $(m-u)(m+u)$ splits $k!$ into two $k$-smooth factors supported on $P_{\pi(k)} = \operatorname{rad}(k!)$. Around any $m \in \mathbb{Z}$, every $\Twin(\pi(k))$ consecutive integers (for $u = 1$) and every $\Jmax(\pi(k))$ consecutive integers (for any $u \ge 1$) contain $m'$ with $\gcd((m'-u)(m'+u),\, k!) = 1$ (bounded unconditionally by $\min\bigl\{K_{\mathrm{prim}}(s) k^s,\, K_{\mathrm{pure}}(s)(\frac{2k}{\ln k + c_{\mathrm{BT}}})^s\bigr\}$ with $c_{\mathrm{BT}} = 2.4225$ for $k > 50$ and $2.435468$ for $k \ge 1.5\times 10^{14}$ via Theorem~\ref{thm:transfer} and \cite{WeeksBrunTitchmarsh2026}).
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+Part (1) is immediate from Proposition~\ref{prop:crt}(2). For (2), let $0 < x_1 < \dots < x_S < N$ list all $x \in \{1, \dots, N-1\}$ with $\gcd(x(N-x), 6P) = 1$, so $2\,g_P(N) \ge S$. Since $0$ and $N$ also fail coprimality to $6P$, $\{0, \dots, x_1 - 1\}$ and $\{x_S + 1, \dots, N\}$ have length $\le j_2(6P) - 1 \le 6\,\Cfive(r) + 5$ (or $\{0, \dots, N\}$ has length $N + 1 \le 6\,\Cfive(r) + 5$ if $S = 0$), while each interior gap satisfies $x_{i+1} - x_i \le 6\,\Cfive(r) + 6$; summing gives $N \le S(6\,\Cfive(r) + 6) + 6\,\Cfive(r) + 4$. For (3), since $f$ is monic and $\gcd(s, q) = 1$, $f(x_0 + s k) \equiv 0 \pmod q$ has at most two roots modulo each $q \mid Q$ (taking stride $s = 2$ on an odd-value parity class gives $2\,\Codd(r) + 2$ modulo $2Q$). For (4), writing $q = r_2 + t$ ($1 \le t \le n - r_2 - 2$) gives $\gcd(q - r_i, r_i) = \gcd((r_2 - r_i) + t, r_i)$, which is simultaneously $1$ whenever $\gcd((r_2 - r_1) + t, m) = \gcd(t, m) = 1$; since $2 \mid (r_2 - r_1)$, such $t \le \Jmax(\nu)$ exists. Part (5) follows immediately from $\operatorname{rad}(k!) = P_{\pi(k)}$ and Definition~\ref{def:hierarchy}(1)--(2) with even shift $2u$.
+\end{proof}
+
+\begin{proposition}[Midpoint-Centered and Mixed $(2, 1)$-Residue Goldbach Bootstrap]\label{prop:goldbach_bootstrap}
+Let $n \ge 1$. For $1 \le m \le n$, let $h_{2,1}(m, n)$ denote the least integer $L \ge 1$ such that every $L$ consecutive integers contain $x$ avoiding at most one residue class modulo $2$, at most two modulo each $p_2, \dots, p_m$, and at most one modulo each $p_{m+1}, \dots, p_n$ (so $h_{2,1}(1, n) = h_1(n)$ and $h_{2,1}(n, n) = \HZM(n)$).
+\begin{enumerate}
+  \item \textbf{Midpoint-centered range doubling and balanced prime pairs:} Every even integer $N$ satisfying $\HZM(n) + 4 \le N \le 2\,p_{n+1}^2 - \HZM(n) - 2$ admits a Goldbach prime partition $N = p + q$ with $|p - q| \le \HZM(n)$ (and total prime-pair multiplicity $G(N) \ge \bigl\lceil \frac{1}{2}\bigl\lfloor \frac{\min(N-3,\, 2p_{n+1}^2 - N - 1)}{\HZM(n)} \bigr\rfloor \bigr\rceil$). At $n = 21$ ($p_{22} = 79$, $\HZM(21) = 2{,}622$), this extends the certified ceiling of \cite{ZillerMorack2017b} from $N \le 6{,}240$ to $N \le 9{,}858$, and weakens the sufficient condition for Goldbach's conjecture across all $N \ge 6$ from $\HZM(n) < p_n^2 - p_n$ to $\HZM(n) + \HZM(n+1) \le 2\,p_{n+1}^2 - 6$ ($n \ge 1$).
+  \item \textbf{Asymmetric $p^2$-cutoff bootstrap:} Whenever $1 \le m \le n$ satisfies $h_{2,1}(m, n) + 1 < p_{m+1}^2$, every even $N \in [h_{2,1}(m, n) + 4,\, p_{n+1}^2 + 1]$ has a Goldbach prime partition $N = p + q$ with $\min(p, q) \le h_{2,1}(m, n) + 1$. Across $2 \le n \le 12$, the least valid cores $m^*(2\dots 12) = 1,\allowbreak 1,\allowbreak 2,\allowbreak 3,\allowbreak 4,\allowbreak 4,\allowbreak 5,\allowbreak 6,\allowbreak 6,\allowbreak 7,\allowbreak 8$ give $h_{2,1}(m^*(n), n) = 4,\allowbreak 6,\allowbreak 18,\allowbreak 30,\allowbreak 66,\allowbreak 90,\allowbreak 150,\allowbreak 228,\allowbreak 258,\allowbreak 342,\allowbreak 450$ vs.\ $\HZM(2\dots 12) = 6,\allowbreak 18,\allowbreak 30,\allowbreak 66,\allowbreak 150,\allowbreak 192,\allowbreak 258,\allowbreak 366,\allowbreak 450,\allowbreak 570,\allowbreak 708$, reducing $\HZM(n)$ by between $1/3$ ($n = 2$) and $2/3$ ($n = 3$) ($43/118$ to $2/3$ across $3 \le n \le 12$) and certifying every even $N \in [4, 1{,}682]$ with $\min(p, q) \le 451$ (and $N \in [4, 2{,}652]$ with $|p - q| \le 708$ via (1)) in Lean~4.19.0 \texttt{Pass~87}.
+  \item \textbf{Explicit pre-sieved sub-quadratic-log collapse in $n$:} For all $1 \le m < n$, writing $R_m = \prod_{i=2}^m (p_i - 2)$ and $r = n - m$, we have $h_{2,1}(m, n) \le P_m\,j_1(P_n / P_m) - R_m + 1 \le P_m\,C_1(r) - R_m + 1$. On arbitrary shifted prime bands $M_{X,Y} := \prod_{X < p \le X+Y} p$ ($X \ge 0, Y > 1$), the wheeled Brun--Titchmarsh shift $L_{\mathrm{BT}} := \ln Y + c_{\mathrm{BT}}$ holds unconditionally with $c_{\mathrm{BT}} = \frac{5}{2}-\ln 5$ ($Y > 1$), $2.4225$ ($Y > 50$), $2.435468$ ($Y \ge 1.5\times 10^{14}$), $2.439$ ($[4\times 10^{14}, 10^{48}]$), and $2.4399$ ($[10^{16}, 10^{48}]$), backed by the $201$-bin envelope $\eta_{W_0} \le 5.25\times 10^{-8}$ in \texttt{BrunTitchmarsh.\allowbreak SiblingExports50} (\texttt{Pass~53}) \cite{WeeksBrunTitchmarsh2026} and the unconditional Euler-cell zero bounds of \cite{WeeksZeta2026}.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (1), since $N$ and $\HZM(n)$ are even, $I_{\mathrm{mid}} = \bigl\{\frac{N - \HZM(n)}{2}, \dots, \frac{N + \HZM(n)}{2} - 1\bigr\}$ has length $\HZM(n)$; by Proposition~\ref{prop:crt}(1), some $x \in I_{\mathrm{mid}}$ satisfies $\gcd(x(N-x), P_n) = 1$, and $2 \le \frac{N - \HZM(n)}{2} \le x, N-x \le \frac{N + \HZM(n)}{2} < p_{n+1}^2$ forces both $x$ and $N - x$ to be prime (tiling $\{2, \dots, N-2\} \cap \{N - p_{n+1}^2 + 1, \dots, p_{n+1}^2 - 1\}$ into disjoint $\HZM(n)$-blocks gives the $G(N)$ bound). For (2), applying $h_{2,1}(m, n)$ to $I = \{2, \dots, h_{2,1}(m, n) + 1\}$ yields $x \in I$ with $\gcd(x, P_m) = 1$ and $\gcd(N - x, P_n) = 1$: since $2 \le x < p_{m+1}^2$, $x$ is prime (retaining prime self-hits $x = p_j$ for $m < j \le n$ that $\gcd(x, P_n) = 1$ discards), while $3 \le N - x < p_{n+1}^2$ forces $N - x$ to be prime. For (3), at least $R_m = \prod_{i=2}^m(p_i - 2) \ge 1$ residue classes modulo $P_m$ avoid the $p_1, \dots, p_m$ obstructions; within any $P_m - R_m + 1$ consecutive integers some uncovered class $x_0 \bmod P_m$ appears, and across $C_1(n - m)$ consecutive steps $x_0 + P_m t$ each prime $p_{m+1}, \dots, p_n$ forbids at most one class of $t$ modulo $p_j$, leaving a survivor within $P_m\,C_1(n-m) - R_m + 1$ integers.
+\end{proof}
+
+\begin{remark}[Companion $1$-Dimensional $C_1(r)$ and $j_1(M_{X,Y})$ Constants]\label{rem:c1_companion}
+In Proposition~\ref{prop:goldbach_bootstrap}(3), the $1$-dimensional Jacobsthal bounds are supplied externally by the companion monograph \cite{WeeksJacobsthalPoly2026} rather than re-proved inside \texttt{TwinJacobsthal}: $C_1(r) = h_1(r)$ is exact for $1 \le r \le 23$ \cite{HajduSaradha2012} and satisfies $C_1(r) \le \min\bigl\{2r^3,\allowbreak\; 2.57\,r^{5/2},\allowbreak\; 12.96\,r^{9/4},\allowbreak\; 20.82\,r^{11/5},\allowbreak\; 0.74\,r^{11/5}(\ln(r+2))^{17/10}\,[r \ge 2],\allowbreak\; 8.85\,r^{201/100}(\ln(r+2))^{151/100},\allowbreak\; 70.22\,r^{201/100}(\ln(r+2))^{63/50}\bigr\}$ for all $r \ge 1$ \cite[Thm.~1.1 \& Cors.~1.3--1.4]{WeeksJacobsthalPoly2026}, while substituting $L_{\mathrm{BT}} = \ln Y + c_{\mathrm{BT}}$ from \texttt{BrunTitchmarsh.\allowbreak SiblingExports50} (\texttt{Pass~53}) \cite{WeeksBrunTitchmarsh2026} eliminates $\ln_2^+ Y$ via $j_1(M_{X,Y}) \le \min\bigl\{10.88\,Y^{41/20}/\sqrt{L_{\mathrm{BT}}},\allowbreak\; 35.62\,Y^{201/100}/\sqrt{L_{\mathrm{BT}}},\allowbreak\; 72.45\,Y^{41/20}/L_{\mathrm{BT}}^{3/4},\allowbreak\; 282.81\,Y^{2+\min(1/100,\psi)}/L_{\mathrm{BT}}^{3/4}\bigr\}$ \cite[Cor.~1.6(1)]{WeeksJacobsthalPoly2026} (refining \cite{Iwaniec1978}).
+\end{remark}
+
+Write $\ln_2 x = \ln\ln x$ and $\ln_3 x = \ln\ln\ln x$. We next prove both explicit all-$n$ $\Omega(n(\ln n)^2)$ lower bounds and a dimension-two Rankin--Selberg smooth-number theorem raising the asymptotic lower bound by nearly $(\ln n)^2$ over \cite{Salazar2026b}.
+
+\begin{theorem}[Explicit First-Moment and 2D Rankin--Selberg Lower Bounds]\label{thm:lower}\leavevmode
+\begin{enumerate}
+  \item \textbf{Explicit non-asymptotic bounds ($\forall n, r \ge 2$):} For every integer $n \ge 3$, setting $V_{\ge 5}(p_k^+) = \prod_{j=3}^k(1 - 2/p_j)$ gives
+  \begin{gather*}
+    \Twin(n) \ge \max_{2 \le k < n} 6\left\lceil\frac{n - k + 1}{V_{\ge 5}(p_k^+)}\right\rceil \ge 1.1910\,n(\ln n)^2, \\
+    \HZM(n) \ge \max_{2 \le k < n} 6\left\lceil\frac{2(n - k) + 1}{V_{\ge 5}(p_k^+)}\right\rceil \ge 2.3820\,n(\ln n)^2,
+  \end{gather*}
+  and together with $\Twin(2) = \HZM(2) = 6$, the lower bounds $1.1910\,n(\ln n)^2$ and $2.3820\,n(\ln n)^2$ hold for all $n \ge 2$ (yielding $C_2^*(r) \ge 1.1910\,r(\ln r)^2 - 1$ and $\Cfive(r) \ge 0.3970\,r(\ln r)^2 - 1$ for all $r \ge 2$).
+  \item \textbf{Explicit and asymptotic 2D Rankin--Selberg bounds:} As $n, r \to \infty$, $\Twin(n),\allowbreak\, \HZM(n),\allowbreak\, \Jmax(n) \gg n\,\frac{(\ln n)^4 (\ln_3 n)^2}{(\ln_2 n)^4}$ and $C_2^*(r),\allowbreak\, \Codd(r),\allowbreak\, \Cfive(r) \gg r\,\frac{(\ln r)^4 (\ln_3 r)^2}{(\ln_2 r)^4}$. Explicitly, for all $n, r \ge 10^{25}$,
+  \begin{gather*}
+    \Twin(n) \ge 6.11 \times 10^{-5}\,n\,\frac{(\ln n)^4 (\ln_3 n)^2}{(\ln_2 n)^4}, \qquad
+    \HZM(n) \ge 1.22 \times 10^{-4}\,n\,\frac{(\ln n)^4 (\ln_3 n)^2}{(\ln_2 n)^4}, \\
+    \Cfive(r) \ge 1.01 \times 10^{-5}\,r\,\frac{(\ln r)^4 (\ln_3 r)^2}{(\ln_2 r)^4}.
+  \end{gather*}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Fix $2 \le k < n$ and $M \ge 0$ on the condensed progression $\{0, \dots, M-1\}$ (Proposition~\ref{prop:crt}(3)). Averaging uniformly over translations modulo $P_k / 6$ gives expected survivor count $M\,V_{\ge 5}(p_k^+)$, so whenever $M\,V_{\ge 5}(p_k^+) < n - k + 1$ some translation leaves $\le n - k$ survivors, which the remaining primes $p_{k+1}, \dots, p_n$ cover via one twin-chord endpoint per prime, giving $\Twin(n) \ge 6\lceil(n - k + 1)/V_{\ge 5}(p_k^+)\rceil$. For $\HZM(n)$ on the condensed progression, $n - k$ primes eliminate any $\le 2(n - k)$ survivors via two chosen classes per prime. Direct evaluation checks $2 \le n \le 5{,}000$; for $n \ge 5{,}001$, $k = \lfloor n/2\rfloor$ gives $p_k > k\ln k > n$ and $V_{\ge 5}(p_k^+) < 2.518824/(\ln n)^2$ by Lemma~\ref{lem:envelopes}(1), yielding $3/2.518824 > 1.1910$ (and in Lean~4.19.0 \texttt{Pass~87}, a quarter-index split $k = \lfloor n/4\rfloor$ with $V(z)\ln^2 z \le \frac{15}{4}$ proves $1.2\,n(\ln n)^2$ and $2.4\,n(\ln n)^2$ for $n \ge 4{,}096$ plus $1.1910$ and $2.3820$ across all $n \ge 2$ without Lemma~\ref{lem:envelopes}(1)'s finite bridge).
+
+(2) Put $k = \lfloor n/2\rfloor$, $x_1 = p_k$, $L_1 = \ln x_1$, $L_2 = \ln L_1$, and $L_3 = \ln L_2$. For $n \ge 10^{25}$, $k \ge 5\times 10^{24}$ gives $L_1 > 60.96$ \cite{Dusart2010}, $\ln y := \frac{L_1 L_3}{4 L_2} > \ln 19$, and exact reserve count $n - k = \lceil n/2\rceil$ in $(x_1, p_n]$. Set $U = \lfloor c_0\,x_1 L_1^3 L_3^2 / L_2^4\rfloor$ with $c_0 = 1.24 \times 10^{-4}$ and $W = (U+2)/x_1$. Let $T = \{u \in \{1, \dots, U\} : \gcd(u(u+2), \prod_{y < p \le x_1} p) = 1\}$, fix $x_0 \equiv 0 \pmod{\prod_{y < p \le x_1} p}$, and average $x_0 \bmod P(y)$ to leave $\le |T|\,V_{\mathrm{twin}}(y^+)$ survivors, where $V_{\mathrm{twin}}(y^+) = \frac{1}{6}V_{\ge 5}(y^+) \le \frac{2.518824}{6(\ln y)^2}$ by Lemma~\ref{lem:envelopes}(1).
+
+Since $U + 2 < x_1^2$, every $u \in T$ either has a $y$-smooth member in $\{u, u+2\}$ or writes $u = m_1 q_1$, $u + 2 = m_2 q_2$ ($1 \le m_1, m_2 \le W$; $q_1, q_2 > x_1$ prime; $g = \gcd(m_1, m_2) \in \{1, 2\}$ by parity, $m_i = g a_i$, $\gcd(a_1, a_2) = 1$). At $\sigma = 1 - \frac{\eta}{\ln y}$ with $\eta = \frac{3}{4}L_3$ ($\sigma > \frac{2}{3}$, avoiding $\ln_4 x$), convexity $e^{\eta t} \le 1 + (e^\eta - 1)t$ on $t = \frac{\ln p}{\ln y} \in [0, 1]$ and $\sum_{p \le y}\frac{\ln p}{p} < \ln y$ ($\forall y \ge 2$, via direct check $\le 50{,}000$ and \cite[Thm.~6]{RosserSchoenfeld1962}; in Lean~4.19.0 \texttt{Pass~87}, $\sum_{p \le y}\frac{\ln p}{p} \le \ln y - \frac{11}{100}$ for $y \ge 1{,}024$ and $B(\frac{2}{3}) \le 12$ already compile the unconditional smooth-survivor assembly \texttt{RankinSmoothExplicit} without \cite{RosserSchoenfeld1962}, while \texttt{RankinEulerCorrection} separates $B(\frac{2}{3}) > 1$ from the prime log-Euler remainder $E(y, \sigma) := \ln\prod_{p \le y}(1 - p^{-\sigma})^{-1} - \sum_{p \le y} p^{-\sigma} \le E(y, \frac{2}{3}) \le \frac{828{,}343{,}754{,}806{,}109}{10^{15}} < 0.828343755 < 0.87$ across $1{,}229$ primes $\le 10^4$, $384$ prime blocks $\le 3.002\times 10^6$, and $16$ dyadic $+969/400$ Stieltjes steps, closing the $[600, \infty)$ ray at $\frac{8911}{10000} < 0.892$) yield $\sum_{p \le y} p^{-\sigma} < \sum_{p \le y}\frac{1}{p} + e^\eta - 1$, bounding smooth pairs by $2\Psi(U+2, y) \le 2(U+2)(\ln y)\exp\bigl(-\eta\frac{\ln(U+2)}{\ln y} + L_2^{3/4} + 1.1844\bigr)$. For each cofactor pair $(a_1, a_2)$, $a_1 q_1 + (2/g) = a_2 q_2$ parametrizes $\le \frac{U}{g a_1 a_2} + 1$ steps coprime to $P^* = \prod_{5 \le p < \xi_0,\, p \nmid a_1 a_2} p$ ($\xi_0 = x_1^{1/3}$). Since $Q_6(\xi_0; P^*) \le Q_6(\xi_0)$ and $G_2(\xi_0) \le H_5(a_1 a_2)\,G_2(\xi_0; P^*)$ with $H_5(m) = \prod_{p \mid m,\, p \ge 5}\frac{p}{p-2}$ and $\sum_{1 \le a \le X} \frac{H_5(a)}{a} \le \Sigma_H(\ln X + 1)$ ($\Sigma_H = \prod_{p \ge 5}\bigl(1 + \frac{2}{p(p-2)}\bigr) \le 1.284443$, while $\sum_{1 \le a \le X} H_5(a)^2 \le \Sigma_{H,2} X$ with $\Sigma_{H,2} = \prod_{p \ge 5}\bigl(1 + \frac{4p-4}{p(p-2)^2}\bigr) \le 1.7877$ controls the squared deletion factor in $R_0^+$), Lemma~\ref{lem:selberg_decay}(1) and Lemma~\ref{lem:envelopes}(2)--(3) certify $|T|\,V_{\mathrm{twin}}(y^+) < 0.892\,(n/2) < \lceil n/2\rceil$ across $1{,}998$ \texttt{DecIV} log-boxes on $[\ln(10^{25}), 600]$ and the $[600, \infty)$ analytic ray in \texttt{anc/twin\_jacobsthal\_richert\_rankin\_audit.py}, giving $\Twin(n) > U \ge 6.11 \times 10^{-5}\,n\frac{(\ln n)^4(\ln_3 n)^2}{(\ln_2 n)^4}$ (and $2\times$ larger for $\HZM(n)$ via two chosen classes per reserve prime; in Lean~4.19.0 \texttt{Passes~178--186}, kernel-checked $1{,}998$ single/doubled rational boxes on $[\ln(10^{25}), 600]$, $\eta = \ln_3 x_1$ ray \texttt{rankin\_\allowbreak ray\_\allowbreak smooth\_\allowbreak stronger}, \texttt{rankin\_\allowbreak euler\_\allowbreak correction\_\allowbreak le} $\le \frac{429}{500}$, and $\bmod\text{-}30$ cofactor tails \texttt{rankin\_\allowbreak euler\_\allowbreak constants} $\frac{12845}{10000}, \frac{17877}{10000}$ unconditionally prove \texttt{Pass185.\allowbreak rankin\_\allowbreak jacobsthal\_\allowbreak scaled\_\allowbreak unconditional}, \texttt{Pass186.\allowbreak rankin\_\allowbreak paired\_\allowbreak scaled\_\allowbreak unconditional} at $\frac{1222}{10^7} > 1.22\times 10^{-4}$, and \texttt{Pass186.\allowbreak rankin\_\allowbreak cover\_\allowbreak ge\_\allowbreak five\_\allowbreak lower\_\allowbreak bound} across all $n, r \ge 10^{25}$).
+\end{proof}
+
+\begin{remark}[Double-Composite Block-Covering Barrier for 2D Power-Tilted Sieves]\label{rem:tilted}
+In dimension one, Freiberg \cite{Freiberg2026} recently gave a clean account of the power-tilted preliminary sieve on $(w, x/2]$ ($w = (\ln x)^{200}$), replacing uniform CRT expectation by tilted probabilities $\beta_p = \frac{(p-1)p^{-\tau}}{p - 1 + p^{-\tau}}$ ($\tau = t/\ln x$) and covering surviving prime slots in reserve blocks of length $K \asymp \frac{\ln x}{\ln_2 x}$ (where second-moment concentration forces $\prod_{p \in B} p = x^{o(1)}$ and limits total block capacity across $\mathcal{R} \subseteq (x/2, x]$ to $\#\mathcal{R}\cdot K \asymp \frac{x}{\ln_2 x}$). In dimension two ($\beta_p = \frac{(p-1)p^{-\tau}}{p - 2 + 2p^{-\tau}}$), twin-prime pairs enjoy survival $\asymp (\tau \ln w)^2 \asymp \frac{t^2(\ln_2 x)^2}{(\ln x)^2}$, whereas double-composite pairs $(C, C)$ ($C$ free of primes $\le w$, mirroring the 2D survivor correlation in \cite{Li2026}) have preliminary count $\asymp \frac{U}{(\ln_2 x)^2}$ and tilted survival $\asymp \frac{t^2(\ln_2 x)^2}{(\ln x)^2}e^{-2t}$, leaving $\asymp U\frac{t^2 e^{-2t}}{(\ln x)^2}$ expected double-composite survivors. Balancing $U\frac{t^2 e^{-2t}}{(\ln x)^2} \ll \frac{x}{\ln_2 x}$ against $U \gg x\frac{(\ln x)^3(\ln_3 x)^2}{(\ln_2 x)^4}$ forces $e^{2t}/t^2 \gg \frac{\ln x\,(\ln_3 x)^2}{(\ln_2 x)^3}$, i.e.\ $2t \ge (1 - o(1))\ln_2 x$, collapsing the twin-prime gain back to Theorem~\ref{thm:lower}(2); only multidimensional Maynard--Tao weights \cite{FordGreenKonyaginMaynardTao2016} overcome this barrier.
+\end{remark}
+
+\begin{proposition}[Coprime Two-Bucket Origin-Pinning and Constructive Lower Bounds Beyond \texorpdfstring{\href{https://oeis.org/A144311}{OEIS A144311}}{OEIS A144311}]\label{prop:brocard_buckets}
+Let $2 \le k < n$, partition $\{3, 5, \dots, p_k\}$ into two coprime products $Q_1 Q_2 = P_k / 2$ ($\gcd(Q_1, Q_2) = 1$, inspired by the coprime bucket factorization of $k! = (m-1)(m+1)$), and choose $x_0 \in \mathbb{Z}$ with $x_0 \equiv 0 \pmod{2 Q_1}$ and $x_0 + 2 \equiv 0 \pmod{Q_2}$.
+\begin{enumerate}
+  \item \textbf{Composite-free symmetric core:} For every offset $d \in \mathbb{Z}$, $2 \mid (x_0 + d)$ eliminates all even $d$, while for every odd $s$ with $|s| < p_{k+1}^2$, $\gcd(s, P_k / 2) > 1$ implies $\gcd(s, Q_1) > 1$ or $\gcd(s, Q_2) > 1$, eliminating \textbf{every} composite odd offset in $(-p_{k+1}^2, p_{k+1}^2)$. Only $s \in \{\pm 1\}$ and signed primes $s = \pm q$ ($p_{k+1} \le q < p_{k+1}^2$) satisfying $\gcd(s + 2, Q_1) = \gcd(s - 2, Q_2) = 1$ survive before assigning $x_0 \bmod p_j$ ($k < j \le n$).
+  \item \textbf{Explicit witnesses beyond \href{https://oeis.org/A144311}{OEIS A144311} ($23 \le n \le 30$):} Warm-starting parallel Simulated Annealing on the condensed wheel $y \in \{0, \dots, M-1\}$ ($X_0 \equiv 0 \pmod 6$, $X_0 \equiv -(6 r_i + 7) \pmod{p_{i+2}}$) from two-bucket splits recovers the exact frontier $\Twin(22) = 1{,}710$ ($\mathrm{A144311}(22) = 1{,}709$ \cite{OEIS_A144311}) and certifies the new constructive lower bounds $\Twin(23\dots 30) \ge 1{,}842,\allowbreak 1{,}944,\allowbreak 2{,}058,\allowbreak 2{,}238,\allowbreak 2{,}436,\allowbreak 2{,}538,\allowbreak 2{,}754,\allowbreak 2{,}922$ in Table~\ref{tab:a144311_ext} ($4.23\times$--$4.51\times$ above Theorem~\ref{thm:lower}(1), and kernel-verified in Lean~4.19.0 \texttt{Pass~87}).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (1), if $d$ is even then $2 \mid (x_0 + d)$. If $s$ is odd, $x_0 + s \equiv s \pmod{Q_1}$ and $(x_0 + s) + 2 = (x_0 + 2) + s \equiv s \pmod{Q_2}$, so $\gcd(s, Q_1 Q_2) > 1$ forces $\gcd((x_0+s)(x_0+s+2), P_k) > 1$; since $|s| < p_{k+1}^2$ is odd, every composite $s$ has a prime factor in $\{3, \dots, p_k\}$ and is eliminated, while $(x_0 + s) + 2 \equiv s + 2 \pmod{Q_1}$ and $x_0 + s \equiv s - 2 \pmod{Q_2}$ impose the secondary conditions. For (2), under $X_0 \equiv 0 \pmod 6$ and $X_0 \equiv -(6r_i + 7) \pmod{p_{i+2}}$, every $q \in \{0, \dots, 6M+4\}$ with $q \not\equiv 5 \pmod 6$ satisfies $\gcd((X_0+q)(X_0+q+2), 6) > 1$, while $q = 6y + 5$ ($0 \le y < M$) satisfies $X_0 + q + 2 \equiv 6(y - r_i) \pmod{p_{i+2}}$ and $X_0 + q \equiv 6(y - r_i - 3^{-1}) \pmod{p_{i+2}}$; \texttt{twin\_jacobsthal\_prototype.py} verifies $\gcd((X_0+q)(X_0+q+2), P_n) > 1$ directly across all $0 \le q \le 6M+4$ for Table~\ref{tab:a144311_ext}.
+\end{proof}
+
+\begin{table}[!htbp]
+\centering
+\caption{Constructive lower bounds for $\Twin(n)$ and $\mathrm{A144311}(n) = \Twin(n) - 1$ beyond the \href{https://oeis.org/A144311}{OEIS A144311} frontier $n = 22$, certified by condensed residue vectors $r = (r_1, \dots, r_{n-2})$ on $\{5, \dots, p_n\}$ ($X_0 \equiv 0 \pmod 6$, $X_0 \equiv -(6r_i+7) \pmod{p_{i+2}}$).}
+\label{tab:a144311_ext}
+\vspace{2pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{rrrrrl}
+\toprule
+$n$ & $p_n$ & Thm.~\ref{thm:lower}(1) & $M$ & $\Twin(n)$ Bound ($\mathrm{A144311}(n)$) & Verified Condensed Residue Certificate $(r_1, \dots, r_{n-2})$ on $\{5, 7, \dots, p_n\}$ \\
+\midrule
+$22$ & $79$  & $396$ & $284$ & $= 1{,}710$ ($= 1{,}709$) & $(0,0,4,5,3,16,15,1,6,5,10,6,14,39,16,13,56,69,64,23)$ \\
+$23$ & $83$  & $426$ & $306$ & $\ge 1{,}842$ ($\ge 1{,}841$) & $(3,4,0,2,12,14,11,7,10,7,6,15,2,11,56,25,0,68,18,14,78)$ \\
+$24$ & $89$  & $456$ & $323$ & $\ge 1{,}944$ ($\ge 1{,}943$) & $(4,6,4,0,10,12,18,13,5,3,33,13,45,2,21,7,26,34,2,43,81,38)$ \\
+$25$ & $97$  & $486$ & $342$ & $\ge 2{,}058$ ($\ge 2{,}057$) & $(1,5,0,4,0,4,21,4,1,16,9,25,33,42,7,9,21,40,33,19,79,20,35)$ \\
+$26$ & $101$ & $516$ & $372$ & $\ge 2{,}238$ ($\ge 2{,}237$) & $(3,2,4,8,14,8,6,20,11,24,32,17,33,49,46,59,64,62,8,45,48,81,36,36)$ \\
+$27$ & $103$ & $552$ & $405$ & $\ge 2{,}436$ ($\ge 2{,}435$) & $(2,3,1,5,4,11,2,25,3,12,20,15,11,20,26,51,63,8,37,35,62,9,11,55,62)$ \\
+$28$ & $107$ & $582$ & $422$ & $\ge 2{,}538$ ($\ge 2{,}537$) & $(1,2,1,0,11,7,1,24,14,31,4,22,22,1,30,39,8,15,25,42,29,10,80,61,90,56)$ \\
+$29$ & $109$ & $618$ & $458$ & $\ge 2{,}754$ ($\ge 2{,}753$) & $(1,6,9,10,11,3,7,14,18,9,30,22,40,29,11,30,59,35,32,52,40,5,77,89,46,50,2)$ \\
+$30$ & $113$ & $648$ & $486$ & $\ge 2{,}922$ ($\ge 2{,}921$) & $(3,5,2,11,10,9,9,13,24,36,37,25,3,3,43,4,2,50,25,12,67,62,34,15,63,77,78,26)$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\section{Selberg Weight-Decay Cancellation and Shifted-Prime Monotonicity}
+
+Working on $x_k = x_0 + 6k$ ($0 \le k < \ell$) eliminates $\{2, 3\}$ up front. Extending the $1$-dimensional single-progression wheel criterion of \cite[Rem.~4.2]{WeeksSubcubic2026}, pre-wheeling a prime $p$ with $\nu_p$ forbidden classes ($\nu_2 = 1$, $\nu_p = 2$ for $p \ge 3$) into one progression divides interval length by $p$ while scaling the required $\Lambda^2$ positivity length $W\cdot Q^2/G_2$ by $\mathcal{W}_2(p) = (p - \nu_p)\bigl(\frac{p^2}{p^2 + 2}\bigr)^2$ for $p \ge 3$ ($\frac{16}{25}$ at $p = 2$): this yields a strict gain $\mathcal{W}_2(3) = \frac{81}{121} \approx 0.6694 < 1$ at $p = 3$ (since $3 - 2 = 1$), whereas $\mathcal{W}_2(5) = \frac{625}{243} \approx 2.5720 > 1$ penalizes every $p \ge 5$, so $F_2(M) := \prod_{3 \le p \mid M}\mathcal{W}_2(p)^{-1} \le \frac{121}{81} = F_2(6)$ for every $M \ge 1$ with equality iff $\operatorname{supp}_{\mathrm{odd}}(M) = \{3\}$, making $M = 6$ ($F_2(2) = 1$, $F_2(30) = \frac{363}{625}$) the unique global maximizer among all even squarefree single-progression moduli (kernel-verified in Lean~4.19.0 \texttt{Pass~87} via \cite{WeeksBrunTitchmarsh2026}; by contrast, single-board periodic wheeling on $(x, x+y]$ avoids the $-\ln W_0$ rescaling loss, Proposition~\ref{prop:twin_bt}(2)). For real $z > 5$ and $\xi > 1$, set $P_{[5, z)} = \prod_{5 \le p < z} p$, $V_{\ge 5}(z) = \prod_{5 \le p < z}(1 - 2/p)$, and
+\[
+  G_2(\xi; P_{[5, z)}) := \sum_{\substack{d < \xi \\ d \mid P_{[5, z)}}} \mu^2(d)\prod_{p \mid d}\frac{2}{p - 2},
+  \qquad
+  Q_6(\xi; P_{[5, z)}) := \sum_{\substack{m < \xi \\ m \mid P_{[5, z)}}} \mu^2(m)\prod_{p \mid m}\frac{2(p + 1)}{p - 2},
+\]
+writing $G_2(\xi) := G_2(\xi; P_{[5, \xi)})$ and $Q_6(\xi) := Q_6(\xi; P_{[5, \xi)})$ when the prime support is unrestricted modulo $6$.
+
+\begin{lemma}[Selberg $\Lambda^2$ Weight-Decay Identity and Contour-Free $Q_6(\xi)$ Envelope]\label{lem:selberg_decay}
+Let $\mathcal{A} = \{0, 1, \dots, \ell - 1\}$ with two forbidden classes $\mathcal{B}_p \subseteq \mathbb{Z}/p\mathbb{Z}$ per prime $p \in [5, z)$.
+\begin{enumerate}
+  \item For every $\xi > 1$ and $D = \xi^2$, Selberg's $\Lambda^2$ upper-sieve weights $\lambda_d$ ($d < \xi$, $d \mid P_{[5, z)}$) satisfy $|\mathcal{S}(\mathcal{A}, z)| \le \frac{\ell}{G_2(\xi; P_{[5, z)})} + R_0^+(D, z)$ with
+  \[
+    R_0^+(D, z) \le \sum_{\substack{d_1, d_2 < \xi \\ d_1, d_2 \mid P_{[5, z)}}} |\lambda_{d_1}\lambda_{d_2}|\,2^{\omega([d_1, d_2])}
+    \le \left(\frac{Q_6(\xi; P_{[5, z)})}{G_2(\xi; P_{[5, z)})}\right)^2.
+  \]
+  \item Defining $D_6(X) := \sum_{1 \le n < X,\, (n,6)=1}\tau(n)$ and the multiplicative kernel $u_Q$ supported on $(d, 6) = 1$ with $u_Q(p) = \frac{6}{p-2}$, $u_Q(p^2) = -\frac{3p+6}{p-2}$, $u_Q(p^3) = \frac{2p+2}{p-2}$, and $u_Q(p^e) = 0$ for all $e \ge 4$, we have the exact contour-free identity $Q_6(\xi) = \sum_{d < \xi,\, (d,6)=1} u_Q(d)\,D_6(\xi/d)$, yielding for all $\xi > 1$:
+  \[
+    Q_6(\xi) \le A_Q\,\xi\ln\xi + B_Q\,\xi + \kappa_Q\,\xi^{3/4},
+  \]
+  with $A_Q = \frac{1}{9}\prod_{p \ge 5}\frac{(p-1)^2(p^2+2)}{p^3(p-2)} \in [0.15084886,\allowbreak\, 0.15085026]$, $B_Q \le 0.422300$, and $\kappa_Q \le \frac{1911}{80} = 23.8875$.
+  \item Define the full-divisor norm $\rho^\pm(s; z) := (\ln z)^2 z^{-s} R^\pm(z^s, z)$ with normalized empty-support root $R^\pm(D, 5) = 1$ ($\lambda_{d p}^+ := 0$ if an upper step skips $p$, while the explicit zero lower fallback $\lambda^- \equiv 0$ has root mass $0$ and full norm $R^- = 0$). Every signed step propagates \emph{full} norms $R^\mp = R^{\mathrm{anc},\mp} + 2 R^{\mathrm{sub}(p),\pm}$ (passing root-subtracted remainders through the recurrence without root mass is invalid; unit root error $\le R^- - 1$ is deducted at finite-count evaluation only after a positive lower main bound certifies $\lambda_1^- = 1$, whereas upper counts retain the certified upper root). Under any Buchstab step from $z_1 \in [5, z)$ across $p \in [z_1, z)$ at $D = z^s$,
+  \[
+    \rho^\mp(s; z) \le \left(\frac{\ln z}{\ln z_1}\right)^2 \rho^\mp\!\left(s\frac{\ln z}{\ln z_1};\, z_1\right)
+    + \sum_{z_1 \le p < z} \frac{2}{p}\left(\frac{\ln z}{\ln p}\right)^2 \rho^\pm\!\left(s\frac{\ln z}{\ln p} - 1;\, p\right),
+  \]
+  giving full norm $3(\ln z)^2 z^{-s}$ (root-subtracted remainder $2(\ln z)^2 z^{-s}$ when normalized) after $p = 5$, with strict budget eligibility $R^{\mathrm{prop}} < \mathrm{cap}$ and sound coarse-test cost majorant $\max\bigl(R^{\mathrm{inc}},\, \min(R^{\mathrm{prop}}, \mathrm{cap})\bigr)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Writing $f_S(d) = \prod_{p \mid d}\frac{p-2}{2}$ and substituting $m = d r < \xi$ ($d \mid m$) in Selberg's formula gives
+\[
+  \lambda_d = \frac{\mu(d)}{G_2(\xi; P_{[5,z)})\prod_{p \mid d}(1 - 2/p)}
+  \sum_{\substack{r < \xi/d,\, (r,d)=1 \\ r \mid P_{[5,z)}}}\frac{1}{f_S(r)}
+  = \frac{\mu(d)}{G_2(\xi; P_{[5,z)})}\sum_{\substack{d \mid m < \xi \\ m \mid P_{[5,z)}}} \frac{1}{f_S(m)}\prod_{p \mid d}\frac{p}{2}.
+\]
+Multiplying $|\lambda_d|$ by $2^{\omega(d)}$ cancels $2^{-\omega(d)}$, leaving $\prod_{p \mid d} p = d$. Exchanging summation and using $\sum_{d \mid m} d = \prod_{p \mid m}(p + 1)$ bounds $\sum_{d < \xi,\, d \mid P_{[5,z)}} |\lambda_d|\,2^{\omega(d)}$ by $Q_6(\xi; P_{[5,z)}) / G_2(\xi; P_{[5,z)})$, and $2^{\omega([d_1, d_2])} \le 2^{\omega(d_1)}2^{\omega(d_2)}$ proves (1). For (2), $(1 - X)^2\bigl(1 + \frac{2(p+1)}{p-2}X\bigr) = 1 + u_Q(p)X + u_Q(p^2)X^2 + u_Q(p^3)X^3$ equates $\mu^2(m)\prod_{p \mid m}\frac{2(p+1)}{p-2} = (\tau_{(6)} * u_Q)(m)$ purely algebraically; combining the elementary mod-$6$ hyperbola estimate $D_6(X) = \frac{1}{9}X\ln X + (\frac{2}{3}\gamma_6 - \frac{1}{9})X + O(X^{1/2})$ with telescoping Euler-product tails $\frac{6}{(2k+1)(2k-1)} = 3\bigl(\frac{1}{2k-1} - \frac{1}{2k+1}\bigr)$ (extending \cite[Lem.~4.6]{WeeksSubcubic2026} without complex contours) yields $(A_Q, B_Q, \kappa_Q)$ (with $A_Q \in [0.15084886,\allowbreak 0.15085026]$ via \cite{WeeksTwinBrun2026} and $B_Q \le 0.422300$, $\kappa_Q \le \frac{1911}{80}$ in Lean~4.19.0 \texttt{Pass~87}). Part (3) follows from $R^\mp = R^{\mathrm{anc},\mp} + \sum_p 2 R^{\mathrm{sub}(p),\pm}$, $z^s = z_1^{s\ln z/\ln z_1}$, and $z^s/p = p^{s\ln z/\ln p - 1}$; in Lean~4.19.0 \texttt{Pass~125} (\texttt{Pass125\allowbreak Enclosure\allowbreak Core}, \texttt{Pass125\allowbreak Finite\allowbreak Enclosures}, \texttt{Pass125\allowbreak Enclosure\allowbreak Examples}), \texttt{lower\allowbreak Extend\_\allowbreak main\_\allowbreak bound} proves $0 < l - \frac{2}{p}u \implies \lambda_1^- = 1$ before \texttt{rowCount} deducts the unit root, \texttt{strict\_\allowbreak cap\_\allowbreak boundary} shows equality at $\mathrm{cap}$ cannot certify the lower proposal, and \texttt{coarse\_\allowbreak eligibility\_\allowbreak witness} ($p = 5$, $\mathrm{cap} = 4$: coarse budget $6 \ge 4$ yet actual budget $3 < 4$ selects the proposal) necessitates $\max\bigl(R^{\mathrm{inc}},\, \min(R^{\mathrm{prop}}, \mathrm{cap})\bigr)$.
+\end{proof}
+
+\begin{lemma}[Contour-Free Envelopes for $V_{\ge 5}(z)$, $G_2(y)$, and $Q_6(z)/G_2(z)$]\label{lem:envelopes}
+Let $C_{\mathrm{twin}} = \prod_{p \ge 3}\bigl(1 - \frac{1}{(p-1)^2}\bigr) \in [0.6601618039,\allowbreak\, 0.6601618194]$ and $T_6(Y) := \sum_{1 \le n < Y,\, (n,6)=1}\frac{\tau(n)}{n}$.
+\begin{enumerate}
+  \item For all real $z \ge 19$, $V_{\ge 5}(z)(\ln z)^2 \in [2.030790,\, 2.518824]$ (for both strict $p < z$ and inclusive $p \le z$ cutoffs, approaching $\frac{405}{1729}(\ln 19)^2 = 2.03079061\dots$ as $z \to 19^+$, satisfying $\ge 2.030791$ for $z \ge 200{,}000$, and lying in $[2.497044,\allowbreak\, 2.497523]$ for all $z \ge e^{6{,}000}$ in \texttt{Pass199\allowbreak VTight\allowbreak Tail}, refining $[2.496719,\allowbreak\, 2.497850]$ in \texttt{Pass121\allowbreak VLower}).
+  \item Setting $u_G(p) = \frac{4}{p(p-2)}$, $u_G(p^2) = -\frac{3p+2}{p^2(p-2)}$, $u_G(p^3) = \frac{2}{p^2(p-2)}$, and $u_G(p^e) = 0$ ($e \ge 4$) on $(d, 6) = 1$ gives $G_2(y) = \sum_{d < y,\, (d,6)=1} u_G(d)\,T_6(y/d) \ge \sum_{1 \le n < y,\, (n,6)=1}\frac{2^{\Omega(n)}}{n} \ge T_6(y) \ge \frac{1}{18}(\ln y)^2$ and, for every $y \ge 1$,
+  \[
+    G_2(y) = A_2\ln^2 y + B_2\ln y + C_2^{(0)} + \mathcal{E}_G(y), \qquad |\mathcal{E}_G(y)| \le \min\Bigl(\tfrac{23}{25},\; \tfrac{408}{25}\,y^{-1/4},\; 354.37122\,y^{-2/5}\Bigr),
+  \]
+  where $A_2 = \frac{1}{24\,C_{\mathrm{twin}}} \in [0.063115837,\allowbreak\, 0.063115841]$, $B_2 \in [0.51637834,\allowbreak\, 0.51637852]$, and $C_2^{(0)} \in [0.52948607,\allowbreak\, 0.52949258]$ ($15{,}486\times$ narrower, with $\frac{408}{25}y^{-1/4}$ holding for all $y > 0$ and $y^{-2/5}$ beating $y^{-1/4}$ for $y \ge 8.16\times 10^8$);\allowbreak\ hence $\lim_{z \to \infty} V_{\ge 5}(z) A_2 \ln^2 z = \frac{1}{2}e^{-2\gamma} \in [0.157618375843595,\allowbreak\, 0.157618375843600]$.
+  \item For all $z \ge 19$, $c_{VG} := \inf_{z \ge 19} V_{\ge 5}(z) G_2(z) \ge 0.146119$ (with asymptotic limit $c_{VG}^\infty := \lim_{z \to \infty} V_{\ge 5}(z) G_2(z) = \frac{1}{2}e^{-2\gamma} \ge 0.1568$) and $c_{QG} := \sup_{z \ge 19} \frac{(Q_6(z)/G_2(z))^2}{z^2 / \ln^2 z} \le 25$ (the standalone Python audit gives $\le 26.7380$).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part (1) combines exact prime evaluation through $20{,}000{,}000$ ($V_{\ge 5}(2\times 10^7)\ln^2(2\times 10^7) \approx 2.497216 < 2.518824$; $z = 19 + 10^{-6}$ gives $\frac{405}{1729}(\ln z)^2 = 2.03079068\dots$, requiring $2.030790$ near $19^+$) with \cite[Thm.~7]{RosserSchoenfeld1962} and \cite[Thm.~2(ii)]{Broadbent2026}; in Lean~4.19.0, standalone \texttt{Passes}\ \texttt{100--121} (\texttt{Pass106\allowbreak Million}, \texttt{Pass121\allowbreak VTail}, \texttt{Pass121\allowbreak VLower}) prove $[2.030790,\allowbreak\, 3]$ ($\forall z \ge 19$), $\le 2.518824$ across $[19, 10^6] \cup [e^{155.1}+1, \infty)$, and $[2.496719,\allowbreak\, 2.497850]$ across $[e^{6{,}000}, \infty)$ for both strict and inclusive cutoffs, while companion exports \texttt{Subcubic.\allowbreak Pass122.\allowbreak ledger20000000} \cite{WeeksSubcubic2026}, $B_1 \in [0.261497205362,\allowbreak 0.261497214631]$, \texttt{Prime\allowbreak Theta\allowbreak LowerV216} ($A_{30} \ge 0.921292022$), and $C_\sharp \le 6.703509\times 10^{108}$ ($301{,}374{,}720\times$ smaller, cube-log scale $\approx 2.41\times 10^{37}$) \cite{WeeksZeta2026}, \texttt{Sibling\allowbreak Exports47} \cite{WeeksBrunTitchmarsh2026}, and \texttt{Certificate\allowbreak 89} \cite{WeeksTwinBrun2026} ($\kappa = 0.64544$, $a = -1.63015$, $b = -0.98472$) give $[19,\allowbreak 20{,}000{,}000]$ (\texttt{Pass199\allowbreak VFinite}, with $[2.49,\allowbreak 2.49752]$ on $[200{,}000,\allowbreak 20{,}000{,}000]$) and $[2.497044,\allowbreak\, 2.497523]$ on $[e^{6{,}000}, \infty)$ (\texttt{Pass199\allowbreak VTight\allowbreak Tail}). Furthermore, pairing the cube-root-free modulo-$6$ Euler-product telescoping minorant (\texttt{Pass199\allowbreak Mod6\allowbreak Euler\allowbreak Telescope}, from the author's earlier research notes: $(1-\frac{2}{6j-1})(1-\frac{2}{6j+1}) = \frac{6j-3}{6j+1}$ and $(6j-3)^3 - (6j-5)^2(6j+1) = 72j - 52 > 0$ for $j \ge 1$ yield $\bigl(\prod_{z_1 \le p < z_2}(1-2/p)\bigr)^3 \ge \bigl(\frac{z_1-6}{z_2+1}\bigr)^2$ for $7 \le z_1 \le z_2$ with zero fractional powers, $33.3\%$ tighter than all-odd telescoping) with \texttt{Passes~210--212}'s finite Mertens propagation across $384$ width-$1{,}048{,}576$ cells through $445{,}400{,}000$ (\texttt{v\_\allowbreak band\_\allowbreak finite\_\allowbreak through\_\allowbreak 445400000}, certifying $\ge 18{,}396{,}039$ primes above $20{,}000{,}000$ and reusing kernel-checked $21{,}000!$ coprimality tests across the final $76$ cells) and \texttt{Pass~212}'s analytic tail $z \ge e^{19.9}+1$ ($-22 \le \mathrm{mobiusStep}(u) \le 24$, Chebyshev $[0.97644,\allowbreak 1.02338]N$ on $\ln N \ge 18.5$, $384$-cell smoothed prime-log error $[-1.37669,\allowbreak -1.29229]$ on $N \ge e^{19.9}$, tail $\le 2.518729 < 2.518824$, and $e^{19.9}+1 \le 445{,}400{,}000$) proves \texttt{Pass212.\allowbreak sieve\_\allowbreak density\_\allowbreak lemma\_\allowbreak 3\_\allowbreak 2} (\texttt{v\_\allowbreak band\_\allowbreak all\_\allowbreak ge\_\allowbreak 19}) unconditionally for every real $z \ge 19$. For (2)--(3), $\frac{2}{p-2} = \sum_{e=1}^\infty \frac{2^e}{p^e}$ gives $G_2(y) \ge T_6(y) \ge \frac{1}{18}(\ln y)^2$ (\texttt{Pass\allowbreak 101\allowbreak Wheel}), while \texttt{GConstant\allowbreak Coefficient\allowbreak Numerics} ($C_2^{(0)} \in [0.48120,\allowbreak 0.56956]$), \texttt{GQuarter\allowbreak Power\allowbreak Error\allowbreak Numerics} ($16.32\,y^{-1/4}$ $\forall y > 0$), \texttt{Log\allowbreak Bridge\allowbreak 186}/\texttt{GPrime\allowbreak Log\allowbreak Certificate\allowbreak 000..127}, and \texttt{Cubic\allowbreak J0Tail} \cite{WeeksTwinBrun2026} certify $(A_2, B_2, C_2^{(0)})$ and $|\mathcal{E}_G(y)| \le \min\bigl(\frac{23}{25},\allowbreak\, \frac{408}{25}y^{-1/4},\allowbreak\, 354.37122\,y^{-2/5}\bigr)$.
+\end{proof}
+
+\begin{lemma}[Dimension-Two Shifted-Prime Buchstab--Selberg Sieve Monotonicity]\label{lem:shifted}
+Let $\mathcal{P}_0 = \{p'_1 < \dots < p'_t\} = \mathcal{P}_{[5, z)}$ with $P_0 = \prod_{i=1}^t p'_i$, and let $\lambda^\pm$ be any upper/lower sieve weights constructed on divisors of $P_0$ from Selberg $\Lambda^2$ upper-sieve base leaves via finite-depth Buchstab recursion, with $G_2(P_0, \lambda^-) = \sum_{w \mid P_0} \lambda_w^- (2^{\omega(w)}/w)$ and $R^-(z^s, z) \ge \sum_{w \mid P_0} |\lambda_w^-|\,2^{\omega(w)}$.
+\begin{enumerate}
+  \item \textbf{Combinatorial divisor-sum sign invariant:} Setting $\theta_w^\pm := \sum_{d \mid w} \lambda_d^\pm$ for $w \mid P_0$, every certified normalized branch ($\lambda_1^\pm = 1$) satisfies $\theta_1^\pm = 1$ and $\theta_w^- \le 0 \le \theta_w^+$ for every $w \mid P_0$ with $w > 1$, whereas the explicit zero lower fallback ($\lambda^- \equiv 0$) has empty-divisor weight $\theta_1^- = 0$ (and $\theta_w^- = 0$ for all $w \mid P_0$; $G_2(P_0, \lambda^-) > 0$ in (2) automatically excludes $\lambda^- \equiv 0$).
+  \item \textbf{Pointwise monotonicity under prime shifts:} Let $\mathcal{Q}_0 = \{q_1 < \dots < q_t\}$ be any $t$ primes satisfying $q_i \ge p'_i$ ($1 \le i \le t$), with $Q_0 = \prod_{i=1}^t q_i$ and forbidden residue sets $|\mathcal{B}_{q_i}| = \nu_i \le 2$ of density $g(U) = \prod_{q_i \mid U}(\nu_i / q_i)$ and $V_g(Q_0) = \prod_{i=1}^t (1 - \nu_i / q_i) \ge V_{\ge 5}(z)$. Transferring weights via $\iota(\prod_{i \in I} q_i) = \prod_{i \in I} p'_i$ ($\tilde{\lambda}_U^- := \lambda_{\iota(U)}^-$), whenever $G_2(P_0, \lambda^-) > 0$ every interval $\mathcal{A} = \{0, \dots, \ell-1\}$ satisfies
+  \[
+    |\mathcal{S}(\mathcal{A}, \mathcal{Q}_0)| \ge \ell\,\frac{V_g(Q_0)}{V_{\ge 5}(z)}\,G_2(P_0, \lambda^-) - R^-(z^s, z) \ge \ell\,G_2(P_0, \lambda^-) - R^-(z^s, z).
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) If a lower branch takes the explicit zero fallback $\lambda^- \equiv 0$, then $\theta_w^- = 0$ for all $w \mid P_0$ (with $\theta_1^- = 0$, so \texttt{Pass125\allowbreak Enclosure\allowbreak Core.\allowbreak lower\allowbreak Extend\_\allowbreak main\_\allowbreak bound} verifies strict positivity of the proposed lower main bound to certify $\lambda_1^- = 1$ before performing lower subtraction). For normalized branches ($\lambda_1^\pm = 1$): at depth $0$, Selberg's $\Lambda^2$ weights $\lambda_n^{(0),+} = \sum_{[d_1, d_2] = n}\rho_{d_1}\rho_{d_2}$ ($\rho_1 = 1$) satisfy $\theta_w^{(0),+} = \bigl(\sum_{d \mid w}\rho_d\bigr)^2 \ge 0$ with $\theta_1^{(0),+} = 1$. Inducting across an anchor $z_1 \in [5, z)$, write $w \mid P_0$ ($w > 1$) as $w = w_0 q'_1 \cdots q'_m$ ($w_0 \mid P_{[5, z_1)}$, $z_1 \le q'_1 < \dots < q'_m < z$), giving $\theta_w^\mp = \theta_{w_0}^{\mathrm{anc},\mp} - \sum_{j=1}^m \theta_{w_0 q'_1 \cdots q'_{j-1}}^{\mathrm{sub}(q'_j),\pm}$. If $m = 0$, $w_0 = w > 1$ gives sign $\mp$; if $m \ge 1$ and $w_0 = 1$, either $\theta_1^{\mathrm{sub}(q'_1),\pm} = 1$ cancels $\theta_1^{\mathrm{anc},\mp} = 1$ or (in an upper step omitting $q'_1$, or subtracting a zero lower fallback at $q'_1$) $\theta_1^{\mathrm{anc},+} - 0 = 1 > 0$, while $-\sum_{j=2}^m \theta_{q'_1 \cdots q'_{j-1}}^{\mathrm{sub}(q'_j),\pm}$ has sign $\mp$; if $m \ge 1$ and $w_0 > 1$, every term has index $> 1$ and sign $\mp$.
+
+(2) M\"obius inversion on the Boolean lattice of $Q_0$ gives $\sum_{d \mid Q_0} \tilde{\lambda}_d^- g(d) = V_g(Q_0)\bigl(1 + \sum_{U \mid Q_0,\, U > 1} \theta_{\iota(U)}^- r_g(U)\bigr)$, where $r_g(U) := \prod_{q_i \mid U}\frac{g(q_i)}{1 - g(q_i)}$ has positive denominators ($0 \le g(q_i) = \nu_i/q_i \le 2/p'_i < 1$) and vanishes whenever $\nu_i = 0$. Writing $r_2(w) := \prod_{p \mid w}\frac{2}{p - 2}$, $0 \le r_g(U) \le r_2(\iota(U))$ and $\theta_{\iota(U)}^- \le 0$ by (1) give $\theta_{\iota(U)}^- r_g(U) \ge \theta_{\iota(U)}^- r_2(\iota(U))$, proving $\sum_{d \mid Q_0}\tilde{\lambda}_d^- g(d) \ge \frac{V_g(Q_0)}{V_{\ge 5}(z)}G_2(P_0, \lambda^-)$. Finally, each of the $\prod_{q_i \mid U}\nu_i \le 2^{\omega(U)} = 2^{\omega(\iota(U))}$ CRT classes modulo $U$ hits $\mathcal{A}$ with discrepancy $< 1$, giving $\sum_{U \mid Q_0}|\tilde{\lambda}_U^-|\,\bigl||\mathcal{A}_U| - \ell g(U)\bigr| \le \sum_{w \mid P_0}|\lambda_w^-|\,2^{\omega(w)} \le R^-(z^s, z)$.
+\end{proof}
+
+\begin{proposition}[All-Scale Short-Interval Twin Upper Envelopes, Modulo-$6$ Parseval Upgrade, and 2D Wheel Law]\label{prop:twin_bt}
+Let $\pi_2(x) := \#\{p \le x : p, p+2 \text{ prime}\}$.
+\begin{enumerate}
+  \item \textbf{Exact $y > 2$ $\Lambda^2$ ladder, $U^{(2)}_{30030}(\lceil y\rceil)$ primorial window, and $O(y/\ln^2 y)$ Parseval closure across all $y > 0$:} For all $x \ge 0$ and $y > 2$,
+  \[
+    \pi_2(x + y) - \pi_2(x) \;<\; \frac{16\,C_{\mathrm{twin}}\,y}{\bigl(\ln y - \ln_2 y + C_2\bigr)^2},
+  \]
+  at the \textbf{exact global infimum} $C_2 = C_2^\star(0) := 4\sqrt{C_{\mathrm{twin}}} - \ln 2 + \ln_2 2 \in [2.19030, 2.19036]$ ($\forall x \ge 0, y > 2$; attained at $(3^-, 2^+)$ on $\{(3,5),(5,7)\}$), at the \textbf{exact infimum} $C_2 = C_2^\star(3) := 4\sqrt{2 C_{\mathrm{twin}}} - \ln 2 + \ln_2 2 \in [3.53648, 3.53656]$ ($\forall x \ge 3, y > 2$; attained at $(5^-, 2^+)$, with $\inf_{x \ge x_0, y > 2} = C_2^\star(3)$ for every $x_0 \ge 3$ iff infinitely many twin primes exist \cite[Thms.~1.1 \& 1.2(1)]{WeeksBrunTitchmarsh2026}), and across all $x \ge 0$ with $C_2 = 5.95$ ($y \ge 32{,}000$), $8.05$ ($y \ge 10^{20}$, beating $W_0 = 6$'s ceiling), and $8.45$ ($y \ge 10^{48}$; cf.\ \cite[Lem.~5]{RieselVaughan1983}). For small/medium $y > 0$, setting $U^{(2)}_{30030}(L) := \max_{u \in \mathbb{Z}}\#(\mathcal{W}_{30030} \cap (u, u+L])$ on $P_6 = 30{,}030$ ($|\mathcal{W}_{30030}| = 1{,}485$, $70.33\%$ below mod-$6$'s $5{,}005$ pairs; $U^{(2)}_{30030}(L) \le \frac{99}{2{,}002}L + \frac{109}{14}$, sharp at $L = 24{,}817$) gives $\pi_2(x+y) - \pi_2(x) \le U^{(2)}_{30030}(\lceil y\rceil) + \delta_0(x)$ across all $x \ge 0, y > 0$ with $\delta_0(x) = 0$ ($\forall x \ge 5$; $1{,}485$ at $y = 30{,}030$, $2.01\times$ below $16 C_{\mathrm{twin}}y/\ln^2 y$), $\delta_0(x) = 1$ ($3 \le x < 5$), and $\delta_0(x) = 2$ ($0 \le x < 3$, Lean~4.19.0 \texttt{Pass~91}), pairing with $\pi_2(x+y)-\pi_2(x) < \frac{y+2}{\ln(y+2)+c_{\mathrm{BT}}} + \mathbf{1}_{x < 3}$ ($c_{\mathrm{BT}} = 2-\ln 2$ across all $x \ge 0, y > 0$, hence $+0$ for $x \ge 3$; $2.315$ for $x \ge 5, y > 10$; $2.4225$ for $x \ge 3, y > 48$ \cite[Cor.~4.3]{WeeksTwinBrun2026}) on $0 < y < 5\times 10^{11}$. For $y \ge 5\times 10^{11}$ and all $x \ge 0$, the modulo-$6$ Vaaler--Parseval and quadratic-Fourier bounds of \cite{WeeksTwinBrun2026} (\texttt{Pass~92}, \texttt{Pass\allowbreak 119\allowbreak Donor}, and \texttt{Pass\allowbreak 124\allowbreak Donor4096} mounting \texttt{TwinBrunSieve} \texttt{Passes~109--110}, plus companion \texttt{Passes~112--114}) eliminate $-\ln_2 y$ across \textbf{all} origins $x \ge 0$:
+  \[
+    \pi_2(x + y) - \pi_2(x) \;<\; \frac{16\,C_{\mathrm{twin}}\,y}{\ln y\,\bigl(\ln y + \widetilde{F}(y)\bigr)} + E_{\mathrm{cut}}(y) \qquad (x \ge 0,\; y \ge 5\times 10^{11}),
+  \]
+  where $\widetilde{F}(y) := \max\bigl(F_{1/4}^*(y),\, F_{\max}^*(y)\bigr) > 7.4725$ across all $y \ge 5\times 10^{11}$ (with leading shift $A_6^* = 9.753984$ and subleading term $B_2^{\mathrm{sh}} < 2.283640825$ in \texttt{Coordinator\allowbreak V40\allowbreak Count112}, $> 9.704$ on $y \ge 10^{48}$), $E_{\mathrm{cut}}(y) = 0.02023\sqrt{y}$ on $y \ge 5\times 10^{11}$ ($0$ for $x \ge Q(y)$), and \textbf{$E_{\mathrm{cut}}(y) \equiv 0$ for all $x \ge 0$ and $y \ge 4\times 10^{18}$} (\texttt{Coordinator\allowbreak Small\allowbreak Twins113}'s $+0.00846109\sqrt{y}$ small-twin term is absorbed with $86.4\times$ slack into $A_6^*$). All-origin ($x \ge 0, y > 0$) \textbf{product-denominator} bounds $\pi_2(x+y)-\pi_2(x) < \frac{16 C_{\mathrm{twin}} y}{\ln y\,(\ln y + A_2^{\mathrm{sh}})}$ hold with $A_2^{\mathrm{sh}} = +10.60$ ($\ln y \ge 270$), $+11.35$ ($\ln y \ge 440$), $+11.81$ ($\ln y \ge 600$), $+12.378$ ($\ln y \ge 639$), $+12.57$ ($\ln y \ge 900$, \texttt{Count107}), $+12.70$ ($\ln y \ge 2{,}048$, \texttt{Count109}), $+12.75$ ($\ln y \ge 4{,}096$, \texttt{Pass\allowbreak 124\allowbreak Donor4096}), and $+12.80$ ($\ln y \ge 32{,}768$, \texttt{Count104}); since $(\ell + A_2^{\mathrm{sh}})^2 - \ell(\ell + A_2^{\mathrm{sh}}) = A_2^{\mathrm{sh}}(\ell + A_2^{\mathrm{sh}}) > 0$ (\texttt{same\_\allowbreak shift\_\allowbreak square\_\allowbreak strict}), checking $c_2^2 \le H(A_2^{\mathrm{sh}} - 2 c_2)$ separately certifies the all-origin \textbf{squared-denominator} bounds $\pi_2(x+y)-\pi_2(x) < \frac{16 C_{\mathrm{twin}} y}{(\ln y + c_2)^2}$ with $c_2 = +6.26$ ($\ln y \ge 900$), $+6.34$ ($\ln y \ge 2{,}048$), $+6.37$ ($\ln y \ge 4{,}096$, $6.37^2 = 40.5769 \le 40.96$), and $+6.399$ ($\ln y \ge 32{,}768$), alongside $+0.59$ ($y \ge 5\times 10^{11}, x \ge 0.40873\sqrt{y}$) and $+4.74$ ($y \ge 10^{48}, x \ge 0.40873\sqrt{y}$) in \texttt{Pass~92}.
+  \item \textbf{Unit-dilated 2D periodic-wheel shift law ($120\times$ tighter enclosures):} Sifting $\mathcal{W}_{W_0} = \{r \bmod W_0 : \gcd(r(r+2), W_0) = 1\}$ ($\alpha_{\mathrm{twin}}(W_0) = \frac{1}{2}\prod_{3 \le p \mid W_0}\frac{p-2}{p}$) on $(x, x+y]$ by squarefree $d < \xi$ with $\gcd(d, W_0) = 1$ maps each CRT fiber $n = c_D + D t$ ($D = [d_1, d_2]$) to a dilated set $D^{-1}(\mathcal{W}_{W_0} - c_D) \bmod W_0$ of worst-case real-interval discrepancy $\rho_{\mathrm{twin}}^*(W_0) := \max_{\gcd(u, W_0)=1} \rho(u\cdot \mathcal{W}_{W_0}) = 1,\allowbreak\, \frac{9}{5},\allowbreak\, 3,\allowbreak\, \frac{507}{77},\allowbreak\, \frac{187}{13},\allowbreak\, \frac{41{,}799}{1{,}547}$ across $W_0 = 6,\allowbreak 30,\allowbreak 210,\allowbreak 2{,}310,\allowbreak 30{,}030,\allowbreak 510{,}510$ (vs.\ un-dilated $\rho_{\mathrm{twin}} = 1,\allowbreak \frac{7}{5},\allowbreak 3,\allowbreak \frac{459}{77},\allowbreak \frac{713}{91},\allowbreak \frac{24{,}265}{1{,}547}$). Adjoining $p \ge 5$ shifts $2\eta_2(W_0) := B_2(W_0)/A_2(W_0)$ by $+\frac{4\ln p}{p}$ and scales $A_Q(W_0)/A_2(W_0)$ by $\frac{p^2}{p^2+2}$, giving (via $A_2 = \frac{1}{24 C_{\mathrm{twin}}}$ and Lemmas~\ref{lem:selberg_decay}(2), \ref{lem:envelopes}(2))
+  \[
+    C_{2,\mathrm{asymp}}^*(W_0) \;:=\; 2\eta_2(W_0) + \ln\!\left(\frac{8\,C_{\mathrm{twin}}}{\rho_{\mathrm{twin}}^*(W_0)\,(A_Q(W_0)/A_2(W_0))^2}\right) - 1,
+  \]
+  increasing across all six wheels (raw width $0.000021$): $[7.102977,\allowbreak 7.103000]$, $[7.956663,\allowbreak 7.956685]$, $[8.637796,\allowbreak 8.637819]$, $[8.756453,\allowbreak 8.756475]$, $[8.787744,\allowbreak 8.787766]$, $[8.837780,\allowbreak 8.837803]$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+In \texttt{anc/twin\_jacobsthal\_richert\_rankin\_audit.py}: for $2 < y \le 2{,}000$, any $1 \le k < y$ odd twin starts satisfy $\frac{d}{dy}\bigl[4\sqrt{C_{\mathrm{twin}} y/k} - \ln y + \ln_2 y\bigr] = \frac{1}{y}\bigl(2\sqrt{C_{\mathrm{twin}} y/k} - 1 + \frac{1}{\ln y}\bigr) > 0$, reducing $0 \le x < 11$ to twin clusters in $(0, 2{,}011]$ and $x \ge 11$ to $135$-residue $\mathcal{W}_{2{,}310}$ step counts; for $2{,}000 \le y \le 5\times 10^{13}$, adapting \cite{WeeksBrunTitchmarsh2026}, $39$ zero-float integer $S = 10^{12}$ DFS rungs on $W_0 = 210$ ($W \le 10^6$, $\rho_{\mathrm{twin}}^*(210) = 3$) certify $\pi_2(x+y)-\pi_2(x) \le \frac{10^{12} y}{14 J_{\mathrm{lo}}(W)} + 3\bigl(\frac{U_{\mathrm{hi}}(W)}{J_{\mathrm{lo}}(W)}\bigr)^2 + \pi_2(W)$ across log-cells ($C_2 \ge +6.41$ on $[2{,}000, 32{,}000]$, $+7.05$ on $[32{,}000, 5\times 10^{13}]$); and for $y \ge 5\times 10^{13}$ ($\xi = \frac{5}{8}\sqrt{y/\ln y}$), deleting $\{5, 7\}$ from the mod-$6$ convolutions of Lemmas~\ref{lem:selberg_decay}(2) and \ref{lem:envelopes}(2) scales $A_2(210) = \frac{3}{7}A_2$, $A_Q(210) = \frac{175}{459}A_Q$, $\kappa_{G,210} < 0.875\kappa_G$, $\kappa_{Q,210} < 0.683\kappa_Q$, closing $\ln y \in [\ln(5\times 10^{13}), 140]$ via $2{,}000$ \texttt{DecIV} boxes and $\ln y \ge 140$ algebraically ($C_2 \ge +8.49$). For (2), $G_{2, W_0}(\xi) = G_{2, p W_0}(\xi) + \frac{2}{p-2}G_{2, p W_0}(\xi/p)$ expands $(\ln\xi - \ln p)^2$ to give $2\eta_2(p W_0) - 2\eta_2(W_0) = +\frac{4\ln p}{p}$, $Q_{W_0}(\xi) = Q_{p W_0}(\xi) + \frac{2(p+1)}{p-2}Q_{p W_0}(\xi/p)$ gives $\frac{A_Q/A_2(p W_0)}{A_Q/A_2(W_0)} = \frac{p^2}{p^2+2}$, and optimizing $\xi = c\sqrt{y/\ln y}$ yields $C_{2,\mathrm{asymp}}^*(W_0)$. In Lean~4.19.0 \texttt{Passes~91--92} (\texttt{Pass91\allowbreak Wheel}, \texttt{Pass92}), \texttt{affine\_envelope} and \texttt{piTwo\_window} certify $U^{(2)}_{30030}$ and $\delta_0(x)$ across all $x, y \ge 0$, \texttt{short\_interval\_all\_starts} adds $+\mathbf{1}_{x < 3}$ (closing $(x, y) = (2, 3)$), and mounting \texttt{TwinBrunSieve} \texttt{Pass~76} \cite{WeeksTwinBrun2026} with $\pi_2(z) \le \frac{99(z+1)}{2002} + \frac{109}{14} + 2$ at $z = 0.40873\sqrt{y}$ proves \texttt{clean\_at\_cutoff}, \texttt{uniform\_wheel\_correction}, \texttt{uniform\_donor\_correction}, \texttt{clean\_square\_full\_range}, \texttt{clean\_square\_high\_range}, \texttt{shift\_range}, and \texttt{high\_shift}; \texttt{Passes~171, 178} verify $\rho_{\mathrm{twin}}^*(W_0)$ on $W_0 \in \{6, 30, 210, 2{,}310\}$ and the $u = 67$ witness $187/13$ on $W_0 = 30{,}030$; \texttt{Passes~215--216} ($194$ modules in \texttt{Pass~216}) prove the sharp real-interval $210$-wheel discrepancy $|\#(u\cdot\mathcal{W}_{210}\cap(a,b]) - (b-a)/14| \le 3$ (\texttt{wheel\allowbreak Real\allowbreak Count210\_\allowbreak error/\allowbreak sharp}), CRT $2$-residue intersection error, $\Lambda^2$ Selberg bound \texttt{twin\allowbreak Count\_\allowbreak wheel\_\allowbreak selberg}, and all $38$ $210$-wheel rungs ($w \le 730{,}705$, $6{,}278$ twin starts, $10^{24}$-scaled sums) to prove Regime~II unconditionally (\texttt{Pass216.\allowbreak regimeII\_\allowbreak twin\_\allowbreak intervals} across $2{,}000 \le y \le 5\times 10^{13}$) together with exact $\{5,7\}$-deleted mod-$6$ convolutions and Euler factors $\frac{3}{7}, \frac{175}{459}$; \texttt{Passes~217--219} supersede \texttt{Pass~214}'s Regime~III helper (correcting the sign of \texttt{qDeletionShift} via \texttt{restored\_\allowbreak logMoments}, $0.226 \le q_{\mathrm{WheelB}} \le 0.238$, $g_{\mathrm{WheelB}} \ge 0.28618$, \texttt{wheelQ\_\allowbreak certified\_\allowbreak upper}, $g_{\mathrm{WheelC}} \ge 0.472$, and \texttt{twinCount\_\allowbreak regimeIII\_\allowbreak from\_\allowbreak 10pow48} at $+8.45$) to \emph{prove all five all-scale $y > 2$ shifts of Part~(1) unconditionally} (\texttt{twinCount\_\allowbreak shiftZero\_\allowbreak all\_\allowbreak scales}, \texttt{all\_\allowbreak origin\_\allowbreak shift\_\allowbreak largest} $\in [2.19030, 2.19036]$, \texttt{twinCount\_\allowbreak shiftThree\_\allowbreak all\_\allowbreak scales}, \texttt{origin\_\allowbreak at\_\allowbreak least\_\allowbreak three\_\allowbreak shift\_\allowbreak largest} $\in [3.53648, 3.53656]$, \texttt{every\_\allowbreak origin\_\allowbreak cutoff\_\allowbreak shiftThree\_\allowbreak iff}, \texttt{twinCount\_\allowbreak shift595\_\allowbreak from\_\allowbreak 32000}, \texttt{twinCount\_\allowbreak shift805\_\allowbreak from\_\allowbreak 10pow20}) plus Part~(2)'s prime-adjunction laws (\texttt{wheel\_\allowbreak shift\_\allowbreak adjoin\_\allowbreak prime}). In \texttt{Overnights~69--71}, replaying \texttt{BrunTitchmarsh.\allowbreak SiblingExports50.\allowbreak twin\_\allowbreak nearSharp\_\allowbreak stability} (\texttt{Pass~53}, $201$-bin $\eta_{W_0} \le 5.25\times 10^{-8}$) \cite{WeeksBrunTitchmarsh2026} alongside all $1{,}440$ canonical $510{,}510$-wheel phases, all six exact wheel discrepancies ($1, 9/5, 3, 507/77, 187/13, 41{,}799/1{,}547$), and all six strictly increasing width-$0.001$ erased-contour shift intervals unconditionally closes Proposition~\ref{prop:twin_bt}(1)--(2) in full (\texttt{Proposition34.lean}).
+\end{proof}
+
+\section{Global \texorpdfstring{$s = 277/64$}{s = 277/64} and High-Scale \texorpdfstring{$s = 2187/512$}{s = 2187/512} Polynomial Bounds}\label{sec:sieve_bounds}
+
+We next establish computer-assisted explicit polynomial bounds across $z \in [19, \infty)$ via the outward-rounded IEEE-754 and $42$-digit \texttt{Decimal} interval audit \texttt{twin\_jacobsthal\_sieve\_audit.py}, bounding $f_2^-(s; z)$, $\rho^-(s; z)$, and $\mathcal{R}_{\sup}(s) := \sup_{z \ge 19}\frac{\rho^-(s; z)}{f_2^-(s; z)\,V_{\ge 5}(z)(\ln z)^2}$ without external preprints or third-party interval libraries (extending \cite{BordignonJohnstonStarichkova2025} to $\kappa = 2$ with $Q_6/G_2$ remainder tracking).
+
+\begin{theorem}[Standalone Outward-Rounded Two-Tier 2D Sieve Certification]\label{thm:cert}
+For every real $z \ge 19$, interval $\mathcal{A} = \{0, \dots, \ell-1\}$, two-residue assignment $\{\mathcal{B}_p\}_{5 \le p < z}$, and exponent $s \in \{277/64,\allowbreak\, 555/128,\allowbreak\, 139/32,\allowbreak\, 279/64,\allowbreak\, 35/8,\allowbreak\, 71/16,\allowbreak\, 9/2,\allowbreak\, 5\}$, the sifted set $\mathcal{S}(\mathcal{A}, z)$ at scale $D = z^s$ satisfies
+\[
+  |\mathcal{S}(\mathcal{A}, z)| \ge \ell\,V_{\ge 5}(z)\,f_2^-(s; z) - \rho^-(s; z)\,\frac{z^s}{(\ln z)^2}
+  \ge \ell\,V_{\ge 5}(z)\,f_{\mathrm{cert}}(s) - \rho_{\mathrm{cert}}^-(s)\,\frac{z^s}{(\ln z)^2},
+\]
+with the global ($z \ge 19$) certified triples $(f_{\mathrm{cert}}(s),\, \rho_{\mathrm{cert}}^-(s),\, \mathcal{R}_{\sup}(s))$ recorded in Table~\ref{tab:multiexp}. On $\ln z \ge 6{,}000$, pairing $24$-sweep $\Delta s = 1/1024$ rational Knaster--Tarski post-fixed-point certification ($32{,}769$ cells at denominator $10^{12}$) with the signed $4$-layer $J_0$ enclosure on $X \in [0, 5]$ certifies strict positivity down to $s = \mathbf{2187/512} = 4374/1024 = \mathbf{4.271484375} < 137/32 = 4.28125$ ($10$ grid ticks $= 5/512$ below $137/32$, within $0.00504$ of $\beta_2 \approx 4.26645$ \cite{DiamondHalberstam2008}), giving $f_2^-(2187/512; z) \ge \frac{114{,}425{,}116}{10^{12}} > 0$ ($\rho^- \le 2.8514$, $\mathcal{R}_{6000} \le 9{,}978.72$), $f_2^-(137/32; z) \ge \frac{11{,}557{,}982{,}012}{10^{12}}$ ($\rho^- \le 2.8275$, $\mathcal{R}_{6000} \le 97.97$), and $f_2^-(2209/512; z) \ge \frac{49{,}466{,}906{,}782}{10^{12}}$ ($\rho^- \le 2.7476$, $\mathcal{R}_{6000} \le 22.25$; top block of Table~\ref{tab:multiexp}). On the fully Lean~4.19.0 (\texttt{-{}-trust=0}) proved closure tier (\texttt{OptionAGlobalS6.lean}, extending $\{\mathcal{B}_p\}$ to $\max(z, 2^{78})$ and invoking \texttt{Overnight~84}'s fifth-power ray), the global $z \ge 19$ exponent $s = 6$ unconditionally certifies $|\mathcal{S}(\mathcal{A}, z)| \ge \ell\,V_{\ge 5}(z)\,f_{\mathrm{cert}}(6) - \rho_{\mathrm{cert}}^-(6)\,z^6/(\ln z)^2$ with exact rationals $f_{\mathrm{cert}}(6) = 10^{-6}$, $\rho_{\mathrm{cert}}^-(6) = 2^{390}$, $\mathcal{R}_{\sup}(6) = 10^6 \cdot 2^{390}$, and six-wheel constant $C_6 = 6\times 10^6 \cdot 2^{390} + 6/19^6$, paired with the Lean-proved high-scale rays at $s = 5$ ($6.88\,z^5$ on $\ln z \ge 54$ and $\ln z < 10.3319$), $s = 9/2$ ($90\,z^{9/2}$ on $\ln z \ge 750$, $31.40\,z^{9/2}$ on $\ln z \ge 1{,}500$), $s = 71/16$ ($\ln z \ge 6{,}000$), $s = 137/32$ ($\ln z \ge 53{,}210{,}787$), and $s = 2187/512$ ($\ln z \ge 515{,}602{,}114$), while the sharper Table~\ref{tab:multiexp} rows ($s \in [277/64, 5]$ globally and $\ln z \ge 6{,}000$ at $2187/512, 137/32$) are certified by the standalone Python outward-rounded audit.
+\end{theorem}
+
+\begin{proof}[Proof Architecture (\texttt{twin\_jacobsthal\_sieve\_audit.py})]
+We partition $[19, \infty)$ on $s_i = i / 128 \in (0, 26]$ ($N_{\mathrm{grid}} = 3{,}328$) into Tier~1 ($166$ atomic primes $p_k \in [5, 1{,}009]$, where $f_2^-(277/64; z) > 0.72$ and $\mathcal{R}_{[19, 1009]}(s) < 0.30$) and Tier~2 ($70$ graded log-space strata on $\ln z \in [\ln 1{,}009, \infty]$ stepping down to $\theta = 1/\ln z = 1/6{,}000$ and $0$). Combining the Volterra smooth-sum recursion on $u \in (0, 3.75]$ ($\Delta u = 1/320$) with the Saddle-Point Rankin bound up to $u \le 10.25$ and the closed-form top boundary at $s_{\max} = 25.5$, $u_{\mathrm{top}} = 11.0$, each Abel--Stieltjes sum over bin weights $W_0, \dots, W_{K-1} \ge 0$ takes the minimum of its raw bound (main sum plus endpoint-and-interior variation $|W_0| + |W_k| + \sum_{r < k}|W_{r+1}-W_r|$) and the full majorant bound using $\widehat{W}_j = \max_{0 \le r \le j} W_r$ in both the main sum and variation (collapsing interior variation on $[0, k]$ to $\widehat{W}_k - \widehat{W}_0$ and full variation cost to $2\widehat{W}_k$). Fourteen top-down sweeps certify Table~\ref{tab:multiexp}. In Lean~4.19.0 \texttt{Passes~102--213}: \texttt{Pass103\allowbreak Model}, \texttt{Pass103\allowbreak Unique}, and \texttt{Pass103\allowbreak Enclosure} construct the unique continuous delay state $j(u)$ ($C = \frac{1}{2}e^{-2\gamma} \in [0.157618371465308,\allowbreak\, 0.157618380221886]$ standalone, tightened $1{,}851\times$ to $[0.157618375843595,\allowbreak\, 0.157618375843600]$ via \texttt{Sibling\allowbreak Exports47} \cite{WeeksBrunTitchmarsh2026}) across all $10{,}241$ $\Delta u = 1/2048$ cells ($j(5) \in [0.990754497732950,\allowbreak\, 0.995971813752400]$); \texttt{Pass107\allowbreak Full} proves $|S(q, q^X) - j(X)| \le 0.008706$ on $[0, 5]$ for $q \ge e^{6{,}000}$ ($S(q, q^5) \ge 0.982048$; $S(q, 1) = V_{\ge 5}(q) > 0 = j(0)$ at $X = 0$); \texttt{Pass108\allowbreak Envelope} proves $x(1 - J(x)) \le 2(1 - J(x-1))$ ($\forall q > 1$) and $1/J(u) - 1 \le \frac{4}{155{,}921}$ for $u \ge 11$ ($\le 3.454\times 10^{-6}$ for $\ln q \ge 6{,}000$); \texttt{Passes}\ \texttt{110--123} (\texttt{Pass\allowbreak 116\allowbreak RealMass}, \texttt{Pass\allowbreak 119\allowbreak Bounds}, \texttt{Pass\allowbreak 120\allowbreak Descent}, \texttt{Pass\allowbreak 122\allowbreak Ratio}, \texttt{Pass\allowbreak 122\allowbreak Count}, \texttt{Pass\allowbreak 123\allowbreak Count}, \texttt{Pass\allowbreak 123\allowbreak Descent}) prove $\sum_{5 \le p < z}\frac{2\ln p}{p\ln z} \le 2$ ($\forall z \ge 19$), $J(q, 1) \ge 0.1128215$ ($\forall q > 1$), and $32$-/$64$-/$128$-cell ($1-(1-\frac{i+1}{128})^2$) logarithmic prime partitions descending below Selberg cutoff $z^4$ through $z^{37/10}+1$, $z^{367/100}+1$, and $z^{353/100}+1$ to $z^{141/40}+1$ (using $V_{\ge 5}(z)\ln^2 z \ge 2.496719$ in \texttt{Pass122\allowbreak Ratio}), closing actual finite sifted counts $|\mathcal{S}(\mathcal{A}, z)| \ge c\,\ell V_{\ge 5}(z)$ on $z \ge e^{6{,}000}, \ell \ge z^s$ from $s \ge 23.01$ ($c = 0.999923$) down to $s \ge 9.01$ ($c = 0.401499$; $c = 0.30099$ at $z \ge e^{24}, s \ge 10$), $s \ge 8.35$ ($c = 0.001589$), $s \ge 8.07$ ($c = 0.005409$), and $s \ge \frac{403}{50} = 8.06$ ($c = 0.006134$), yielding supported-modulus prime-cutoff bounds ($M = 6\prod_{p \in \mathcal{S}} p$, $\mathcal{S} \subseteq [5, z)$, distinct from arbitrary-modulus $\Jmax(n)$ without shifted-prime transfer) $j_2^{(2)}(M) \le j_2(M) \le 6\lceil z^{403/50}\rceil$ ($z \ge e^{6{,}000}$), $\le 6\bigl(\lfloor C\,z^9\ln^4 z\rfloor + 1\bigr)$ across $z \ge e^6,\allowbreak e^7,\allowbreak e^8,\allowbreak e^{10},\allowbreak e^{16},\allowbreak e^{24},\allowbreak e^{70},\allowbreak e^{6{,}000}$ ($C = 118,\allowbreak \frac{17}{4},\allowbreak \frac{5}{2},\allowbreak \frac{31}{20},\allowbreak 1,\allowbreak \frac{5}{6},\allowbreak \frac{17}{25},\allowbreak \frac{5}{8}$, via $(z-2)(W+1)^2 \le z W^2$), and $\le 6\min\bigl\{\lfloor 540\,z^{93/10}\ln^4 z\rfloor + 1,\allowbreak\, \lfloor 25\,z^{234/25}\ln^4 z\rfloor + 1,\allowbreak\, \lfloor\frac{28}{5}z^{48/5}\ln^4 z\rfloor + 1\bigr\}$ across all $z \ge 19$ (\texttt{Partition128.\allowbreak best\allowbreak Length}); \texttt{Pass124\allowbreak Sweeps}, \texttt{Pass124\allowbreak Finite\allowbreak Counts}, and \texttt{Pass}\ \texttt{125} (\texttt{Pass125\allowbreak Enclosure\allowbreak Core}, \texttt{Pass125\allowbreak Sweep\allowbreak Enclosures}, \texttt{Pass125\allowbreak Selberg\allowbreak Enclosures}, \texttt{Pass125\allowbreak Finite\allowbreak Enclosures}, \texttt{Pass125\allowbreak Rounded\allowbreak Certificates}, \texttt{Pass125\allowbreak Enclosure\allowbreak Examples}) construct actual signed finite Buchstab sweeps (\texttt{Signed\allowbreak Pair}, \texttt{sweep}, \texttt{iterate}), prove arbitrary-depth four-field rational row enclosures $(\mathrm{lo},\allowbreak \mathrm{hi},\allowbreak \mathrm{loCost},\allowbreak \mathrm{hiCost})$ keeping the previous sweep at $D/p$ and the current sweep on the shorter prime list (\texttt{iterate\allowbreak Rows\_\allowbreak valid}), initialize arithmetic rows with exact empty support, actual finite Selberg $G_2/Q_6$ sums at $\sqrt{D}$, and the trivial upper candidate for $\sqrt{D} \le 1$ (\texttt{exact\allowbreak Iterate\allowbreak Rows\_\allowbreak valid}, \texttt{selberg\allowbreak Row\_\allowbreak valid}, keeping $S(q,1) = V_{\ge 5}(q) > 0$ separate from $j(0) = 0$ per \texttt{Pass107.\allowbreak upper\_\allowbreak origin\_\allowbreak obstruction}), prove outward-rounded \texttt{Sweep\allowbreak Certificate} transfer to actual finite survivor counts (\texttt{rounded\allowbreak Iterates\_\allowbreak interval\_\allowbreak lower}), and verify support $[7, 5]$ at length $13$ (\texttt{row\allowbreak History} $= \frac{3}{35} > 0$, depths $1, 2$ giving $\mathrm{lo} = \frac{11}{35}, \frac{3}{7}$ and full costs $5, 9$); \texttt{Pass102\allowbreak DPMesh} with \texttt{Pass109\allowbreak Rows} kernel-replays all $32{,}768$ prefix transitions, $30{,}208$ active DP updates, $32{,}767$ $2\ln(1+1/i)$ ceilings, and $14$ high-scale anchor ratios (standalone from $\ln z \ge 44{,}555$, lowered to $\ln z \ge 42{,}519$ globally---e.g.\ $42{,}423$ at $2187/512$, $31{,}484$ at $137/32$, $14{,}188$ at $2209/512$, and $6{,}000$ at $9/2, 5$---under Lemma~\ref{lem:envelopes}(1)'s $\kappa = 0.64544$ transfer); next, \texttt{Pass}\ \texttt{126} (\texttt{Pass126\allowbreak Finite\allowbreak Abel}--\texttt{Pass126\allowbreak Regression}, $8$ modules) proves finite summation by parts with both endpoint errors and Mertens-constant cancellation (\texttt{cumulative\_\allowbreak weighted\_\allowbreak error}), the certified two-majorant bound (\texttt{two\_\allowbreak abel\_\allowbreak majorants}), exact half-open prime bins $[a, b)$ (\texttt{mem\_\allowbreak prime\allowbreak Bin}), real transfer of stored integer mass/variation/ceiling cost at reciprocal-prime error scale $\mathrm{eps}/H = 8\times 10^9/10^{15} = \frac{1}{125{,}000} = 8\times 10^{-6}$ (distinct from $0.008706$) retaining outward factor $\frac{125{,}001}{125{,}000}$ (\texttt{mesh\_\allowbreak prime\_\allowbreak weighted\_\allowbreak cost\_\allowbreak scaled}), and finite reciprocal-prime loss bounds across all accepted stored lower rows (including $4374, 4384, 4418$) for $\ln z \ge 3{,}328{,}016$; \texttt{Pass}\ \texttt{127} (\texttt{Pass127\allowbreak Density\allowbreak Ratio}--\texttt{Pass127\allowbreak Candidate\allowbreak Centering}, $7$ modules) absorbs $V_{\ge 5}(x)\ln^2 x \le \frac{125{,}001}{125{,}000}V_{\ge 5}(y)\ln^2 y$ ($x, y \ge e^{600{,}000}+1$, \texttt{normalized\_\allowbreak density\_\allowbreak ratio\_\allowbreak large}) into \texttt{rounded\allowbreak Cost} (\texttt{density\_\allowbreak cost\_\allowbreak transfer}) to prove actual density-weighted $\frac{2}{p}\frac{V_{\ge 5}(p)}{V_{\ge 5}(z)}$ prime-bin plus $\frac{V_{\ge 5}(z^{i/j})}{V_{\ge 5}(z)}$ anchor loss inequalities across \emph{both} accepted stored signs (\texttt{certified\_\allowbreak lower\_\allowbreak density\_\allowbreak loss}, \texttt{certified\_\allowbreak upper\_\allowbreak density\_\allowbreak loss}, preserving $\mathbb{N}$-subtraction in stored defects) and the three lower anchors (\texttt{manuscript\_\allowbreak anchor\_\allowbreak density\_\allowbreak losses}) at $\ln z \ge 9{,}600{,}016$, alongside exact rational-to-real density casting (\texttt{strict\_\allowbreak density\_\allowbreak cast}), opposite-sign finite-chain normalized deviation identities (\texttt{lower\_\allowbreak chain\_\allowbreak normalized}, \texttt{upper\_\allowbreak chain\_\allowbreak normalized}), candidate excess/deficit nonnegativity including the zero fallback (\texttt{upper\_\allowbreak candidate\_\allowbreak excess\_\allowbreak nonneg}, \texttt{lower\_\allowbreak candidate\_\allowbreak deficit\_\allowbreak nonneg}), and exact $D/p$ child exponent placement in $(\frac{k}{1024}-1,\allowbreak\, \frac{k+1}{1024}-1]$ with factor-$16$ height bookkeeping (\texttt{branch\_\allowbreak exponent\_\allowbreak in\_\allowbreak bin}, \texttt{recursive\_\allowbreak log\_\allowbreak budget}); \texttt{Pass}\ \texttt{128} (\texttt{Pass128\allowbreak Prime\allowbreak Stages}--\texttt{Pass128\allowbreak Prime\allowbreak Certificates}, $7$ modules) establishes exact stage supports/densities for the increasing prime sweep, the finite half-open mesh partition, and conditional transfers from arithmetic anchor/child hypotheses to actual main terms and interval counts; \texttt{Pass}\ \texttt{129} (\texttt{Pass129\allowbreak Selberg\allowbreak Level}--\texttt{Pass129\allowbreak Seed\allowbreak Sweep\allowbreak Boundary}, $7$ modules) proves that on strict prime support the actual Selberg upper initializer's main value agrees with the main of its actual weights (\texttt{strict\allowbreak Seed\_\allowbreak upper\_\allowbreak exact}) and is nonincreasing in the real level including the trivial fallback (\texttt{strict\allowbreak Seed\_\allowbreak scaled\_\allowbreak upper\_\allowbreak antitone}, discharging initializer level monotonicity in \texttt{strict\allowbreak Seed\_\allowbreak child\_\allowbreak upper\_\allowbreak from\_\allowbreak grid} without asserting level monotonicity for later sweeps), formalizes exact full-budget formulas, opposite-endpoint interval enclosures (\texttt{seed\_\allowbreak interval\_\allowbreak enclosure}), and $\mathrm{budget}\cdot V_{\ge 5}(z) \le \max(1, D)$ (\texttt{strict\allowbreak Seed\_\allowbreak full\_\allowbreak budget\_\allowbreak density}), and gives an initial $1 + \frac{11}{10^{10}}$ top ceiling; then \texttt{Passes}\ \texttt{130--132} (\texttt{Pass130\allowbreak Tail\allowbreak Precision}, \texttt{Pass131\allowbreak Real\allowbreak Seed\allowbreak Precision}, \texttt{Pass132\allowbreak Exponential\allowbreak Moment}, \texttt{Pass132\allowbreak Prime\allowbreak Moment}, \texttt{Pass132\allowbreak Stored\allowbreak Top}, \texttt{Pass132\allowbreak Top\allowbreak Anchor}) factor out the finite prime-product exponential moment (\texttt{expectation\_\allowbreak exp\_\allowbreak product}, \texttt{exponential\_\allowbreak tail}) and bound $e^{(4\ln 2)t}-1$ by four quarter-interval secants (prime sum $\le \frac{69}{4}$, \texttt{arithmetic\_\allowbreak tail\_\allowbreak at\_\allowbreak 125\_\allowbreak div\_\allowbreak 8} $\le 2^{-37}$) with $\frac{1}{8}$ exponent slack (\texttt{Pass131.\allowbreak ceiling\_\allowbreak power\_\allowbreak margin}) to tighten the normalized upper main to $1 + \frac{8}{10^{12}}$ for all real $z \ge e^{6{,}000}, D \ge z^{63/2}$ (\texttt{original\_\allowbreak level\_\allowbreak seed}, \texttt{original\_\allowbreak level\_\allowbreak selected\_\allowbreak weights}), verifying both stored upper top rows $32{,}256, 32{,}768$ (\texttt{stored\_\allowbreak top\_\allowbreak seed\_\allowbreak row}, \texttt{stored\_\allowbreak top\_\allowbreak selected\_\allowbreak row}) while identifying $\mathrm{lower}(32{,}256) = 999{,}999{,}845{,}291$ (\texttt{manuscript\_\allowbreak lower\_\allowbreak anchor\_\allowbreak rows}) and $\mathrm{upper}(23{,}855) = 10^{12} + 20{,}536$ (\texttt{high\_\allowbreak upper\_\allowbreak anchor\_\allowbreak example}); \texttt{Pass}\ \texttt{133} (\texttt{Pass133\allowbreak Scaled\allowbreak Tail}, \texttt{Pass133\allowbreak Lower\allowbreak Anchor}, \texttt{Pass133\allowbreak Lower\allowbreak Loss}, \texttt{Pass133\allowbreak Lower\allowbreak Rows}) constructs a certified lower candidate of normalized floor $1 - \frac{8}{10^8} > \frac{999{,}999{,}845{,}291}{10^{12}}$ (nontrivial anchor remainder relative ceiling $10^{-9}$ via \texttt{Pass112.\allowbreak remainder\allowbreak Envelope}), \emph{certifying the terminal lower anchor $32{,}256$} for rows $4374,\allowbreak 4384,\allowbreak 4418$ (\texttt{certified\_\allowbreak lower\_\allowbreak interval\_\allowbreak terminal}); \texttt{Passes}\ \texttt{134--141} ($56$ modules) certify $12{,}247$ high-tail rows $20{,}521\dots 32{,}768$ at $z \ge e^{6{,}000}$ ($48$-band secants, $(50/51)^n$ tails, \texttt{tail\_\allowbreak node\_\allowbreak bound}), all $3{,}441$ early rows $2{,}049\dots 5{,}489$ via one-sided $J_0$, $[q, q^{X/2}]^2$ pair minorant $\frac{315}{1000}b^2 - 3\times 10^{-6}$, $32\times 32$ $(1, 2]$ simplex cells, and $98\times 10^{-6}$ shortened levels ($1.5\times 10^{-17}z^{i/1024}V_{\ge 5}(z)$ slab cap in \texttt{early\_\allowbreak short\_\allowbreak band\_\allowbreak remainder\_\allowbreak sum}), $3{,}753$ sweep rows $16{,}768\dots 20{,}520$, and exact branch-height ratios $\bigl(\prod_{d < n}\frac{\mathrm{row}_d}{\mathrm{bin}_d+1}\bigr)\ln z \le \ln p_{n-1}$; \texttt{Passes}\ \texttt{142--157} ($101$ modules) prove $|S(q, q^X)-j(X)| \le 969\times 10^{-6}$ on $[0, 5]$ at $q \ge e^{600{,}000}+1$ (\texttt{arithmetic\_\allowbreak high\_\allowbreak through\_\allowbreak five}), extend $13$-pair \texttt{Sweep\allowbreak Schedule}, Abel \texttt{Weighted\allowbreak Schedule}, fractional first-window (\texttt{fractional\allowbreak Upper}), $5{,}061$ terminal-loss (\texttt{terminal\_\allowbreak lower\_\allowbreak at\_\allowbreak sweep\_\allowbreak height}), and $8$-tick quarter-window (\texttt{quarter\_\allowbreak plan\_\allowbreak certified}, $12\times$ tighter $10^{-69}$ child norms) certificates down to \emph{$25{,}591/30{,}720$ ($83.30\%$) active upper rows} ($2{,}049\dots 5{,}489$ and $10{,}619\dots 32{,}768$, cap $(\frac{101}{10^{15}}+\frac{1}{10^{69}})z^{i/1024}V_{\ge 5}(z)$ in \texttt{Pass157.\allowbreak certified\_\allowbreak refined\_\allowbreak initial\_\allowbreak count}) alongside two-endpoint density transfers (\texttt{endpoint\allowbreak Multiplier} $\le 1.000006$ for $n < 14$ at $\ln z \ge 9{,}600{,}016$; $\ln p_n \ge 6{,}000$ for $n < 3, 10$ at $\ln z \ge 14{,}188, 42{,}519$); and \texttt{Passes}\ \texttt{158--159} (\texttt{Pass158\allowbreak Block\allowbreak Data}--\texttt{Pass159\allowbreak Shifted\allowbreak Count}, $7$ modules) assign \texttt{high\allowbreak Seed\allowbreak Cost} ($b < 210$) and \texttt{quarter\allowbreak Plan} ($b \ge 210$) across bins $6{,}514\dots 12{,}287$, bound the $724$-block $8$-tick density-weighted overshoot above stored \texttt{upper}$(k-1024)$ by $609{,}516{,}449{,}879{,}649{,}501/i^2$ (\texttt{total\_\allowbreak debit\_\allowbreak scaled}) and full root remainder by $z^{i/1024}V_{\ge 5}(z)/10^{10}$ (\texttt{root\_\allowbreak remainder}, $10^{-13}$ child norms) to \emph{prove unconditional finite survivor counts} on $\ln z \ge 9{,}600{,}016$ at $s = \mathbf{2209/512}$ ($i = 4418$, $c = 0.01823$, \texttt{strict\_\allowbreak count\_\allowbreak at\_\allowbreak 2209\_\allowbreak div\_\allowbreak 512}), $s = \mathbf{2203/512}$ ($i = 4406$, $c = 0.00486$), and $s \ge \mathbf{2201/512} = 4.298828125$ ($i = 4402$, $c = 0.00036$, \texttt{strict\_\allowbreak count\_\allowbreak at\_\allowbreak 2201\_\allowbreak div\_\allowbreak 512}, giving $j_2^{(2)}(6M), j_2(6M) \le 6\lceil z^{2201/512}\rceil$ in \texttt{paired\_\allowbreak and\_\allowbreak twin\_\allowbreak prime\_\allowbreak cutoff}), and relabel certified lower weights along any injective prime map $p \le e(p)$ (\texttt{shifted\_\allowbreak interval\_\allowbreak count}) to \emph{prove shifted-support lower bound $0.00036\,L V_{\ge 5}(z) - 1 > 0$} (\texttt{shifted\_\allowbreak count\_\allowbreak pos\_\allowbreak at\_\allowbreak 2201\_\allowbreak div\_\allowbreak 512}) for $\ln z \ge 9{,}600{,}016, L \ge z^{2201/512}$; next, \texttt{Passes}\ \texttt{160--165} prove $s \ge 275/64$ ($c = 0.00013$, equal-cardinality arbitrary prime supports $0.00013\,L V_{\ge 5}(z) - 1 > 0$ and $6\lceil z^{275/64}\rceil$ in \texttt{Pass161}), kernel-check a $14$-pair two-tick recursive schedule (\texttt{Pass162}--\texttt{Pass164\allowbreak Manuscript\allowbreak Rows}/\texttt{Applications}) to \emph{prove unconditional finite survivor and shifted-support bounds at the manuscript exponents $s = \mathbf{2187/512}$ ($c = 0.00033$, $\ln z \ge 515{,}602{,}114$, $6\lceil z^{2187/512}/320\rceil$) and $s = \mathbf{137/32}$ ($c = 0.01177$, $\ln z \ge 514{,}426{,}015$, $6\lceil z^{137/32}/11{,}500\rceil$)}, and lower the $\ln z \ge 6{,}000$ unconditional frontier to $s \ge \frac{769}{100} = 7.69$ ($c = 0.00599$, $6\lceil z^{769/100}\rceil$ in \texttt{Pass165}); and \texttt{Passes}\ \texttt{166--213} discharge the $\ln z \ge 6{,}000$ row-$4374$ telescoped density loss unconditionally (\texttt{Pass167}, \texttt{Pass173}, \texttt{Pass200\allowbreak Upper\allowbreak Prefix} $42$ moment checkpoints), bound local Selberg full norms by $7\cdot\mathrm{level}\cdot V_{\ge 5}(p)$ at $\frac{1}{28}$ level loss (\texttt{Pass201\allowbreak Seed\allowbreak Norm}) and terminal $\ln z \ge 813$ lower defect by $62$ (\texttt{Pass202\allowbreak Lower\allowbreak Anchor}), sharpen the $N \ge e^{812}$ signed prime-log error via a $1\dots 512$ dual-LP quotient-head certificate (\texttt{Pass213\allowbreak Chebyshev.\allowbreak chebyshev\_\allowbreak enclosure} $[0.990306,\allowbreak 1.009696]$ on $\ln N \ge 807$) to $[-1.34827,\allowbreak -1.31526]$ (width $0.03301$, cubic density-loss coefficient $11{,}027{,}000$, pre-anchor root reserve $293{,}334{,}500$), and \texttt{Overnights~6--7} slash the unconditional $s = 137/32$ cutoff $9.67\times$ to $\ln z \ge 53{,}210{,}787$ across $7$ stages (\texttt{Overnight6.\allowbreak paired\_\allowbreak and\_\allowbreak twin\_\allowbreak 137\_\allowbreak div\_\allowbreak 32\_\allowbreak from\_\allowbreak 53210787}), advance row-$4374$ at $\ln z \ge 6{,}000$ to $16{,}704/27{,}882$ ($59.91\%$) child bins $15{,}552\dots 32{,}255$ (\texttt{Overnight6.\allowbreak row\_\allowbreak 4374\_\allowbreak interval\_\allowbreak from\_\allowbreak 15552}, $c = 7/10^6$), and close $67.75\%$--$72.80\%$ of row-$4384$ bins $13{,}372\dots 32{,}255$ ($c = 17/2{,}000$) through $11{,}964\dots 32{,}255$ ($c = 1/1{,}000$, \texttt{Overnight7\allowbreak Companion\allowbreak Interval}), leaving bounded-depth recursive child sweeps on $4{,}374\dots 15{,}551$ and $4{,}384\dots 13{,}371$ (where the inline elementary modulo-$6$ cubic telescoping lemma \texttt{Pass199\allowbreak Mod6\allowbreak Euler\allowbreak Telescope}, $\bigl(\prod_{z_1 \le p < z_2}(1-2/p)\bigr)^3 \ge ((z_1-6)/(z_2+1))^2$, cuts dyadic step interpolation loss by $1/3$ with zero \texttt{Real.rpow} and zero prime tables) plus the $8$ global $z \ge 19$ Table~\ref{tab:multiexp} rows.
+\end{proof}
+
+\begin{remark}[Bypassing the $s > 7.1852$ Friedlander--Iwaniec $\Lambda^-\Lambda^2$ Barrier]\label{rem:campbell}
+Recently Campbell \cite[Thm.~2.1 \& Lem.~4.1, 4.3]{Campbell2026} applied Friedlander--Iwaniec's explicit $\Lambda^-\Lambda^2$ two-dimensional lower sieve (pre-sieved at $p = 3$, giving $K = 1.097$ for $z \ge 10^8$ and $K = 1.146$ for $z \ge 38.02$) to sums of two almost primes. Because that closed-form $\Lambda^-\Lambda^2$ envelope requires $s > 2(2 + \ln K) + 3 > 7.1852$ ($s > 7.2726$ for $z \ge 38.02$; Campbell works at $s = 14.66$) and carries an $O(D\ln^8 z)$ Rankin remainder ($2 R_4 < 1.126\,z^{14.66}\ln^8 z$), directly applying it to $\Jmax(n)$ could not drop below $O\bigl(p_n^{7.19}(\ln p_n)^{10}\bigr)$. Pre-wheeling modulo $6$, iterating 14 Buchstab sweeps from Selberg $\Lambda^2$ upper leaves, and cancelling $(\ln z)^{-2}$ via Lemma~\ref{lem:selberg_decay}(1) lowers the global $z \ge 19$ exponent by $2.86$ powers of $p_n$ to $s = 277/64 = 4.328125$ while saving $(\ln z)^{10}$ in remainder scaling (whereas pushing $J_2^{\max}(n)$ below the 2D sieve limit $\beta_2 \approx 4.26645$ toward $2$ requires log-damped two-prime support contractions of the $\theta = 3/2, 7/4$ type developed for $\kappa = 1$ in \cite{WeeksJacobsthalPoly2026}).
+\end{remark}
+
+\begin{theorem}[Unified Prime-Form and $(n \ln n)^s$ General-Modulus Bounds]\label{thm:monotonicity_bounds}
+For every global exponent $s \in \{277/64,\allowbreak\, 555/128,\allowbreak\, 139/32,\allowbreak\, 279/64,\allowbreak\, 35/8,\allowbreak\, 71/16,\allowbreak\, 9/2,\allowbreak\, 5\}$ in Table~\ref{tab:multiexp}:
+\begin{enumerate}
+  \item \textbf{Unrestricted $n$-prime moduli match the primorial bound ($\forall n \ge 1$):}
+  \begin{align*}
+    \Twin(n) \le \HZM(n) \le \Jmax(n) \le \min\Bigl\{
+      &1{,}002.80\,p_n^{277/64},\; 442.91\,p_n^{555/128},\; 282.13\,p_n^{139/32}, \\
+      &161.01\,p_n^{279/64},\; 111.59\,p_n^{35/8},\; 49.51\,p_n^{71/16},\; 31.40\,p_n^{9/2},\; 6.88\,p_n^5\Bigr\},
+  \end{align*}
+  while for $\ln p_n \ge 6{,}002$, $\Jmax(n) \le \min\bigl\{59{,}872.29\,p_n^{2187/512},\, 587.77\,p_n^{137/32},\, 133.46\,p_n^{2209/512}\bigr\}$ (hence $\Jmax(n) \ll p_n^{2187/512}$ across all $n \ge 1$). On the Lean~4.19.0 (\texttt{-{}-trust=0}) \texttt{Option~A} tier (\texttt{OptionAStatements41To46.lean}), setting $K_{\mathrm{support}}(6) := 2\times 10^6 \cdot 2^{390} \cdot (4\times 10^8)^6$ and $K_{\mathrm{prim}}(6) = K_{\mathrm{pure}}(6) := 6\bigl(K_{\mathrm{support}}(6) + 1\bigr)$ gives $\Jmax(n) \le K_{\mathrm{prim}}(6)\,p_n^6$ ($\forall n \ge 1$), $\Jmax(n) \le 64\,K_{\mathrm{prim}}(6)\,(n\ln n)^6$ ($\forall n \ge 2$), $\Cfive(r) \le 64\,K_{\mathrm{support}}(6)\,(r\ln r)^6$, and $\Codd(r) \le 192(K_{\mathrm{support}}(6)+1)\,(r\ln r)^6$ ($\forall r \ge 2$), alongside the Lean-proved rays $\Jmax(n) \le 6.88\,p_n^5$ ($\ln p_n \ge 54$ and $\ln p_n < 10.3319$), $\le 90\,p_n^{9/2}$ ($\ln p_n \ge 750$), $\le 31.40\,p_n^{9/2}$ ($\ln p_n \ge 1{,}500$), and $\ll p_n^{2187/512}$ ($\ln p_n \ge 515{,}602{,}114$). For all $r \ge 1$ and every certified global exponent $s$ (including $s = 6$), $\Cfive(r) \le \bigl(\mathcal{R}_{\sup}(s) + 19^{-s}\bigr)\,p_{r+2}^s$ ($1.15\,p_{r+2}^5$, $18.60\,p_{r+2}^{35/8}$) and $\Codd(r) \le \frac{1}{2}K_{\mathrm{prim}}(s)\,p_{r+1}^s$.
+  \item \textbf{Index-form bounds ($\forall n, r \ge 2$):} $\Jmax(n) \le K_{J,\ln}(s)\,(n \ln n)^s$, $\Codd(r) \le \frac{1}{2}K_{J,\ln}(s)\,(r \ln r)^s$, and $\Cfive(r) \le K_{\ge 5,\ln}(s)\,(r \ln r)^s$ (giving $\Jmax(n) \le 21.81\,(n\ln n)^5$ and $306.15\,(n\ln n)^{35/8}$). By Corollary~\ref{cor:applications}(2), $g_P(N) \ge 1$ holds for every $r$-prime product $P$ ($\min P \ge 5$, $r \ge 2$) and every even $N \ge 6\,K_{\ge 5,\ln}(s)\,(r \ln r)^s + 6$ (e.g.\ $N \ge 118.68\,(r \ln r)^5 + 6$ or $N \ge 1{,}347.96\,(r \ln r)^{35/8} + 6$).
+  \item \textbf{Sexy-progression improvement ($2h = 6k$, $\forall n \ge 1$):} Every squarefree $m$ with $\omega(m) = n$ and shift $2h = 6k$ satisfies $j_2^{(6k)}(m) \le \bigl(\frac{23}{5}\mathcal{R}_{\sup}(s) + 4 \cdot 19^{-s}\bigr)\,p_n^s$ (giving $768.81\,p_n^{277/64}$, $85.55\,p_n^{35/8}$, and $5.28\,p_n^5$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Splitting $\omega(m) = n$ across $\gcd(m, 6) \in \{6, 3, 2, 1\}$ and applying Lemma~\ref{lem:shifted}(2) and Theorem~\ref{thm:cert} at $z = (p'_t)^+$ cancels $(\ln p'_t)^{-2}$; checking $8 \le n \le 169$ ($p_{169} = 1{,}009$) directly against Tier~1 and using $\max_{n \ge 168} p_{n+2}/p_n = 1{,}151/1{,}129$ \cite{Dusart2010} above $Z_0 = 1{,}009$ ensures $6\mathcal{R}_{\sup}(s) + 6 \cdot 19^{-s}$ dominates all four branches across $n \ge 1$. Part (2) applies $p_n / (n \ln n) \le 19/(8\ln 8)$ ($n \ge 8$) \cite{Dusart2010}, and Part (3) sifts $\{x \in \mathcal{I} : \gcd(x, 6) = 1\}$ with class discrepancy $< \frac{4}{3} + \frac{1}{5} = \frac{23}{15}$ modulo $U \ge 5$.
+\end{proof}
+
+\begin{theorem}[Companion Log-Free Pure-Power $O(n^s)$ and $O(r^s)$ Bounds]\label{thm:transfer}
+Splitting at $z = M_1(s) r$ with $M_1(s) = \lceil 4/(c_{VG} f_{\mathrm{cert}}(s))\rceil$ removes $(\ln n)^s$ completely: for every $s \in [277/64, 5]$ in Table~\ref{tab:multiexp} and \textbf{all} $n, r \ge 1$, $\Jmax(n) \le K_{\mathrm{pure}}(s)\,n^s$, $\Codd(r) \le \frac{1}{2}K_{\mathrm{pure}}(s)\,r^s$, and $\Cfive(r) \le \frac{1}{6}K_{\mathrm{pure}}(s)\,r^s$ (hence $\Jmax(\pi(k)) \le K_{\mathrm{pure}}(s)\bigl(\frac{2k}{\ln k + c_{\mathrm{BT}}}\bigr)^s$ with $c_{\mathrm{BT}} = 2.4225$ for all $k > 50$ and $2.435468$ for $k \ge 1.5\times 10^{14}$ ($2.4399$ on $[10^{16}, 10^{48}]$) \cite{WeeksBrunTitchmarsh2026}, saving $(\ln k)^s$ over $K_{\mathrm{prim}}(s) k^s$ with zero PNT input, while $M_1(2187/512) = 222{,}943$ and $M_1(137/32) = 2{,}208$ yield $\Jmax(n) = O(n^{2187/512})$, already proved in Lean~4.19.0 \texttt{Overnight~60}; on the Lean~4.19.0 \texttt{Option~A} tier (\texttt{OptionAPurePower.lean}), splitting at $M_1(6) = 4\times 10^8$ unconditionally certifies $\Jmax(n) \le K_{\mathrm{pure}}(6)\,n^6$, $\Codd(r) \le \frac{1}{2}K_{\mathrm{pure}}(6)\,r^6$, and $\Cfive(r) \le K_{\mathrm{support}}(6)\,r^6$ for all $n, r \ge 1$ with $K_{\mathrm{pure}}(6) = 6(2\times 10^6 \cdot 2^{390} \cdot (4\times 10^8)^6 + 1)$).
+\end{theorem}
+
+\begin{proof}
+Pad $[5, z)$ ($z = M_1(s) r \ge 2 M_1(s)$) to two classes per prime in Theorem~\ref{thm:cert} and bound hits of the $\le r$ primes $q \ge z$ on $\widetilde{\mathcal{S}}_z$ via Lemma~\ref{lem:selberg_decay}(1) and Lemma~\ref{lem:envelopes}(3) ($c_{QG} \le 25$), cancelling $(\ln z)^{-2}$ identically.
+\end{proof}
+
+\begin{corollary}[Explicit Bombieri--Vinogradov-Free Polynomial Bounds for Salazar's $J(k)$]\label{cor:salazar_upper}
+For every $s \in [277/64, 5]$ in Table~\ref{tab:multiexp} and \textbf{every} integer $k \ge 2$, Salazar's noncolliding vanishing function \cite{Salazar2026b} satisfies $J(k) \le K_J(s)\,(k \ln k)^s$; in particular, for all $k \ge 2$,
+\[
+  J(k) \le \min\bigl\{68{,}013.93\,(k\ln k)^{277/64},\; 19{,}428.76\,(k\ln k)^{139/32},\; 7{,}922.36\,(k\ln k)^{35/8},\; 898.17\,(k\ln k)^5\bigr\},
+\]
+while the $4$-layer high-scale rows of Table~\ref{tab:multiexp} yield $\limsup_{k \to \infty} J(k) / (k \ln k)^s \le 6\,\mathcal{R}_{6000}(s)$, giving $J(k) \le (59{,}872.29 + o(1))(k\ln k)^{2187/512}$ and $J(k) \le (587.77 + o(1))(k\ln k)^{137/32}$ as $k \to \infty$ ($\le 6.29$ at $s = 5$, $\le 54.58$ at $s = 35/8$). On the Lean~4.19.0 (\texttt{-{}-trust=0}) \texttt{Option~A} tier (\texttt{OptionAStatements41To46.lean}), $J(k) \le K_J(6)\,(k \ln k)^6$ with $K_J(6) := \bigl(6\,K_{\mathrm{support}}(6) + 4\bigr)\cdot 1{,}026^6$ holds unconditionally for all $k \ge 2$, complementing the Lean-proved sharper bounds $J(k) \le 898.17\,(k \ln k)^5$ on $2 \le k \le 2{,}000$ and $\ln p_k \ge 54$ (\texttt{Overnights~66, 72, 84, 89, 91}) and $J(k) = O\bigl((k\ln k)^{2187/512}\bigr)$.
+\end{corollary}
+
+\begin{proof}
+Suppose even $N = 2n \ge 26$ satisfies $g_P(N) = 0$ with $k(N, P) \le k$, and let $c = \omega(\gcd(P, n))$ be the number of colliding prime factors of $P$ ($\min P \ge 5$). Then $\omega(P) \le c + k$ and $\gcd(P, n) \ge \prod_{i=1}^c p_{i+2}$, so Corollary~\ref{cor:applications}(2) and Theorem~\ref{thm:monotonicity_bounds}(1) give
+\[
+  2\prod_{i=1}^c p_{i+2} \le 2\gcd(P, n) \le N \le 6\,\Cfive(c + k) + 4 \le \min\bigl\{6(1.15)\,p_{c+k+2}^5 + 4,\; 6\,K_{\ge 5,\mathrm{pr}}(s)\,p_{c+k+2}^s + 4\bigr\}.
+\]
+Since $\sum_{i=1}^c \ln p_{i+2} \sim p_{c+2} \sim c \ln c$, this forces $c = O(\ln k / \ln_2 k) = o(k)$ (giving the asymptotic ratio $6\mathcal{R}_{\sup}(s)$ via $p_{c+k+2} \sim k \ln k$). Explicitly, for $2 \le k \le 11$ we compare directly against the exact values $J(2\dots 11)$ of Theorem~\ref{thm:salazar_exact}(2); for $12 \le k \le 2{,}000$ \texttt{twin\_jacobsthal\_sieve\_audit.py} evaluates the largest feasible $c$ at each $k$; and for $k \ge 2{,}001$, $2\prod_{i=1}^c p_{i+2} \le 6.90\,p_{c+k+2}^5 + 4$ forces $c \le 31$ when $k \le e^{19}$ and $c < 8\ln k / \ln_2 k < 0.0155\,k$ when $k > e^{19}$, whence $c + k + 2 \le 1.0165\,k$ and $p_{c+k+2}/(k\ln k) < 1.30$ \cite{Dusart2010}, certifying $K_J(s)$ across all $k \ge 2$.
+\end{proof}
+
+\begin{corollary}[Shifted Almost-Prime Pairs in Power/Oppermann Intervals and Paired Mills Constants]\label{cor:almost_prime_pairs}
+Write $P_r$ (resp.\ $P_r^{\mathrm{odd}}$, $P_r^{\mathrm{sqf,odd}}$) for integers (resp.\ odd, odd squarefree integers) $m \ge 2$ with $\Omega(m) \le r$.
+\begin{enumerate}
+  \item \textbf{Unconditional all-$n$ twin almost-prime pairs across power and Oppermann intervals:}
+  \begin{itemize}
+    \item Every fourth-power interval $(n^4, (n+1)^4)$ ($n \ge 1$) contains an odd twin pair $(a, a+2) \in P_6 \times P_6$;
+    \item Every cubic interval $(n^3, (n+1)^3)$ ($n \ge 1$) contains an odd twin pair $(a, a+2) \in P_7 \times P_7$;
+    \item Every Legendre interval $(n^2, (n+1)^2)$ ($n \ge 2$, sharp) contains an odd twin pair $(a, a+2) \in P_{10} \times P_{10}$;
+    \item Both Oppermann half-intervals $I_n^- = (n^2, n(n+1))$ and $I_n^+ = (n(n+1), (n+1)^2)$ ($n \ge 4$, sharp) contain an odd twin pair $(a, a+2) \in P_{10} \times P_{10}$.
+  \end{itemize}
+  In Lean~4.19.0 (\texttt{-{}-trust=0}), \texttt{OptionARichertComplete.lean} unconditionally proves all four all-$n$ families of Part~(1) at these exact sharp $P_6, P_7, P_{10}$ orders directly from Theorem~\ref{thm:richert_pairs}(1) (since $\{P_3, P_4\} \subseteq P_6 \times P_6$, $\{P_4, P_5\} \subseteq P_7 \times P_7$, and $\{P_6, P_7\} \subseteq P_{10} \times P_{10}$) and combines them with \texttt{Overnight~60}'s unconditional Part~(2).
+  \item \textbf{Continuous power intervals and paired Mills-type constants:} For every integer $r \ge 4$, even shift $2h \ge 2$, and real exponent
+  \[
+    \beta > \beta_2(r) := \frac{r + 1}{r + 1 - 2187/512} = \frac{512(r + 1)}{512r - 1{,}675}
+  \]
+  (giving $\beta > \frac{2560}{373} \approx 6.8633$ for $P_4$, $\beta > \frac{1024}{295} \approx 3.4712$ for $P_5$, $\beta > \frac{3584}{1397} \approx 2.5655$ for $P_6$, and $\beta > \frac{512}{269} \approx 1.9033$ for $P_8$), every sufficiently large interval $I_\beta(x) = (x^\beta, (x+1)^\beta - 1)$ contains $\gg x^{\beta - 1}/(\ln x)^2$ pairs $(a, a+2h) \in P_r^{\mathrm{odd}} \times P_r^{\mathrm{odd}}$ and uncountably many constants $\theta > 1$ satisfy $\lfloor \theta^{\beta^m}\rfloor, \lfloor \theta^{\beta^m}\rfloor + 2h \in P_r^{\mathrm{odd}}$ ($\forall m \ge 1$); when $\beta > \max\bigl(\frac{3}{2},\, \beta_2(r)\bigr)$ (automatic for $4 \le r \le 11$), both hold in $P_r^{\mathrm{sqf,odd}}$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(1) Adapting the stepped primorial bridge of \cite[\S 5]{WeeksSubcubic2026}, if $(A, B)$ contains $W(A, B) := B - A - 3 \ge L_k$ ($L_k \in \{\Twin(k), \HZM(k)\}$, $k \ge 1$) starting positions $a \in [A+1, B-3]$, some $a$ satisfies $\gcd(a(a+2), P_k) = 1$: when $B - 1 < p_{k+1}^{r+1}$, $\Omega(a), \Omega(a+2) \le r$, and under the sharper \textbf{Regime~I $\{P_{r-1}, P_r\}$ range-stepping condition $B - 2 \le p_{k+1}^r$}, $a \le B - 3 < p_{k+1}^r$ and $a + 2 \le p_{k+1}^r + 1 < p_{k+1}^{r+1}$ force $\Omega(a) \le r - 1$ and $\Omega(a+2) \le r$, directly certifying $(a, a+2) \in \{P_{r-1}^{\mathrm{odd}}, P_r^{\mathrm{odd}}\}$ (\texttt{Unordered\allowbreak Odd\allowbreak Almost\allowbreak Prime\allowbreak Pair} $r$): at $r = 7$, a single compiled rung $k = 11$ ($j_2(P_{11}) = 570$ in \texttt{Paired\allowbreak Primorial\allowbreak Table}, $p_{12} = 37$) covers $n \in [286, 308{,}109]$ ($100\%$ of Legendre $[1{,}001,\allowbreak 200{,}000]$), while $k \in \{8, 13, 14, 15\}$ (\texttt{Pass96\allowbreak Table} $\HZM(8, 13) = 258, 894$ plus $\Twin(14, 15) = 732, 810$, $p_9,\allowbreak p_{14},\allowbreak p_{15},\allowbreak p_{16} = 23,\allowbreak 43,\allowbreak 47,\allowbreak 53$) covers $n \in [261, 1{,}083{,}839]$ ($100\%$ of Oppermann $[501,\allowbreak 900{,}000]$) with zero per-$n$ witness enumeration. Using only $k \in \{1, 2, 13\}$ from Table~\ref{tab:exact} ($\Twin(1, 2, 13) = 2, 6, 546$, $p_{2, 3, 14} = 3, 5, 43$) and setting $z = (B - 1)^{1/(r+1)}$ ($p_{\pi(z)} \le z < p_{\pi(z)+1}$) above the $k = 13$ ceiling via Theorem~\ref{thm:monotonicity_bounds}(1) closes all four families with zero finite scan:
+(i) for $(n^4, (n+1)^4)$ ($r = 6$), $k = 1$ covers $1 \le n \le 5$, $k = 2$ covers $1 \le n \le 15$, $k = 13$ covers $5 \le n \le 721$, and $6.88\,z^5 < 4n^3 + 6n^2 + 4n - 2$ already holds for all $n \ge 54$;
+(ii) for $(n^3, (n+1)^3)$ ($r = 7$), $k = 1$ covers $1 \le n \le 17$, $k = 13$ covers $14 \le n \le 22{,}693$, and $6.88\,z^5 < 3n^2 + 3n - 2$ holds for all $n \ge 773$;
+(iii) for $(n^2, (n+1)^2)$ ($r = 10$), $k = 1$ covers $2 \le n \le 419$, $k = 13$ covers $274 \le n \le 963{,}998{,}826$, and $6.88\,z^5 < 2n - 2$ holds for all $n \ge 798{,}279$;
+(iv) for $I_n^\pm$ ($r = 10$, min starting-position width $n - 3$ and upper endpoint $(n+1)^2 - 1$), $(17, 19) \in I_4^- = (16, 20)$ and $(21, 23) \in I_4^+ = (20, 25)$ check $n = 4$ (while $(13, 15) \in I_3^+ = (12, 16)$ also covers $(m^2 - m, m^2) = I_{m-1}^+$ across $m \ge 4$), $k = 1$ covers $5 \le n \le 419$, $k = 2$ covers $9 \le n \le 6{,}986$, $k = 13$ covers $549 \le n \le 963{,}998{,}826$, and $31.40\,z^{9/2} < n - 3$ holds for all $n \ge 171{,}046{,}077$ (dividing by $n^{d-1}$ or $n$ makes all four ratios strictly monotone for $n \ge 4$).
+
+(2) Sifting $a \in (x^\beta, (x+1)^\beta - 2h - 1)$ ($a, a+2h \in I_\beta(x)$, $(x+1)^\beta - x^\beta \ge \beta x^{\beta-1}$ \cite[Lem.~2.1]{WeeksSubcubic2026}) at $s = 2187/512$, $z = \max\bigl(\ln x,\, ((x+1)^\beta - 1)^{1/(r+1)}\bigr)$ ($\ln z \ge 6{,}000$ for large $x$) gives $\gg x^{\beta-1}/(\ln x)^2$ pairs in $P_r^{\mathrm{odd}} \times P_r^{\mathrm{odd}}$ since $z^{2187/512} = o(x^{\beta-1})$. For $\beta > 3/2$, $L = \lceil(x+1)^\beta\rceil - \lfloor x^\beta\rfloor$, $X = \lceil(x+1)^\beta\rceil + 2h$, and $Q_* = \lceil x^{\beta/3}\rceil$ bound non-squarefree pairs by $2\bigl(L/\lfloor z\rfloor + Q_* + (L/Q_*)(1 + \ln(X+1)) + X/Q_*^2\bigr) = o\bigl(x^{\beta-1}/(\ln x)^2\bigr)$, upgrading to $P_r^{\mathrm{sqf,odd}}$; nested intervals $[a_m^{1/\beta^m}, (a_m+1)^{1/\beta^m}]$ ($a_{m+1} \in I_\beta(a_m)$, including greedy prime-prefix chains; cf.\ \href{https://oeis.org/A059784}{OEIS A059784}) yield $2^{\aleph_0}$ constants $\theta > 1$ (Lean~4.19.0 \texttt{Pass~87}; moreover, on $I_\beta(x)$ for $\beta > \beta_0$, \texttt{Subcubic.\allowbreak Pass125.\allowbreak Packing} \cite{WeeksSubcubic2026} upgrades sub-cubic almost-prime packing to full asymptotic multiplicity $\gg \beta x^{\beta-1}/\ln(x^\beta)$ alongside the all-$x \ge 1$ odd squarefree $P_2$ threshold $\beta_\sharp = 9/4 = 2.25$, which Theorem~\ref{thm:richert_pairs}(2) beats at $r = 4$ via $\beta_2^{\mathrm{Rich}}(4) = 2.06 < 9/4$).
+\end{proof}
+
+\begin{table}[!htbp]
+\centering
+\caption{Certified 2D sieve triples and explicit constants: high-scale $4$-layer $J_0$ rational mesh rows ($\Delta s = 1/1024$, $\ln z \ge 6{,}000$, top two rows showing asymptotic leading constants $6\mathcal{R}_{6000}(s)$) and global all-$z \ge 19$ rows ($\Delta s = 1/128$, $Z_0 = 1{,}009$, $s \in [277/64, 5]$).}
+\label{tab:multiexp}
+\vspace{2pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccccc}
+\toprule
+$s$ (Dec.) & $f_{\mathrm{cert}}(s)$ & $\rho_{\mathrm{cert}}^-(s)$ & $\mathcal{R}_{\sup}(s)$ & $K_{\mathrm{prim}}(s) = \frac{\Jmax}{p_n^s}$ & $K_{J,\ln}(s) = \frac{\Jmax}{(n \ln n)^s}$ & $K_{\ge 5,\ln}(s) = \frac{\Cfive}{(r \ln r)^s}$ & $K_J(s) = \frac{J(k)}{(k \ln k)^s}$ & $K_{\mathrm{pure}}(s) = \frac{\Jmax}{n^s}$ ($M_1$) \\
+\midrule
+$2187/512^\dagger$ ($4.2715$) & $0.000114$ & $2.8514$ & $9{,}978.72$ & $59{,}872.29^\dagger$ & $59{,}872.29^\dagger$ & $9{,}978.72^\dagger$ & $59{,}872.29^\dagger$ & $O(n^{2187/512})$ ($222{,}943$) \\
+$137/32^\dagger$ ($4.2813$)   & $0.011558$ & $2.8275$ & $97.97$      & $587.77^\dagger$      & $587.77^\dagger$      & $97.97^\dagger$      & $587.77^\dagger$      & $O(n^{137/32})$ ($2{,}208$) \\
+\midrule
+$277/64$ ($4.3281$)  & $0.006988$ & $2.9167$ & $167.13$ & $1{,}002.80$ & $2{,}721.54$ & $1{,}965.65$ & $68{,}013.93$ & $7.1363 \times 10^{18}$ ($3{,}918$) \\
+$555/128$ ($4.3359$) & $0.015695$ & $2.8931$ & $73.82$  & $442.91$     & $1{,}204.21$ & $872.05$     & $30{,}269.61$ & $1.0083 \times 10^{17}$ ($1{,}745$) \\
+$139/32$ ($4.3438$)  & $0.024517$ & $2.8788$ & $47.02$  & $282.13$     & $768.45$     & $557.96$     & $19{,}428.76$ & $9.8053 \times 10^{15}$ ($1{,}117$) \\
+$279/64$ ($4.3594$)  & $0.039888$ & $2.8353$ & $26.83$  & $161.01$     & $440.13$     & $321.27$     & $11{,}257.81$ & $7.5030 \times 10^{14}$ ($687$) \\
+$35/8$ ($4.3750$)    & $0.056783$ & $2.7987$ & $18.60$  & $111.59$     & $306.15$     & $224.66$     & $7{,}922.36$  & $1.2329 \times 10^{14}$ ($483$) \\
+$71/16$ ($4.4375$)   & $0.121301$ & $2.5815$ & $8.25$   & $49.51$      & $137.79$     & $103.28$     & $3{,}735.25$  & $2.7672 \times 10^{12}$ ($226$) \\
+$9/2$ ($4.5000$)     & $0.181252$ & $2.4525$ & $5.23$   & $31.40$      & $88.66$      & $67.87$      & $2{,}517.66$  & $4.1326 \times 10^{11}$ ($152$) \\
+$5$ ($5.0000$)       & $0.533551$ & $1.5867$ & $1.15$   & $6.88$       & $21.81$      & $19.78$      & $898.17$      & $5.2331 \times 10^{9}$ ($52$) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+
+\begin{theorem}[2D Kuhn--Richert Logarithmic-Weight Sieve: All-$n$ Squarefree $\{P_{r-1}, P_r\}$ Pairs and $P_3 \times P_3$ / $\{P_2, P_3\}$ Exponents]\label{thm:richert_pairs}
+Write $\{P_{r-1}^{\mathrm{sqf,odd}}, P_r^{\mathrm{sqf,odd}}\}$ for unordered pairs $(u, v)$ of odd squarefree integers $\ge 3$ satisfying $\max(\Omega(u), \Omega(v)) \le r$ and $\min(\Omega(u), \Omega(v)) \le r - 1$ (so $\Omega(u v) \le 2r - 1$).
+\begin{enumerate}
+  \item \textbf{Unconditional all-$n$ squarefree odd twin pairs across power and Oppermann intervals:}
+  \begin{itemize}
+    \item Every fourth-power interval $(n^4, (n+1)^4)$ ($n \ge 1$) contains $(a, a+2) \in \{P_3^{\mathrm{sqf,odd}}, P_4^{\mathrm{sqf,odd}}\}$ ($\Omega(a(a+2)) \le 7$);
+    \item Every cubic interval $(n^3, (n+1)^3)$ ($n \ge 1$) contains $(a, a+2) \in \{P_4^{\mathrm{sqf,odd}}, P_5^{\mathrm{sqf,odd}}\}$ ($\Omega(a(a+2)) \le 9$);
+    \item Every Legendre interval $(n^2, (n+1)^2)$ ($n \ge 2$, sharp) contains $(a, a+2) \in \{P_6^{\mathrm{sqf,odd}}, P_7^{\mathrm{sqf,odd}}\}$ ($\Omega(a(a+2)) \le 13$);
+    \item Both Oppermann half-intervals $I_n^-, I_n^+$ contain an odd twin pair $(a, a+2) \in \{P_6, P_7\}$ for \textbf{all} $n \ge 4$, and a \textbf{squarefree} odd twin pair $(a, a+2) \in \{P_6^{\mathrm{sqf,odd}}, P_7^{\mathrm{sqf,odd}}\}$ for $n = 4$ and \textbf{all} $n \ge 7$ (as well as $I_5^+, I_6^-$; the sole squarefree obstructions above $n = 3$ are $I_5^- = (25, 30)$, whose unique odd twin pair is $(27, 29) = (3^3, 29)$, and $I_6^+ = (42, 49)$, whose odd twin pairs $(43, 45), (45, 47)$ both hit $45 = 3^2 \cdot 5$).
+  \end{itemize}
+  In particular, all four families in Corollary~\ref{cor:almost_prime_pairs}(1) upgrade to squarefree odd pairs (for $n \notin \{5, 6\}$ in $I_n^\pm$), and by Lemma~\ref{lem:shifted}(2)'s $2^m$ extremal dominance ($g_h(p) = 1/p < 2/p$ for odd $p \mid h$), every fixed even shift $2h \ge 2$ admits $(a, a+2h)$ of the same squarefree $\{P_{r-1}, P_r\}$ orders across all four families for $n \ge n_0(h)$.
+  \item \textbf{Crossing the unweighted $s > 4$ barrier: continuous $\{P_2, P_3\}$ and $P_3 \times P_3$ thresholds and paired Mills constants:} For every even shift $2h \ge 2$ and every real exponent $\beta \ge \beta_2^{\mathrm{Rich}}(r)$ recorded below, every sufficiently large interval $I_\beta(x) = (x^\beta, (x+1)^\beta - 1)$ contains $\gg x^{\beta-1}/(\ln x)^2$ squarefree odd shifted pairs $(a, a+2h)$ and yields uncountably many (and explicit greedy) paired Mills constants $\theta > 1$:
+  \[
+    \resizebox{0.98\linewidth}{!}{$\displaystyle
+    \begin{array}{lcccccc}
+      \toprule
+      \text{Order } r & r = 3 & r = 4 & r = 5 & r = 6 & r = 7 & r = 8 \\
+      \midrule
+      \text{Unweighted Cor.~\ref{cor:almost_prime_pairs}(2) } \beta_2(r) & \infty\text{ (none)} & 6.8633 & 3.4712 & 2.5655 & 2.1456 & 1.9033 \\
+      \text{Richert } P_r^{\mathrm{sqf,odd}} \times P_r^{\mathrm{sqf,odd}}\;\text{(odd)} & \mathbf{4.26} & \mathbf{2.06} & \mathbf{1.60} & \mathbf{1.51}\;(1.40) & \mathbf{1.51}\;(1.30) & \mathbf{1.51}\;(1.24) \\
+      \text{Richert } \{P_{r-1}^{\mathrm{sqf,odd}}, P_r^{\mathrm{sqf,odd}}\}\;\text{(odd)} & \mathbf{4.54}\;(\{P_2, P_3\}) & \mathbf{2.06} & \mathbf{1.60} & \mathbf{1.51}\;(1.40) & \mathbf{1.51}\;(1.30) & \mathbf{1.51}\;(1.24) \\
+      \bottomrule
+    \end{array}$}
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+On $a_k = 6k + 5 \in (A, B - 2)$ ($0 \le k < \ell$, $a_k + 2 \le X$), fix $D = X^\theta$, $z = X^\alpha$ ($s_0 = \theta/\alpha$), and $y = X^{b}$ ($\alpha < b < \theta$) with $W_{\mathrm{th}} := \min\bigl((r+1)b - 1,\, 2r b - 2\bigr) > 0$ (or $(r+1)b - 1 > 0$ in the symmetric case), and set $w(q) := (b - \frac{\ln q}{\ln X}) / W_{\mathrm{th}} > 0$ on primes $q \in [z, y)$. For any squarefree $m \in [1, X]$ coprime to $P_{[2, z)}$, every prime $q \mid m$ satisfies $q \ge z$, while $b - \frac{\ln q}{\ln X} \le 0$ for $q \ge y = X^b$; hence
+\[
+  \sum_{\substack{z \le q < y \\ q \mid m}} \left(b - \frac{\ln q}{\ln X}\right)
+  \;\ge\; \sum_{q \mid m} \left(b - \frac{\ln q}{\ln X}\right)
+  \;=\; \Omega(m)\,b - \frac{\ln m}{\ln X} \;\ge\; \Omega(m)\,b - 1.
+\]
+Because $\gcd(a_k, a_k + 2) = 1$, any squarefree survivor $k \in \mathcal{S}(\mathcal{A}, z)$ failing $\{P_{r-1}, P_r\}$ satisfies either $\max(\Omega(a_k), \Omega(a_k+2)) \ge r + 1$ (contributing $\ge (r+1)b - 1 \ge W_{\mathrm{th}}$ on one coordinate) or $\Omega(a_k) = \Omega(a_k+2) = r$ (contributing $\ge 2(r b - 1) \ge W_{\mathrm{th}}$ across both), forcing $\mathcal{W}(a_k) := 1 - \sum_{z \le q < y,\, q \mid a_k(a_k+2)} w(q) \le 0$. For each $q \in [z, y)$, $\gcd(q, 6 P_{[5, z)}) = 1$ splits $q \mid a_k(a_k+2)$ into two progressions of length $\le \ell/q + 1$, which the upper half of Theorem~\ref{thm:cert} bounds at sub-scale $D_q = D/q = z^{s_q}$ ($s_q = s_0 - \frac{\ln q}{\ln z}$, cancelling $\ell V_{\ge 5}(z)$ identically against the lower main term). On $k \in \{0, \dots, \ell - 1\}$, wheeling $p^2 \mid a_k(a_k+2)$ ($z \le p \le Q_* := \lceil X^{1/3}\rceil$) modulo $210$ and $30{,}030$ sharpens the unwheeled $\frac{\ell}{\lceil z\rceil - 2}$ tail to $\le \ell\bigl(\frac{16}{35(\lceil z\rceil - 1)} + \frac{212}{35(\lceil z\rceil - 1)^2}\bigr) + 2\bigl(\pi(Q_*) - \pi(\lceil z\rceil - 1)\bigr)$ ($\lceil z\rceil \ge 8$), $\le \ell\bigl(\frac{128}{325(\lceil z\rceil - 1)} + \frac{3{,}840}{1{,}001(\lceil z\rceil - 1)^2}\bigr) + 2\bigl(\pi(Q_*) - \pi(\lceil z\rceil - 1)\bigr)$ ($z > 16$, via modulo-$30{,}030$ square-tail wheeling), and $< 7.84\times 10^{-8}\ell + 2\bigl(\pi(Q_*) - \pi(\lceil z\rceil - 1)\bigr)$ ($z \ge 3.002\times 10^6$), bounded with $[z, y)$ prime counts by \cite{WeeksBrunTitchmarsh2026} ($c_{\mathrm{BT}} = 2.435468$ for $w \ge 1.5\times 10^{14}$, $2.4399$ on $[10^{16}, 10^{48}]$, $2.4225$ for $w > 50$, $2.315$ for $x \ge 5, w > 12$), while for $d = 2$ and $p > Q_*$, $\bigl(\frac{n}{\sqrt{c}}, \frac{n+1}{\sqrt{c}}\bigr)$ of width $\frac{1}{\sqrt{c}} \le 1$ contains $\le 1$ integer per cofactor. In \texttt{anc/twin\_jacobsthal\_richert\_rankin\_audit.py}, $9{,}260$ log-boxes plus $[6{,}000, \infty)$ rays lower the analytic thresholds to $n \ge 500$ ($4$th powers), $n \ge 2{,}500$ (cubes), $n \ge 200{,}000$ (squares), and $n \ge 900{,}000$ (Oppermann), and pure-rational $\Delta s = 1/1024$ integration on \texttt{richert\_dp\_1024\_mesh.tsv} certifies Part~(2) (with $r \ge 6$ odd thresholds $1.40, 1.30, 1.24$ clamped to $1.51$ by $\beta > 3/2$). Below the $d = 2$ analytic cutoffs (\textbf{Regime~II}, since Regime~I allows non-squarefree pairs such as $(56{,}129, 56{,}131) = (41\cdot 37^2,\, 56{,}131) \in (236^2, 237^2)$ coprime to $P_{11}$), combining periodic wheels $W_0 \in \{210, 2{,}310, 30{,}030\}$, depth-$1$ Bonferroni on $(p_{k_0}, p_k]$ ($(N_1+1)^2 - 2 \le p_{k+1}^7$), medium-$p^2$ tail $p_{k+1} \le p < q_{\mathrm{next}}$, and the hyperbolic-sliver cofactor bound for $p \ge q_{\mathrm{next}}$ ($c = 1$ impossible on $(n^2, (n+1)^2)$; each $P_k$-rough $c \in [p_{k+1}, \lfloor((N_1+1)^2-1)/q_{\mathrm{next}}^2\rfloor]$ admits $\le 1$ integer $p \in (\frac{n}{\sqrt{c}}, \frac{n+1}{\sqrt{c}})$ of width $\frac{1}{\sqrt{c}} < 1$ and unique mod-$6$ twin alignment $c \equiv \mp 1 \pmod 6$, bounded by $\frac{\varphi(W_0)}{W_0}C_{\max} + \delta_1(W_0)$) replaces $1{,}998{,}000$ interval checks by \textbf{$6$ band-uniform rational inequalities closing $100.00\%$ ($199{,}000/199{,}000$) of Legendre $[1{,}001, 200{,}000]$} and \textbf{$15$ band-uniform inequalities closing $99.85\%$ ($898{,}135/899{,}500$, $[1{,}866, 900{,}000]$) of Oppermann} ($659.0\times$ shard reduction, leaving only $501 \le n \le 1{,}865$, i.e.\ $28$ $50$-$n$ chunks per half alongside the compiled $n \le 500 / 1{,}000 / 2{,}500$ bridges). In Lean~4.19.0 \texttt{Passes~189--199}, \texttt{Pass190.\allowbreak richert\_\allowbreak theorem\_\allowbreak 4\_\allowbreak 7\_\allowbreak part\_\allowbreak 2} proves Part~(2) in full across all $12$ exponents and every fixed even shift $2h \ge 2$ (count $\ge \frac{1}{1{,}200{,}000\beta}x^{\beta-1}/(\ln x)^2$, $2^{\aleph_0}$ paired Mills constants, and least-successor floor identity), \texttt{Pass~191} proves the fixed-shift eventual statement of Part~(1) across all four families, \texttt{Pass198\allowbreak Richert\allowbreak Regime\allowbreak Two} (\texttt{richert\_\allowbreak legendre\_\allowbreak 2\_\allowbreak to\_\allowbreak 200000}, \texttt{richert\_\allowbreak oppermann\_\allowbreak lower/\allowbreak upper\_\allowbreak 4\_\allowbreak to\_\allowbreak 900000}) and \texttt{Pass198\allowbreak Corollary46\allowbreak Finite} prove $100\%$ of the finite and Regime~II ranges through $n = 200{,}000$ (Legendre) and $n = 900{,}000$ (Oppermann), and \texttt{Pass~199} formalizes the $3$-coset modulo-$30$ twin survivor filter (\texttt{Pass199\allowbreak Mod30\allowbreak Coset\allowbreak Helper}, $m \bmod 30 \in \{11, 17, 29\}$, cutting odd-start witness checks by $80\%$ and certifying pure depth-$1$ subtraction positivity $95 - 90 = +5 > 0$ at $p_r = 29, X = 960 = 31^2 - 1$ with zero inclusion--exclusion, from the author's handwritten research notes) alongside the $12$-band rational analytic schedule, local window transfer, and square-loss budgets (\texttt{Pass199\allowbreak Richert\allowbreak Analytic\allowbreak Schedule/\allowbreak Window/\allowbreak Square\allowbreak Budget/\allowbreak Prime\allowbreak Endpoints}); and \texttt{Overnights~1--12} formalize window-weight/square-box transfers (\texttt{Overnight1\allowbreak Richert\allowbreak Window\allowbreak Weights/\allowbreak Square\allowbreak Boxes}), effective analytic rays (\texttt{Overnight~5}), and exact Richert finite prefixes far beyond the manuscript cutoffs ($1 \le n \le 109{,}285$ for $4$th powers, $1 \le n \le 1{,}000{,}217{,}574$ for cubes, $2 \le n \le 1{,}336{,}048{,}647{,}301{,}115{,}875$ for Legendre, and $4 \le n \le 325{,}838{,}061{,}937{,}909{,}610$ for Oppermann in \texttt{Overnight~12}, requiring no further finite stepping or external cube-root criteria); in the \texttt{Option~A} overlay (\texttt{OptionARichertLogBoxes}--\texttt{OptionARichertComplete}), Lean~4.19.0 (\texttt{-{}-trust=0}) closes all $1{,}926$ $26/25$-ratio middle log-boxes ($477$ fourth-power, $478$ cubic, $485$ Legendre, $486$ Oppermann) and both remaining prefix gaps ($7{,}028\text{--}80{,}456$ fourth powers and $13{,}764\text{--}73{,}432$ cubes) via uniform band proofs without per-$n$ witness enumeration, joining \texttt{Overnight~12}'s prefixes to \texttt{Overnight~5}'s effective rays to prove Theorem~\ref{thm:richert_pairs}(1)--(2) in full).
+\end{proof}
+
+\section{Exact Sequences Through \texorpdfstring{$n = 13$}{n = 13} and Exact Salazar \texorpdfstring{$J(1\dots 11)$}{J(1..11)}}
+
+In dimension one, $C_1(r) = h_1(r)$ holds for $1 \le r \le 23$ and fails first at $r = 24$ \cite{HajduSaradha2012,Ziller2019}. In dimension two, primorial optimality fails at $r = 7$ and remains strictly broken across every $7 \le r \le 12$.
+
+\begin{lemma}[Two-Residue Balanced Covering Reduction]\label{lem:balanced}
+If $\mathcal{S} = \{q_1 < \dots < q_k\}$ of primes $\ge 5$ achieves $\omega_2(\mathcal{S}) = w > \omega_2(k+2)$ with minimal sum $\sum_{q \in \mathcal{S}} q$, then every $q \in \mathcal{S}$ with $q > p_{k+2}$ covers at least three elements of $\{0, \dots, w-1\}$ exclusively and hence satisfies $q \le w - 1$. In particular, $\omega_2(k+2) < p_{k+3}$ implies $\Cfive(k) = \omega_2(k+2)$ with zero search.
+\end{lemma}
+
+\begin{proof}
+If $q > p_{k+2}$ covered at most two elements $\{u, v\} \subseteq \{0, \dots, w-1\}$ exclusively, replacing $q$ by $p^* \in \{p_3, \dots, p_{k+2}\} \setminus \mathcal{S}$ with classes $\{u \bmod p^*, v \bmod p^*\}$ would preserve coverage while lowering $\sum \mathcal{S}$; hitting $\ge 3$ positions in $\{0, \dots, w-1\}$ with $\le 2$ classes forces one class to hit twice, so $q \le w - 1$.
+\end{proof}
+
+\begin{theorem}[Exact General-Modulus Sequences Through $n = 13$ ($r = 12$)]\label{thm:counterexamples}
+Table~\ref{tab:exact} gives the exact values of $\Twin(n)$, $\HZM(n)$, $C_2^*(r)$, $\Codd(r)$, and $\Jmax(n)$ through $n = 13$ ($r = 12$, with $\Sexy(n)$ through $n = 9$), together with $\Cfive(1\dots 11) = 2, 4, 10, 24, 31,\allowbreak\, 44, 62, 76, 104,\allowbreak\, 129, 159$:
+\begin{enumerate}
+  \item \textbf{Parity swaps ($n \in \{1, 2, 4, 5\}$):} $\Jmax(n) = j_2(P_{n+1}/2) > \HZM(n)$ at $n = 1$ ($3 > 2$), $n = 2$ ($9 > 6$), $n = 4$ ($j_2(1{,}155) = 33 > 30$), and $n = 5$ ($j_2(15{,}015) = 75 > 66$).
+  \item \textbf{Persistent odd-prime swaps ($7 \le r \le 12$, $8 \le n \le 13$):} While $\Codd(r) = C_2^*(r)$ for $1 \le r \le 6$, every $r \in \{7, \dots, 12\}$ strictly beats the primorial baseline:
+  \begin{itemize}
+    \item For $7 \le r \le 10$, $\Cfive(6\dots 9) = 44,\allowbreak 62,\allowbreak 76,\allowbreak 104 > \omega_2(8\dots 11) = 42,\allowbreak 60,\allowbreak 74,\allowbreak 94$, so $\Jmax(8\dots 11) =\allowbreak 270,\allowbreak 378,\allowbreak 462,\allowbreak 630$ vs.\ $\HZM(8\dots 11) = 258,\allowbreak 366,\allowbreak 450,\allowbreak 570$;
+    \item $r = 11$ ($n = 12$): $\{3, 5, 7, 11, 13, 17, 19, 23, 29, 37, 71\}$ (skipping eight primes to jump to $p_{20} = 71$) gives $\Cfive(10) = 129 > 117$, $\Codd(11) = 389 > 353$, and $\Jmax(12) = 780 > 708$ ($+72$);
+    \item $r = 12$ ($n = 13$): $\{3, 5, 7, 11, 13, 17, 19, 29, 31, 53, 67, 79\}$ (jumping to $p_{22} = 79$) gives $\Cfive(11) = 159 > 148$, $\Codd(12) = 479 > 446$, and $\Jmax(13) = 960 > 894$ ($+66$; moreover, at $r = 13, n = 14$, $\{3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 47, 53\}$ certifies $\Cfive(12) \ge 181 > 166 = \omega_2(14)$, $\Codd(13) \ge 545 > 500$, and $\Jmax(14) \ge 1{,}092 > 1{,}002 = \HZM(14)$).
+  \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:balanced}, restricting to $\mathcal{P}_{[5, w-1]}$ is complete; in \texttt{twin\_jacobsthal\_exact\_solver.cpp}, prefix-shared branch-and-bound across $\mathcal{P}_{[5, w-1]}$ certifies UNSAT at $w = \Cfive(k) + 1$ for $1 \le k \le 11$ ($0.77\,\mathrm{s}$ at $k = 9$, $22.0\,\mathrm{s}$ at $k = 10$, $88.5\,\mathrm{s}$ at $k = 11$). To close $\Jmax(13) = \max\bigl(\Cfive(13)+1,\, 3(\Cfive(12)+1),\, 6(\Cfive(11)+1)\bigr) = 960$ and $\Codd(12) = \max(\Cfive(12), 3\Cfive(11)+2) = 479$ directly via \texttt{CoveringMaxima85}, our radix-$65{,}536$ \texttt{CompactCoverCode87} certificate \texttt{width320\_k12.json} proves $\Cfive(12) \le 319$ on $w = 320 = 64\times 5$ in just $75$ branch nodes ($0$ branches past $p = 11$: when $\{5,7,11\}\cap\mathcal{S} = \varnothing$, $\sum_{i=1}^{12} 2\lceil 320/p_{5+i}\rceil = 286 < 320$ refutes in $0$ branches with slack $34$, while LP-weighted $\{5,7,11\}$ leaves refute all remaining branches), and Lean~4.19.0 sharpens these directly to $\Cfive(12) \le 318$ ($w = 319$) and $\Cfive(13) \le 532$ ($w = 533$), alongside the C++ \texttt{width480\_k13.json} bound $\Cfive(13) \le 479$ (all well below the $319$ and $959$ thresholds needed for $\Jmax(13) = 960$). \texttt{twin\_jacobsthal\_prototype.py} verifies every CRT witness $(a, b)$ in Table~\ref{tab:exact}, and Lean~4.19.0 \texttt{Passes~87--96} (\texttt{CoveringMaxima85}, \texttt{Pass88}, \texttt{Pass89}, \texttt{Pass91\allowbreak Witness}, \texttt{Pass93\allowbreak Cover\allowbreak Exact}, \texttt{Pass96\allowbreak Two\allowbreak Rows}) completely kernel-certify exact $\Cfive(1\dots 11) = 2\dots 159$, $\Codd(1\dots 12) = 2\dots 479$, $\Jmax(1\dots 13) = 3\dots 960$ across all positive moduli, $\HZM(1\dots 12)$, and $\Jmax(14) \ge 1{,}092$ (\texttt{Pass123.\allowbreak Table14.\allowbreak fourteen\_\allowbreak prime\_\allowbreak witness} on $m = \frac{P_{14}}{41\cdot 43}\cdot 47\cdot 53 = 18{,}485{,}058{,}693{,}811{,}710$).
+\end{proof}
+
+\begin{table}[!htbp]
+\centering
+\caption{Unified exact values aligned by total primes $n = \omega(m)$ and odd primes $r = n - 1$ ($\Twin(n) = \text{\href{https://oeis.org/A144311}{A144311}}(n)+1$; $\HZM(n) = 2C_2^*(r)+2$ \cite{ZillerMorack2017b}). Bold entries strictly beat the primorial baseline.}
+\label{tab:exact}
+\vspace{2pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{rrrrrrrrrl}
+\toprule
+$n$ & $r$ & $p_n$ & $\Sexy(n)$ & $\Twin(n)$ & $C_2^*(r)$ & $\Codd(r)$ & $\HZM(n)$ & $\Jmax(n)$ & Optimal Modulus / Verified CRT Witness $(a, b)$ when $\Jmax(n) > \HZM(n)$ \\
+\midrule
+$1$  & $0$  & $2$  & $2$   & $2$       & ---       & ---            & $2$       & $\mathbf{3}$   & $m = 3$; $(a,b) = (2, 4)$ \\
+$2$  & $1$  & $3$  & $4$   & $6$       & $2$       & $2$            & $6$       & $\mathbf{9}$   & $m = 15 = 3\cdot 5$; $(a,b) = (2, 4)$ \\
+$3$  & $2$  & $5$  & $8$   & $12$      & $8$       & $8$            & $18$      & $18$           & $P_3 = 30 = 2\cdot 3\cdot 5$ \\
+$4$  & $3$  & $7$  & $28$  & $30$      & $14$      & $14$           & $30$      & $\mathbf{33}$  & $m = 1{,}155 = 3\cdot 5\cdot 7\cdot 11$; $(a,b) = (2{,}174,\, 1{,}258)$ \\
+$5$  & $4$  & $11$ & $32$  & $42$      & $32$      & $32$           & $66$      & $\mathbf{75}$  & $m = 15{,}015 = 3\cdot 5\cdot 7\cdot 11\cdot 13$; $(a,b) = (1{,}922,\, 13{,}018)$ \\
+$6$  & $5$  & $13$ & $56$  & $66$      & $74$      & $74$           & $150$     & $150$          & $P_6 = 30{,}030$ \\
+$7$  & $6$  & $17$ & $78$  & $108$     & $95$      & $95$           & $192$     & $192$          & $P_7 = 510{,}510$ \\
+$8$  & $7$  & $19$ & $114$ & $150$     & $128$     & $\mathbf{134}$ & $258$     & $\mathbf{270}$ & $P_8/(11\cdot 19)\cdot 23\cdot 29$; $(19{,}259{,}549,\, 11{,}695{,}651)$ \\
+$9$  & $8$  & $23$ & $130$ & $204$     & $182$     & $\mathbf{188}$ & $366$     & $\mathbf{378}$ & $(P_9/19)\cdot 29$; $(277{,}081{,}379,\, 321{,}746{,}521)$ \\
+$10$ & $9$  & $29$ & ---   & $258$     & $224$     & $\mathbf{230}$ & $450$     & $\mathbf{462}$ & $(P_{10}/29)\cdot 41$; $(3{,}761{,}324{,}459,\, 7{,}562{,}554{,}387)$ \\
+$11$ & $10$ & $31$ & ---   & $348$     & $284$     & $\mathbf{314}$ & $570$     & $\mathbf{630}$ & $(P_{11}/31)\cdot 41$; $(221{,}671{,}737{,}869,\, 127{,}351{,}185{,}733)$ \\
+$12$ & $11$ & $37$ & ---   & $528$     & $353$     & $\mathbf{389}$ & $708$     & $\mathbf{780}$ & $(P_{12}/31)\cdot 71$; $(13{,}984{,}086{,}190{,}439,\, 6{,}096{,}943{,}182{,}601)$ \\
+$13$ & $12$ & $41$ & ---   & $546$     & $446$     & $\mathbf{479}$ & $894$     & $\mathbf{960}$ & $P_{11}/23\cdot 53\cdot 67\cdot 79$; $(1{,}615{,}650{,}308{,}443{,}019,\, 956{,}521{,}217{,}979{,}757)$ \\
+$14$ & $13$ & $43$ & ---   & $732$     & $500$     & $\ge\mathbf{545}$ & $1{,}002$ & $\ge\mathbf{1{,}092}$ & $P_{14}/(41\cdot 43)\cdot 47\cdot 53$; $(10{,}160{,}229{,}372{,}649{,}519,\, 18{,}448{,}492{,}297{,}487{,}957)$ \\
+$21$ & $20$ & $73$ & ---   & $1{,}530$ & $1{,}310$ & $\ge 1{,}310$  & $2{,}622$ & $\ge 2{,}622$  & Frontier of \cite{ZillerMorack2017b} ($\omega_2(21) = 436$) \\
+$22$ & $21$ & $79$ & ---   & $1{,}710$ & ---       & ---            & ---       & $\ge 1{,}710$  & Frontier of \href{https://oeis.org/A144311}{OEIS A144311} \cite{OEIS_A144311} ($\omega_2^{\mathrm{twin}}(22) = 284$) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{theorem}[Exact Restricted-Goldbach Thresholds and Exact $J(1\dots 11)$]\label{thm:salazar_exact}\leavevmode
+\begin{enumerate}
+  \item \textbf{Exact $\omega(P) \le 11$ nonvanishing ($2{,}896\times$ sharper than \cite[Thm.~4.6]{Salazar2026b}):} For every $1 \le r \le 11$ and every squarefree product $P$ of $\omega(P) \le r$ primes $\ge 5$, $g_P(N) \ge 1$ holds for all even $N \ge 6\,\Cfive(r) + 6$, giving thresholds $18, 30, 66, 150, 192, 270, 378, 462, 630, 780, 960$ (vs.\ $26,\allowbreak 84,\allowbreak 250,\allowbreak 860,\allowbreak 2{,}754,\allowbreak 9{,}359,\allowbreak 29{,}745,\allowbreak 90{,}603,\allowbreak 292{,}506,\allowbreak 893{,}241,\allowbreak 2{,}780{,}462$ in \cite[Table~1]{Salazar2026b}).
+  \item \textbf{Exact unconditional values of $J(1\dots 11)$ ($12{,}316\times$ sharper than \cite[Thm.~4.8]{Salazar2026b} at $k = 7$):} For $1 \le k \le 11$, the exact values of $J(k)$ and minimal squarefree witnesses $P$ ($\min P \ge 5$) are given in Table~\ref{tab:salazar}; in particular, $J(7) = 184$ (versus $J(7) \le 2{,}266{,}290$ in \cite{Salazar2026b}) and $J(11) = 362$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part (1) combines Corollary~\ref{cor:applications}(2) with $\Cfive(1\dots 11)$ from Theorem~\ref{thm:counterexamples}. For (2), we give a purely elementary proof independent of Section~\ref{sec:sieve_bounds}. Suppose even $N = 2n \ge 26$ satisfies $g_P(N) = 0$ with $k_0 = k(N, P) \le 11$ and $C = \gcd(P, n)$ ($\omega(C) = c$). Adjoining $11 - k_0$ primes $\ge 5$ coprime to $n P$ yields squarefree $P'$ ($\gcd(P', 6) = 1$) with $\gcd(P', n) = C$, exact $\omega(R_0) = 11$ ($R_0 = P'/C$), and $g_{P'}(N) = 0$. On a surviving progression $x_t = 6t + r_0 \in \{1, \dots, N-1\}$ ($0 \le t < L_6$, $6 L_6 \ge N - 4$), full inclusion--exclusion over $P'$ gives $0 > L_6(\varphi(C)/C)\rho_{11} - (2^c 3^{11} - 1)$ ($\rho_{11} = \prod_{i=1}^{11}(1 - 2/p_{i+2})$); combined with $N \ge 2C$ and $\varphi(C) \ge \prod_{i=1}^c(p_{i+2} - 1)$, this rules out all $c \ge 9$ by induction ($p_{12} - 1 = 36 > 2$). For $0 \le c \le 8$, choosing nested cores $Q_2 \subseteq Q_1 \subseteq P'$ ($\omega(Q_i) = c_i + k_i$, $k_1 \le 5$) and union-bounding $P' \setminus Q_1$ over $\mathcal{S}(\{0, \dots, L_6-1\}, Q_2)$ yields
+\[
+  0 > L_6\,\rho(Q_2)\!\left(\rho(Q_1 / Q_2) - \sum_{r \in R_0 \setminus Q_1}\frac{2}{r} - \sum_{q \in C \setminus Q_1}\frac{1}{q}\right)
+  - \Bigl[(2^{c_1}3^{k_1} - 1) + 2^{c_2}3^{k_2}\bigl(2(11 - k_1) + c - c_1\bigr)\Bigr].
+\]
+Three universal choices ($c \in \{6, 7, 8\}$) violate $N \ge 2\prod_{i=1}^c p_{i+2}$, while classifying $C_{\mathrm{sm}} = C \cap \{5, \dots, 41\}$ ($1{,}898$ pure-integer templates in \texttt{salazar\_lean\_certificates.py}, $219$ feasible) rules out $c \in \{4, 5\}$ completely and proves $N \le 31{,}130$ across $0 \le c \le 3$ ($N \le 19{,}740$ when $c = 0$). For every even $N \in [694, 31{,}130]$ ($15{,}219$ integers), exhibiting $13$ prime pairs $1 \le h_1 < \dots < h_{13} \le N/2$ ($\gcd(h_i(N-h_i), 6) = 1$) certifies both $H(N) \ge 13$ \cite[Rem.~6.5]{Salazar2026b} and, via the first $12$ strictly-below-midpoint pairs $h_1 < \dots < h_{12} < n$, $12$ pairwise-disjoint noncolliding prime divisors of $P$ directly. Finally, forced prime pairs plus a $557$-node hitting-set UNSAT forest on $26 \le N \le 692$ certify $J(1\dots 11)$. (In Lean~4.19.0 \texttt{Passes~87--101}, \texttt{Pass96Table} kernel-proves all $11$ exact thresholds $18\dots 960 = 6(\Cfive(r)+1)$ and nonvanishing rows $g_P(N) > 0$ of Part~(1) alongside the global $N \le 31{,}130$ cutoff, exact $J(1\dots 11)$, and unique least witness moduli $P$ of Part~(2); see Section~6.)
+\end{proof}
+
+\begin{remark}[Phase Separation Between Sum-Pinned $J(k)$ and Translation-Free $6\,\Cfive(k) + 4$]\label{rem:phase}
+Table~\ref{tab:salazar} already shows $J(k)$ lagging behind $6\,\Cfive(k) + 4$ ($362$ vs.\ $958$ at $k = 11$). Asymptotically, Theorem~\ref{thm:lower}(2) proves $6\,\Cfive(k) + 4 \gg k(\ln k)^4(\ln_3 k)^2/(\ln_2 k)^4$ \emph{unconditionally}, whereas under the quantitative Hardy--Littlewood conjecture $J(k) \asymp k(\ln k)^2$ \cite[Rem.~6.5]{Salazar2026b} because $x + y = N$ pins every forbidden pair to $\{0, N \bmod p\}$ rather than allowing independent residue optimization across $p \in \mathcal{S}$; hence $J(k) / \Cfive(k) \to 0$ conditionally under Hardy--Littlewood. Note also that every extremal value $J(2\dots 11)$ in Table~\ref{tab:salazar} satisfies $3 \nmid J(k)$ (leaving a single progression modulo $6$, half the survivor pool of $6 \mid N$) with $N/2 \in \{q, 4q\}$ so either $2 \mid (N/2)$ ($k = 8$) or one large colliding prime $q \mid P$ eliminates the midpoint $h = N/2$ at zero cost in $k(N, P)$.
+\end{remark}
+
+\begin{table}[!htbp]
+\centering
+\caption{Exact unconditional values of Salazar's restricted-Goldbach vanishing function $J(k)$ ($1 \le k \le 11$, Definition~\ref{def:hierarchy}(4)) compared with $6\,\Cfive(k) + 4$ and minimal squarefree witnesses $P$ ($\gcd(P, 6) = 1$, colliding factors of $N/2$ underlined).}
+\label{tab:salazar}
+\vspace{2pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{rrrrl}
+\toprule
+$k$ & $J(k)$ & $6\,\Cfive(k)+4$ & Salazar \cite{Salazar2026b} Bound & Verified Witness $P$ Achieving $g_P(J(k)) = 0$ and $k(J(k), P) = k$ \\
+\midrule
+$1$  & $0$   & $16$  & ---           & None ($g_P(N) \ge 1$ for all even $N \ge 26$ whenever $k(N, P) \le 1$) \\
+$2$  & $46$  & $28$  & ---           & $\{5, 17, \underline{23}\}$ ($N/2 = 23$) \\
+$3$  & $58$  & $64$  & ---           & $\{5, 11, 17, \underline{29}\}$ ($N/2 = 29$) \\
+$4$  & $94$  & $148$ & ---           & $\{5, 11, 23, 41, \underline{47}\}$ ($N/2 = 47$) \\
+$5$  & $118$ & $190$ & ---           & $\{5, 11, 17, 29, 47, \underline{59}\}$ ($N/2 = 59$) \\
+$6$  & $166$ & $268$ & ---           & $\{5, 11, 17, 29, 53, 59, \underline{83}\}$ ($N/2 = 83$) \\
+$7$  & $184$ & $376$ & $\le 2{,}266{,}290$ & $\{5, 11, 17, \underline{23}, 47, 53, 71, 83\}$ ($N/2 = 92 = 4 \cdot 23$) \\
+$8$  & $232$ & $460$ & ---           & $\{5, 7, 11, 41, 53, 59, 83, 101\}$ ($N/2 = 116 = 4 \cdot 29$, $c = 0$) \\
+$9$  & $262$ & $628$ & ---           & $\{5, 11, 13, 23, 29, 71, 83, 89, 113, \underline{131}\}$ ($N/2 = 131$) \\
+$10$ & $326$ & $778$ & ---           & $\{5, 7, 11, 13, 17, 19, 43, 97, 103, 127, \underline{163}\}$ ($N/2 = 163$) \\
+$11$ & $362$ & $958$ & ---           & $\{5, 7, 11, 13, 17, 19, 31, 79, 139, 151, 163, \underline{181}\}$ ($N/2 = 181$) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\section{Bit-Parallel Algorithmic Reductions Implemented in C++17}
+
+Proposition~\ref{prop:crt}(3) compresses $\Twin(22)$ and $\HZM(21)$ by $6\times$ into condensed bitvectors of widths $w = 284$ and $w = 436$. Four reductions in \texttt{twin\_jacobsthal\_exact\_solver.cpp} and our Lean~4 certificate pipeline adapt a SIMD C++ Jacobsthal engine \cite{Weeks2026} without $\binom{p}{2}$ or $\binom{|\mathcal{P}|}{k}$ blowup:
+\begin{enumerate}
+  \item \textbf{Prefix-Shared Subset and Residue Branch-and-Bound:} Instead of solving $\binom{|\mathcal{P}_{[5, w-1]}|}{k}$ prime subsets independently, a single search tree branches on including (with a chosen residue pair) or skipping $p_i \in \mathcal{P}_{[5, w-1]}$, pruning both branches via \texttt{std::nth\_element} over dynamic disjoint two-class bit histograms $\operatorname{top}_2(p_j, U)$ across all remaining candidate primes (cutting $k = 9$ runtime by $>20\times$ to $0.77\,\mathrm{s}$ and certifying $k = 10, 11$ in $22.0\,\mathrm{s}$ and $88.5\,\mathrm{s}$).
+  \item \textbf{Deferred-Wildcard and $O(|U|)$ Leaf Bit-Histogram Lookahead:} Every prime $q > w$ acts as two deterministic wildcards ($\operatorname{def}_2(U) = \max(0, \operatorname{popcount}(U) - 2 r_{\mathrm{rem}})$), while scanning only the set bits of $U$ via \texttt{\_\_builtin\_ctzll} resolves the terminal prime $r_{\mathrm{rem}} = 1$ in $O(|U|)$ operations with zero pair enumeration.
+  \item \textbf{Mod-$6$ Chord-and-Singleton Matching for $\Twin(n)$ (\href{https://oeis.org/A144311}{OEIS A144311}):} On $y = 6k$, every prime $p \ge w + 3$ hits $U$ in at most one $2$-hit chord of span $s_p = \min(3^{-1} \bmod p,\, p - (3^{-1} \bmod p))$ (\texttt{M\_p = (U >> s\_p) \& U}) or a singleton, giving the $O(1)$ word pruning deficit $\operatorname{def}_{\mathrm{twin}}(U) = \max(0, \operatorname{popcount}(U) - m_2 - r_{\mathrm{rem}})$.
+  \item \textbf{Gain-Threshold and Integer-Weight Capacity Proof DAGs for Kernel Verification:} Filtering canonical unordered pairs $0 \le u \le v < p$ by $|U \cap (R_u \cup R_v)| \ge |U| - \operatorname{cap}_{\mathrm{rest}}$ shrinks UNSAT DAGs from $104,\allowbreak 2{,}611,\allowbreak 4{,}645$ to $8,\allowbreak 159,\allowbreak 552$ nodes for $\Cfive(4\dots 6)$ ($2{,}010$ nodes at $k = 7$), while LP-proposed integer position/mass weights and radix-$65{,}536$ single-integer profile folding in Lean~4.19.0 \texttt{Pass~87} (\texttt{Mixed\allowbreak Weighted\allowbreak Capacity}, \texttt{Weighted\allowbreak Pool84}, \texttt{Packed\allowbreak Mass86}, \texttt{Compact\allowbreak Cover\allowbreak Code87}) kernel-certify $h_{2,1}(m^*(n), n)$ ($9 \le n \le 12$) in $21,\allowbreak 80,\allowbreak 299,\allowbreak 1{,}197$ nodes, $\HZM(8\dots 12)$ in $78,\allowbreak 242,\allowbreak 1{,}061,\allowbreak 2{,}986,\allowbreak 9{,}313$ nodes, $\Cfive(7) = 62$ ($\Jmax(9) = 378$) in $190$ nodes, and $\Cfive(8) = 76$ ($\Jmax(10) = 462$) in $2{,}822$ leaves and $59$ branches (while \texttt{Passes~88--96} replay $w = 32,\allowbreak 45,\allowbreak 105,\allowbreak 130,\allowbreak 160$ including all $87{,}912$ states of \texttt{width160.json} in \texttt{Pass93.Exact160} alongside $\Cfive(12) \le 318$ and $\Cfive(13) \le 532$ on $w = 319, 533$ (sharpening $w = 320, 640$; C++ \texttt{width480\_k13.json} gives $\Cfive(13) \le 479$), completing $\Cfive(1\dots 11)$ and $\Jmax(1\dots 13) = 3\dots 960$ in the kernel).
+\end{enumerate}
+
+\subsection*{Verification boundary and ancillary code}
+\textbf{Data and code availability.} All standalone Python, C++17, and JSON verification scripts and exact certificates reside in the ancillary directory \texttt{anc/} of the arXiv source package and Zenodo archive ([\texttt{doi:10.5281/zenodo.\allowbreak 24376219}]), paired with the companion \texttt{Lean~4.19.0} (\texttt{mathlib4} commit \texttt{c44e0c8ee63c}) formalization archive: \texttt{Passes~95--118} complete $73$ recursive \texttt{AuditPass} sweeps across $672$ overlay modules ($6{,}700$ theorem declarations, building on \texttt{Pass~87} and \texttt{Passes~88--94}), \texttt{Pass~120} audits all $295$ combined \texttt{Pass~119}/\allowbreak\texttt{Pass~120}/\allowbreak\texttt{Twin\allowbreak Brun\allowbreak Sieve} \texttt{Pass~109} \cite{WeeksTwinBrun2026} modules ($1{,}328$ safe declarations), \texttt{Pass~121} (\texttt{Pass121\allowbreak VTail}, \texttt{Pass121\allowbreak VLower}) audits $13$ safe declarations, \texttt{Passes~122--124} add $10$ \texttt{Pass~122--123} descent modules ($59$ public theorems, $362$ safe logical declarations) plus \texttt{Pass124\allowbreak Sweeps}, \texttt{Pass124\allowbreak Finite\allowbreak Counts}, and \texttt{Pass124\allowbreak Donor4096}, \texttt{Passes~125--129} compile $35$ signed-enclosure, prime-bin Abel transfer, density-ratio, bin-partition, and Selberg-seed budget modules, \texttt{Passes~130--137} compile $36$ exponential-moment, stored-top, terminal-anchor ($32{,}256$), $48$-band secant, early/cubic/paired, $32\times 32$ pair-triangle, and branch-height modules, \texttt{Passes~138--157} add $127$ renewal-tail, shortened-early, $969\times 10^{-6}$ Volterra, $e^{30{,}000}+1$ $13$-pair sweep, endpoint-density, Abel \texttt{Weighted\allowbreak Schedule}, fractional, $5{,}061$-terminal, and $8$-tick quarter-window/$12\times$ tight-norm modules ($4{,}695$ sources, clean-replayed and object-audited), \texttt{Passes~158--167} add residual-debit ($2201/512,\allowbreak 275/64$), equal-cardinality arbitrary-support, $14$-pair two-tick recursive ($2187/512,\allowbreak 137/32$ at $\ln z \ge 515{,}602{,}114,\allowbreak 514{,}426{,}015$), $s \ge 7.69$ ($\ln z \ge 6{,}000$), and row-$4374$ difference-Abel modules ($4{,}811$ sources), and \texttt{Passes~168--216} add prime-log, Rankin--Selberg ($1{,}998$ boxes + ray), continuous/Regime~II Richert ($1{,}771$ staged companion donor sources in \texttt{Pass~199}), $384$-cell finite/smoothed-M\"obius global density ($17{,}201$ declarations across $276$ modules in \texttt{Pass~212}), dual-LP prime-log ($344$ declarations across $7$ modules in \texttt{Pass~213}), $210$-wheel Selberg/Regime~II--III twin-count overlays ($10{,}030$ declarations in \texttt{Pass~216}), \texttt{Passes~217--219} ($1{,}320$ declarations closing all-scale $y > 2$ sharp shifts and Regime~III of Proposition~\ref{prop:twin_bt}(1)), and \texttt{Overnights~1--12} (window-weight/square-box infrastructure, $9.67\times$ lower $s = 137/32$ cutoff $\ln z \ge 53{,}210{,}787$, row-$4374$/$4384$ $\ln z \ge 6{,}000$ intervals, and exact Richert prefixes through $n \le 109{,}285$ / $10^9$ / $1.336\times 10^{18}$ / $3.258\times 10^{17}$), all replayed at \texttt{-{}-trust=0} with \texttt{\#print axioms} verified strictly to \texttt{propext}, \texttt{Quot.sound}, \texttt{Classical.choice} (zero \texttt{sorry}/\texttt{native\_decide}, with \texttt{globs = ["<Lib>.+"]} in \texttt{lakefile.toml} for clean Windows cold builds). Inside \texttt{TwinJacobsthal}, checked proofs cover Proposition~\ref{prop:crt}(1)--(3) and mod-$6$ collision, Corollary~\ref{cor:applications}(1)--(5)'s finite transfers, Proposition~\ref{prop:goldbach_bootstrap}'s bootstrap, pre-sieve reduction, and $2 \le n \le 12$ tables $h_{2,1}, \HZM$, Theorem~\ref{thm:lower}(1)--(2) in full ($\forall n \ge 2$ and $\forall n, r \ge 10^{25}$ in \texttt{Passes~185--186}), Table~\ref{tab:a144311_ext}'s witnesses $\Twin(22\dots 30)$, wheel optimality $F_2(M) \le \frac{121}{81} = F_2(6)$, Lemma~\ref{lem:selberg_decay}(1)--(3) in full, Lemma~\ref{lem:envelopes}(2)--(3) ($G_2(y) \ge T_6(y) \ge \frac{1}{18}\ln^2 y$, $J_0(W) \ge \frac{1}{18}\ln^2 W$, $|\mathcal{E}_G(y)| \le \min(1.02,\, 16.32\,y^{-1/4})$, $c_{VG}^\infty = \frac{1}{2}e^{-2\gamma} \ge 0.1568$, $c_{QG} \le 25$, $C_{\mathrm{twin}} \ge 0.660161508$), Lemma~\ref{lem:envelopes}(1) in full ($\forall z \ge 19$ in \texttt{Pass212.\allowbreak sieve\_\allowbreak density\_\allowbreak lemma\_\allowbreak 3\_\allowbreak 2}, $[2.497044,\allowbreak 2.497523]$ on $[e^{6{,}000},\infty)$ in \texttt{Pass199\allowbreak VTight\allowbreak Tail}, and \texttt{Pass199\allowbreak Mod6\allowbreak Euler\allowbreak Telescope}), Lemma~\ref{lem:shifted} in full, Proposition~\ref{prop:twin_bt}'s $U^{(2)}_{30030}(\lceil y\rceil)+\delta_0(x)$ window, $+\mathbf{1}_{x < 3}$ ladder, \texttt{Pass~92}/\allowbreak\texttt{Pass\allowbreak 119\allowbreak Donor}/\allowbreak\texttt{Pass\allowbreak 124\allowbreak Donor4096} Parseval product/squared shifts, $\rho_{\mathrm{twin}}^*(W_0)$ on $W_0 \in \{6, 30, 210, 2{,}310\}$ (sharp $\le 3$ on $W_0 = 210$), \emph{complete Regime~II across all $x \ge 0, 2{,}000 \le y \le 5\times 10^{13}$} (\texttt{Pass216.\allowbreak regimeII\_\allowbreak twin\_\allowbreak intervals} across $2{,}398$ boxes and $38$ rungs), and $210$-wheel convolutions/Euler factors $\frac{3}{7}, \frac{175}{459}$/errors (\texttt{Pass~216}) plus complete all-scale $y > 2$ sharp shifts and Regime~III closure (\texttt{Passes~217--219}), Theorem~\ref{thm:cert}'s continuous delay state $j(u)$ ($10{,}241$ cells), $[0, 5]$ renewal $|S(q, q^X) - j(X)| \le 0.008706$ ($q \ge e^{6{,}000}$), actual finite sifted counts down to $s \ge 8.35$ ($c = 0.001589$), $s \ge 8.07$ ($c = 0.005409$, \texttt{Pass\allowbreak 122\allowbreak Count}), and $s \ge \frac{403}{50} = 8.06$ ($c = 0.006134$, \texttt{Pass\allowbreak 123\allowbreak Count}), supported-modulus prime-cutoff bounds $6\lceil z^{403/50}\rceil$ ($z \ge e^{6{,}000}$), $6(\lfloor C\,z^9\ln^4 z\rfloor + 1)$ ($z \ge e^6\dots e^{6{,}000}$), and $6(\lfloor 540\,z^{93/10}\ln^4 z\rfloor + 1)$ ($\forall z \ge 19$, \texttt{Partition128.\allowbreak best\allowbreak Length}), \texttt{Passes~124--125}'s signed finite Buchstab sweeps, arbitrary-depth four-field rational row enclosures, exact/certified Selberg initializers, normalized unit-root count histories, local outward-rounded \texttt{Sweep\allowbreak Certificate} transfer, and $[7, 5]$ length-$13$ check, all $32{,}768$ stored DP transitions and $14$ high-scale anchor ratios, \texttt{Passes~126--129}'s $[a, b)$ prime-bin Abel transfer ($\frac{125{,}001}{125{,}000}$), both-sign density-weighted mesh inequalities ($4374,\allowbreak 4384,\allowbreak 4418$ at $\ln z \ge 9{,}600{,}016$), half-open mesh partitions, and strict-support Selberg level monotonicity/full budgets, \texttt{Passes~132--133}'s $1 + \frac{8}{10^{12}}$ upper top rows ($32{,}256,\allowbreak 32{,}768$) and $1 - \frac{8}{10^8}$ terminal lower anchor $32{,}256$, \texttt{Passes~134--157}'s certification of $25{,}591/30{,}720$ ($83.30\%$) upper grid rows at $i \ge 4{,}374$ ($25{,}094$ at $i \ge 3{,}073$) and two-endpoint path bounds ($1.000006$ for $n < 14$ at $\ln z \ge 9{,}600{,}016$; $\ln p_n \ge 6{,}000$ for $n < 3, 10$ at $\ln z \ge 14{,}188, 42{,}519$), \texttt{Passes~158--165}'s unconditional finite and shifted-support bounds at $s \ge 2201/512$ ($c = 0.00036$) and $s \ge 275/64$ ($c = 0.00013$ on $\ln z \ge 9{,}600{,}016$), $s \ge 7.69$ ($c = 0.00599$ on $\ln z \ge 6{,}000$), and $s = 2187/512, 137/32$ ($c = 0.00033, 0.01177$ on $\ln z \ge 515{,}602{,}114, 514{,}426{,}015$ in \texttt{Pass164}), \texttt{Passes~167--213}'s unconditional $\ln z \ge 6{,}000$ row-$4374$ density loss, $0.03301$-width dual-LP prime-log enclosure, and $16{,}682/27{,}882$ ($59.8\%$) child-bin closure in \texttt{Pass213.\allowbreak row\_\allowbreak 4374\_\allowbreak interval\_\allowbreak from\_\allowbreak 15574} (advanced to $16{,}704/27{,}882$, $59.91\%$, in \texttt{Overnight6}), Theorem~\ref{thm:monotonicity_bounds}--Corollary~\ref{cor:salazar_upper}'s conditional global-row transfers (\texttt{Pass172}), Corollary~\ref{cor:almost_prime_pairs}(2)'s Mills pipeline, Theorem~\ref{thm:richert_pairs}(2) in full (\texttt{Pass190}), Theorem~\ref{thm:richert_pairs}(1)'s eventual shifts (\texttt{Pass191}), complete finite/Regime~II Legendre ($n \le 200{,}000$) and Oppermann ($n \le 900{,}000$) ranges (\texttt{Pass198}), and $12$-band analytic schedule/window/square-loss transfers plus $\bmod\text{-}30$ coset helper (\texttt{Pass199}), Lemma~\ref{lem:balanced}, Theorem~\ref{thm:counterexamples} in full ($\Jmax(1\dots 13) = 3\dots 960$, $\Jmax(14) \ge 1{,}092$), and Theorem~\ref{thm:salazar_exact}(1)--(2) in full (\texttt{Pass96\allowbreak Table}), and \texttt{Overnights~69--100} unconditionally close Proposition~\ref{prop:goldbach_bootstrap} (\texttt{Proposition23.lean}) and Proposition~\ref{prop:twin_bt} (\texttt{Proposition34.lean}, all $1{,}440$ $510{,}510$-wheel phases and six $C_{2,\mathrm{asymp}}^*(W_0)$ intervals), slash the $s = 5$ ray to $\ln z \ge 54$ (\texttt{Overnight~84}, low prefix $< 10.3319$ in \texttt{Overnight~76}), slash $s = 9/2$ to $\ln z \ge 750$ ($90$) and $\ln z \ge 1{,}500$ ($31.40$, \texttt{Overnights~82, 87}), and close Corollary~\ref{cor:almost_prime_pairs}(1)'s $P_6, P_7, P_{10}$ prefixes ($3.6\times 10^8$, $1.05\times 10^{13}$, $8\times 10^{26}$) and rays ($\ln n \ge 94.5, 144, 297$), and the \texttt{Option~A} overlays (\texttt{OptionAGlobalS6}, \texttt{OptionAPurePower}, \texttt{OptionAStatements41To46}, \texttt{OptionARichertComplete}) unconditionally prove the global $z \ge 19$ $s = 6$ tier ($f_{\mathrm{cert}}(6) = 10^{-6}$, $\rho_{\mathrm{cert}}^-(6) = 2^{390}$, $M_1(6) = 4\times 10^8$) for Theorems~\ref{thm:cert}, \ref{thm:monotonicity_bounds}, \ref{thm:transfer} and Corollary~\ref{cor:salazar_upper}, close all $1{,}926$ $26/25$-ratio Richert log-boxes and both remaining prefix gaps ($7{,}028\text{--}80{,}456$ fourth powers, $13{,}764\text{--}73{,}432$ cubes) for Theorem~\ref{thm:richert_pairs}(1), and derive Corollary~\ref{cor:almost_prime_pairs}(1) at its full sharp $P_6, P_7, P_{10}$ orders, bringing all $18$ of $18$ numbered statements to \texttt{-{}-trust=0} proof across the audited Lean~4.19.0 overlays (with \texttt{twin\_jacobsthal\_sieve\_\allowbreak audit.py} and \texttt{twin\_jacobsthal\_richert\_\allowbreak rankin\_audit.py} certifying the sharper Python Table~\ref{tab:multiexp} rows). The unified entry point \texttt{TwinJacobsthal/GoalStatements.lean} (\texttt{74/74} exported declarations audited under \texttt{-{}-trust=0} with exact axiom union \texttt{\#[propext, Classical.choice, Quot.sound]} and pruned transitive closure of $12{,}468$ local \texttt{.lean} modules with zero unresolved imports and zero forbidden proof tokens, including the corrected exact value $\HZM(13) = 894$ and fixed-shift $\Twin(10\dots 13) = 258, 348, 528, 546$) is packaged with \texttt{globs = ["TwinJacobsthal.+"]}. A Windows \texttt{lake build} of both \texttt{Twin\allowbreak Jacobsthal.\allowbreak Goal\allowbreak Statements} and the full repository completes on \texttt{Lean~4.19.0} with zero errors and zero \texttt{sorry} warnings (incremental, against the current sources), packaged as \texttt{Twin\allowbreak Jacobsthal\_\allowbreak OptionA\_\allowbreak 18of18\_\allowbreak Final\allowbreak Release\_\allowbreak Trust0\_\allowbreak Lean419.\allowbreak zip} (SHA-256 \texttt{70\allowbreak 0d\allowbreak 2c\allowbreak 80\allowbreak 00\allowbreak 5d\allowbreak 4d\allowbreak 4b\allowbreak dd\allowbreak 9c\allowbreak 2b\allowbreak d9\allowbreak 4b\allowbreak 73\allowbreak 89\allowbreak f2\allowbreak 9d\allowbreak f8\allowbreak 70\allowbreak 76\allowbreak 94\allowbreak 6a\allowbreak 7e\allowbreak 62\allowbreak ad\allowbreak 2c\allowbreak ac\allowbreak 79\allowbreak 6d\allowbreak 6c\allowbreak f1\allowbreak 62}, with $12{,}474/12{,}474$ entries verified against \texttt{SHA256SUMS}) containing the embedded axiom audit log \texttt{Goal\allowbreak Statements.\allowbreak final.\allowbreak axioms.\allowbreak log} (SHA-256 \texttt{07\allowbreak 19\allowbreak f3\allowbreak 3a\allowbreak 50\allowbreak 5d\allowbreak e3\allowbreak a4\allowbreak d7\allowbreak 54\allowbreak fd\allowbreak 39\allowbreak 06\allowbreak ac\allowbreak 61\allowbreak b1\allowbreak 5c\allowbreak 5d\allowbreak 4d\allowbreak 18\allowbreak 89\allowbreak 18\allowbreak 92\allowbreak 1a\allowbreak f8\allowbreak fc\allowbreak a0\allowbreak 92\allowbreak 61\allowbreak 16\allowbreak 05\allowbreak f6}) and build verification log \texttt{Build\allowbreak Verification.\allowbreak 2026-11-28.\allowbreak log} (SHA-256 \texttt{44\allowbreak 81\allowbreak de\allowbreak 98\allowbreak 05\allowbreak c5\allowbreak 56\allowbreak b9\allowbreak a0\allowbreak 7f\allowbreak 78\allowbreak 6a\allowbreak ab\allowbreak 5d\allowbreak f4\allowbreak 92\allowbreak fd\allowbreak 78\allowbreak a9\allowbreak fd\allowbreak a7\allowbreak f2\allowbreak e2\allowbreak 35\allowbreak fe\allowbreak 1a\allowbreak ee\allowbreak 39\allowbreak 3d\allowbreak 48\allowbreak 25\allowbreak 7e}).
+
+\subsection*{Disclosure of AI assistance}
+AI language models---OpenAI's ChatGPT (\texttt{GPT-6 Astra}), Google's Gemini (\texttt{Carbon}), and Anthropic's Claude (\texttt{Fable 5.2})---were used for Lean~4 formalization engineering, literature verification, outward-rounded and pure-integer audit scripting, manuscript editing, and adversarial mathematical review; in accordance with arXiv policy, no AI system is listed as an author. Every proof, explicit inequality, computational certificate, and bibliographic reference was checked independently, and the author bears sole responsibility for the mathematical accuracy and contents of this work.
+
+\begin{thebibliography}{99}\setlength{\itemsep}{1.0pt plus 0.4pt minus 0.3pt}\setlength{\parskip}{0pt}
+
+\bibitem{BordignonJohnstonStarichkova2025}
+M.~Bordignon, D.~R.~Johnston, and V.~Starichkova,
+\emph{An explicit version of Chen's theorem and the linear sieve},
+Int.\ J.\ Number Theory \textbf{21} (2025), no.~10, 2497--2572,
+\href{https://arxiv.org/abs/2207.09452}{arXiv:2207.09452}.
+
+\bibitem{Broadbent2026}
+S.~Broadbent, A.~Fiori, H.~Kadiri, N.~Ng, and K.~Wilk,
+\emph{Bounds for Mertens sums},
+preprint (Aug.\ 2026), \href{https://arxiv.org/abs/2608.01498}{arXiv:2608.01498}.
+
+\bibitem{Campbell2026}
+P.~J.~Campbell,
+\emph{A sharper explicit result for the sum of two almost primes},
+preprint (Aug.\ 2026), \href{https://arxiv.org/html/2608.09488v1}{arXiv:2608.09488v1}.
+
+\bibitem{CostelloWatts2015}
+F.~Costello and P.~Watts,
+\emph{An upper bound on Jacobsthal's function},
+Math.\ Comp.\ \textbf{84} (2015), no.~293, 1389--1399,
+\href{https://arxiv.org/abs/1208.5342}{arXiv:1208.5342}.
+
+\bibitem{DiamondHalberstam2008}
+H.~G.~Diamond and H.~Halberstam,
+\emph{A Higher-Dimensional Sieve Method},
+Cambridge Tracts in Mathematics, Vol.~177, Cambridge Univ.\ Press, 2008.
+
+\bibitem{Dusart2010}
+P.~Dusart,
+\emph{Estimates of some functions over primes without R.H.},
+preprint (2010), \href{https://arxiv.org/abs/1002.0442}{arXiv:1002.0442}.
+
+\bibitem{Erdos1962}
+P.~Erd\H{o}s,
+\emph{On the integers relatively prime to $n$ and a number-theoretic function considered by Jacobsthal},
+Math.\ Scand.\ \textbf{10} (1962), 163--170.
+
+\bibitem{FordGreenKonyaginMaynardTao2016}
+K.~Ford, B.~Green, S.~Konyagin, J.~Maynard, and T.~Tao,
+\emph{Long gaps between primes},
+Ann.\ of Math.\ (2) \textbf{183} (2016), no.~3, 935--974,
+\href{https://annals.math.princeton.edu/wp-content/uploads/annals-v183-n3-p04-p.pdf}{Annals of Mathematics}.
+
+\bibitem{Freiberg2026}
+T.~Freiberg,
+\emph{A tyro's approach to the tilted sieve: Beyond the Erd\H{o}s--Rankin bound},
+preprint (Sept.\ 2026), \href{https://arxiv.org/html/2609.28253v1}{arXiv:2609.28253v1}.
+
+\bibitem{Hagedorn2009}
+T.~R.~Hagedorn,
+\emph{Computation of Jacobsthal's function $h(n)$ for $n < 50$},
+Math.\ Comp.\ \textbf{78} (2009), 1073--1087; see \href{https://oeis.org/A072752}{OEIS A072752}.
+
+\bibitem{HajduSaradha2012}
+L.~Hajdu and N.~Saradha,
+\emph{Disproof of a conjecture of Jacobsthal},
+Math.\ Comp.\ \textbf{81} (2012), 2461--2471,
+\href{https://www.researchgate.net/publication/266191125_Disproof_of_a_conjecture_of_Jacobsthal}{ResearchGate:266191125}.
+
+\bibitem{Iwaniec1978}
+H.~Iwaniec,
+\emph{On the problem of Jacobsthal},
+Demonstratio Math.\ \textbf{11} (1978), no.~1, 225--231,
+\href{https://www.semanticscholar.org/paper/ON-THE-PROBLEM-OF-JACOBSTHAL-Iwaniec/98318780cc4b1f34d375e744b66aee5acae8aeca}{Semantic Scholar}.
+
+\bibitem{Jacobsthal1960}
+E.~Jacobsthal,
+\emph{\"Uber Sequenzen ganzer Zahlen, von denen keine zu $n$ teilerfremd ist. I--III},
+Det Kongelige Norske Videnskabers Selskabs Forhandlinger \textbf{33} (1960), 117--139; see \href{https://oeis.org/A048669}{OEIS A048669}.
+
+\bibitem{Li2026}
+E.~Li,
+\emph{An average-order theorem for a shifted pairwise-coprime extremal problem},
+preprint (Aug.\ 2026), \href{https://arxiv.org/html/2606.17955}{arXiv:2606.17955v2}.
+
+\bibitem{Nguyen2026}
+T.~T.~K.~Nguyen,
+\emph{Finite-window noncovering on primorial wheels},
+Preprints.org (Aug.\ 2026), \href{https://www.preprints.org/manuscript/202608.1299}{202608.1299}.
+
+\bibitem{OEIS_A144311}
+OEIS Foundation Inc.,
+\emph{Sequence A144311: Length of the longest sequence of consecutive integers, each equal to $1$ or $-1$ modulo at least one of the first $n$ primes} (contributions by A.~Carter, M.~A.~Alekseyev, and J.~Wang),
+\url{https://oeis.org/A144311}.
+
+\bibitem{Paseman2014}
+G.~Paseman,
+\emph{A small improvement on bounds for Jacobsthal's function},
+arXiv preprint (2014), \href{https://arxiv.org/pdf/1311.5944}{arXiv:1311.5944}.
+
+\bibitem{Rankin1938}
+R.~A.~Rankin,
+\emph{The difference between consecutive prime numbers},
+J.\ London Math.\ Soc.\ \textbf{13} (1938), 242--247.
+
+\bibitem{RieselVaughan1983}
+H.~Riesel and R.~C.~Vaughan,
+\emph{On sums of primes},
+Ark.\ Mat.\ \textbf{21} (1983), no.~1--2, 45--74,
+\href{https://projecteuclid.org/journals/arkiv-for-matematik/volume-21/issue-1-2/On-sums-of-primes/10.1007/BF02384300.full}{Project Euclid}.
+
+\bibitem{RosserSchoenfeld1962}
+J.~B.~Rosser and L.~Schoenfeld,
+\emph{Approximate formulas for some functions of prime numbers},
+Illinois J.\ Math.\ \textbf{6} (1962), no.~1, 64--94,
+\href{https://projecteuclid.org/journals/illinois-journal-of-mathematics/volume-6/issue-1/Approximate-formulas-for-some-functions-of-prime-numbers/10.1215/ijm/1255631807.full}{Project Euclid}.
+
+\bibitem{Salazar2026a}
+A.~M.~Salazar,
+\emph{Exact formulas for restricted coprime representations of even integers with squarefree modulus $6P$},
+preprint (Sept.\ 2026), \href{https://arxiv.org/abs/2609.22305}{arXiv:2609.22305}.
+
+\bibitem{Salazar2026b}
+A.~M.~Salazar,
+\emph{Prime supports and vanishing in restricted coprime representations},
+preprint (Nov.\ 2026), \href{https://arxiv.org/html/2611.10059v1}{arXiv:2611.10059v1}.
+
+
+\bibitem{Vaughan1977}
+R.~C.~Vaughan,
+\emph{On the order of magnitude of Jacobsthal's function},
+Proc.\ Edinburgh Math.\ Soc.\ (2) \textbf{20} (1977), no.~4, 329--331,
+\href{https://www.cambridge.org/core/journals/proceedings-of-the-edinburgh-mathematical-society/article/on-the-order-of-magnitude-of-jacobsthals-function/BD6EBCDD8B8B3EDDF3AF69085DCD8F26}{Cambridge Core}.
+
+\bibitem{Weeks2026}
+A.~Weeks,
+\emph{Computing Jacobsthal's Function on Primorials: Exact Values and Constructive Bounds},
+Oct.\ 2026; cited in \href{https://oeis.org/A048670}{OEIS A048670} and \href{https://oeis.org/A072752}{OEIS A072752}.
+
+\bibitem{WeeksBrunTitchmarsh2026}
+A.~Weeks,
+\emph{The Sharp Global Brun--Titchmarsh Constant and Explicit Wheeled Short-Interval Prime Bounds},
+preprint and Lean~4.19.0 formalization archive (\texttt{Pass~53}, \texttt{Sibling\allowbreak Exports50}, Nov.\ 2026, [\texttt{doi:10.5281/zenodo.\allowbreak 24376490}]; v1 at [\texttt{doi:10.5281/zenodo.\allowbreak 24285322}]).
+
+\bibitem{WeeksJacobsthalPoly2026}
+A.~Weeks,
+\emph{Explicit Polynomial Bounds for Jacobsthal's Function},
+companion preprint and Lean~4.19.0 formalization (\texttt{V2.45}, \texttt{Pass~248}, Nov.\ 2026, [\texttt{doi:10.5281/zenodo.\allowbreak 24376184}]).
+
+\bibitem{WeeksSubcubic2026}
+A.~Weeks,
+\emph{Odd Squarefree Semiprimes Between Consecutive Sub-Cubic Powers and Three-Almost-Primes in Both Oppermann Half-Intervals},
+$\beta_\sharp = 9/4$ preprint and Lean~4.19.0 formalization archive (\texttt{Pass~152}, Nov.\ 2026, [\texttt{doi:10.5281/zenodo.\allowbreak 24376075}]; v1 at [\texttt{doi:10.5281/zenodo.\allowbreak 24234122}]).
+
+\bibitem{WeeksTwinBrun2026}
+A.~Weeks,
+\emph{Explicit Modulo-$6$ Parseval Large-Sieve Bounds for Twin Primes and Brun's Constant},
+companion preprint and Lean~4.19.0 formalization (\texttt{V44}, \texttt{Pass~114}, Nov.\ 2026, [\texttt{doi:10.5281/zenodo.\allowbreak 24376138}]).
+
+\bibitem{WeeksZeta2026}
+A.~Weeks,
+\emph{Euler-Cell Continuation, Reflected Zero Bounds, and Explicit Prime-Distribution Estimates for $\zeta(s)$},
+companion preprint and \texttt{EulerCellCore419} Lean~4.19.0 archive (\texttt{v8}, Nov.\ 2026, [\texttt{doi:10.5281/zenodo.\allowbreak 24376254}]).
+
+\bibitem{Zhang2026}
+Y.~Zhang,
+\emph{Tight instances of the Lonely Runner Conjecture: one-entry modifications and the growth of speeds},
+preprint (Oct.\ 2026), \href{https://arxiv.org/html/2608.13599v3}{arXiv:2608.13599v3}.
+
+\bibitem{Ziller2019}
+M.~Ziller,
+\emph{New computational results on a conjecture of Jacobsthal},
+preprint (2019), \href{https://arxiv.org/html/1903.11973v2}{arXiv:1903.11973}.
+
+\bibitem{ZillerMorack2016}
+M.~Ziller and J.~F.~Morack,
+\emph{Algorithmic concepts for the computation of Jacobsthal's function},
+preprint (2016), \href{https://arxiv.org/html/1611.03310v2}{arXiv:1611.03310}.
+
+\bibitem{ZillerMorack2017a}
+M.~Ziller and J.~F.~Morack,
+\emph{Divisibility in paired progressions, Goldbach's conjecture, and the infinitude of prime pairs},
+preprint (June 2017), \href{https://arxiv.org/abs/1706.00317}{arXiv:1706.00317}.
+
+\bibitem{ZillerMorack2017b}
+M.~Ziller and J.~F.~Morack,
+\emph{A short note on the computation of the generalised Jacobsthal function for paired progressions},
+preprint (June 2017), \href{https://arxiv.org/html/1706.03668}{arXiv:1706.03668}.
+
+\end{thebibliography}
+
+\end{document}
