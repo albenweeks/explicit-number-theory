@@ -1,0 +1,10 @@
+.lake/
+*.aux
+*.log
+*.out
+*.toc
+__pycache__/
+*.pyc
+.DS_Store
+!*.axioms.log
+!BuildVerification*.log
