@@ -1,0 +1,865 @@
+\documentclass[11pt]{article}
+
+\usepackage{iftex}
+\ifLuaTeX
+\else
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\fi
+\usepackage{lmodern}
+\usepackage[letterpaper,margin=21mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,array}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{microtype}
+\definecolor{primary}{RGB}{18,58,130}
+\usepackage[colorlinks=true,linkcolor=primary,citecolor=primary,urlcolor=primary]{hyperref}
+\hypersetup{pdftitle={Euler-Cell Continuation, Reflected Zero Bounds, and Explicit Prime-Distribution Estimates for zeta(s)},pdfauthor={Alben Weeks}}
+
+\setlength{\parskip}{5pt plus 1.5pt minus 1pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{1.5em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\scshape Euler-Cell Continuation, Reflected Zero Bounds, and Explicit Prime Estimates}
+\fancyhead[R]{\small\scshape A.\ Weeks}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{14pt}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\RePt}{\operatorname{Re}}
+\newcommand{\ImPt}{\operatorname{Im}}
+\newcommand{\conj}[1]{\overline{#1}}
+\newcommand{\dslope}{\operatorname{dslope}}
+\newif\ifzenodolive
+\zenodolivetrue % Set \zenodolivefalse if compiling before activating the Zenodo DOIs
+\newcommand{\companioncite}[1]{\ifzenodolive preprint (2026), #1\else in preparation (2026)\fi}
+
+\title{\textbf{Euler-Cell Continuation, Reflected Zero Bounds, and\\Explicit Prime-Distribution Estimates for $\zeta(s)$}}
+\author{Alben Weeks\\\small\texttt{weeks.alben@gmail.com}}
+\date{November 2026}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+
+\begin{abstract}
+\noindent
+We develop an unconditional contour-minimal framework for $\zeta(s)$ in the critical strip and right half-plane, accompanied by a Lean 4 formalization. Division-free Euler--Maclaurin cells $C_n^{(1)}$, $C_n^{(2)}$, and $C_n^{(4)}$ continue $G(s)=(s-1)\zeta(s)$ ($G(1)=1$) across $\operatorname{Re}(s)>0$, $-1$, and $-3$, prove $\zeta(s)\ne 0$ on $0<|s-1|\le 1/4$, evaluate $\zeta(0)=-1/2$, $\zeta(-1)=-1/12$, and $\zeta(-2)=0$ without $\Gamma(s)$ or the functional equation, certify $G'(1)=\gamma$, $G''(1)=-2\gamma_1$ ($|G''(1)-G_N''(1)|\le 5/(6N^{3/2})$, $-0.072842<\gamma_1<-0.072790$), and $N=1000$ strip balls, and pair $C_n^{(4)}$ on $|w-(2+it)|\le 9/2$ ($R/r=2$, slope $(4/\log 2)\log|t|$) with the Kronecker-optimal Euler-product lower bound $|\zeta(2+it)|\ge \pi^2/15=\zeta(4)/\zeta(2)$ to cap $[0,1]\times[\gamma_k\pm 1]$ zeros at $\le 10, 11, 12$. Reflected Schwarz--Pick bounds ($40$, $160$) and adaptive $C_n^{(2)}$ truncation at $N=\lfloor 2(|t|+5)/7\rfloor+1$ on $|w-(2+it)|\le 3/2$ yield $|G(w)|=O(|t|^{3/2})$, a zero-free strip $\operatorname{Re}(s)\ge 1-(67000\log|t|)^{-1}$ ($|t|\ge e^2$, $b=7/5$, $c\le 67$), and, via an elementary Chebyshev split on $U(x)\le 1$ versus $U(x)>1$, the kernel-verified Perron constant $C_{\mathrm{sharp}}:=14\sqrt{A_{0,\mathrm{adapt}}}+1280\le 1.18\times 10^{55}$. Residue-theorem-free Cesaro--Perron shifting and Chebyshev bounds yield companion-free $0\le \psi(x)-\vartheta(x)<2\sqrt{x}$ ($x>0$, uniquely maximized on $(0,4096^2]$ at $x=361$), $|\pi(x)-\operatorname{Li}_2(x)|\le 67 C_{\mathrm{sharp}} x/(\log x)^4$ ($x\ge e^4$), $|\sum_{p\le x} p^{-1}-\log\log x-B|\le 9 C_{\mathrm{sharp}}/(\log x)^3$ ($x\ge 2e$), and $D=E_w$, while wheeled sieve refinements certify $0.261497205362\le B\le 0.261497214631$ and $-1.3325825025<D=E_w<-1.3325822203$.
+\end{abstract}
+
+\medskip\noindent
+\textbf{2020 Mathematics Subject Classification:} Primary 11M06, 11N05; Secondary 11M26, 11Y35, 68V20.\\
+\textbf{Keywords:} Riemann zeta function, critical strip, zero-free region, local zero multiplicity, smoothed Perron formula, Mertens' theorems, Stieltjes constants, Lean~4 formalization.
+
+\section{Introduction and Main Results}
+
+Quantitative control over the nontrivial zeros of the Riemann zeta function $\zeta(s)$ governs error terms throughout multiplicative number theory, from Chebyshev's prime-counting functions $\psi(x) = \sum_{n \le x}\Lambda(n)$ and $\vartheta(x) = \sum_{p \le x}\log p$ \cite{RS62,But16,Dus18,BKLNW21} and zero-density bounds \cite{GM24} to explicit prime-harmonic and Euler-product ladders in modern sieve theory \cite{BJS25,DJ25,Wee26b,Wee26c,Wee26d,Wee26e,Wee26g}. In classical analytic treatments \cite{Tit86,MV07}, passing from the Dirichlet series of $\zeta(s)$ on $\RePt(s) > 1$ to an explicit zero-free region and prime-counting remainder invokes path-independent analytic continuation, Jensen's contour integral on circles avoiding boundary zeros, complex logarithm branches, and indented residue calculus. Sharp numerical prime-counting papers \cite{RS62,Dus18,BKLNW21,MTY24} further combine optimized trigonometric polynomials (attaining zero-free strips of width $(5.558691\log|t|)^{-1}$ at large $|t|$ \cite{MTY24}) with large-scale critical-line zero verifications such as Platt and Trudgian's check up to $T_0 = 3\times 10^{12}$ \cite{PT21}. Meanwhile, in Lean~4, Kontorovich and Tao's \texttt{PrimeNumberTheoremAnd} \cite{KT24} formalizes asymptotic and medium-rectangle Prime Number Theorem routes, and Alp\"oge has announced a machine-checked $175{,}187$-module Lean~v4.33.1 formalization of the Riemann Hypothesis and the Generalized Riemann Hypothesis for Dirichlet $L$-functions \cite{Alp26,LFRO26,Sut26}.
+
+Under the Riemann Hypothesis, classical zero-free strips and local strip caps are superseded as qualitative results; the value of this paper lies in its self-contained, compact ($1{,}078$-module Lean~4.19.0) \emph{zero-table-free, contour-minimal} formal chain and explicit all-$x$ prime-counting constants, Mertens $B$ and $D$ enclosures, and $2\times 10^7$-prime ledgers from low thresholds ($x \ge e$, $2e$, $e^4$), kernel-verified against Mathlib's \texttt{riemannZeta} \cite{Mathlib20} using only \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. Throughout, we distinguish \emph{contour-free} disk arguments (Blaschke-reflected maximum-modulus zero counting and power-series logarithms in Sections~\ref{sec:euler-zeros}--\ref{sec:schwarz-pick}) from our \emph{residue-theorem-free} Ces\`aro--Perron rectangle shift in Section~\ref{sec:perron-pnt}, which applies Mathlib's rectangle Cauchy--Goursat theorem after explicitly subtracting $(s-1)^{-1}$ via divided differences ($\dslope$).
+
+Our main results separate cleanly into a \emph{self-contained analytic and elementary core} (Theorems~\ref{thm:zeta-strip}--\ref{thm:explicit-pi}, Corollaries~\ref{cor:bt-pi-sharpening} and~\ref{cor:stieltjes}, Table~\ref{tab:critical-line-balls}, and Proposition~\ref{prop:pass18-wheel-harvest}(1)--(2), which use \emph{zero} external companion inputs) and an \emph{optional wheeled-sieve refinement layer} in Section~\ref{subsec:bt-bridge} (Corollary~\ref{cor:bt-mertens-sieve}(2) and Proposition~\ref{prop:pass18-wheel-harvest}(3), which import short-interval bounds from \cite{Wee26d} solely to sharpen numerical brackets for $B$, $D$, and $\eta_{W_0}$):
+\begin{enumerate}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\item \emph{Division-free Euler--Maclaurin continuations and Kronecker-optimal strip zero caps} (Sections~\ref{sec:euler-zeros} and~\ref{sec:second-order}): First-, second-, and fourth-order polynomial Peano cells $C_n^{(1)}$, $C_n^{(2)}$, and $C_n^{(4)}$ continue $G(s) = (s-1)\zeta(s)$ across $\RePt(s) > 0$, $-1$, and $-3$ without $\Gamma(s)$, Fourier analysis, or the functional equation (Theorems~\ref{thm:zeta-strip} and~\ref{thm:second-order-strip}). Vanishing prefactors evaluate $\zeta(0) = -1/2$, $\zeta(-1) = -1/12$, and $\zeta(-2) = 0$ directly; single-radius Cauchy bounds at $s = 1$ certify $|G'(1) - G_N'(1)| \le \frac{5}{24 N^{3/2}}$, $|G''(1) - G_N''(1)| \le \frac{5}{6 N^{3/2}}$, and $-0.072842 < \gamma_1 < -0.072790$ (Corollary~\ref{cor:stieltjes}); $N = 1{,}000$ complex-interval evaluations certify critical-strip balls (Table~\ref{tab:critical-line-balls}); and pairing $C_n^{(4)}$ on $\overline{D}(2+it, 9/2)$ ($R/r = 2$, asymptotic slope $\frac{4}{\log 2}\log|t| < 5.7708\log|t|$) with the sharp Bohr--Kronecker lower bound $|\zeta(2+it)| \ge \frac{\zeta(4)}{\zeta(2)} = \frac{\pi^2}{15}$ \cite{Tit86,ARvdL11} caps total zero multiplicity on $[0,1]\times[\gamma_k - 1, \gamma_k + 1]$ at $\le 10, 11, 12$.
+\item \emph{Reflected Schwarz--Pick bounds, adaptive $O(|t|^{3/2})$ growth, and Chebyshev-capped Perron constant $C_{\mathrm{sharp}} \le 1.18\times 10^{55}$} (Sections~\ref{sec:schwarz-pick}--\ref{sec:perron-pnt}): Blaschke reflection on interior subradii $r' \uparrow r$ attains the extremal Carath\'eodory constants $40$ and $160$ on concentric subdisks of $D(2+it, 5/4)$ without boundary regularity assumptions (Theorem~\ref{thm:schwarz-pick-transfer}). Choosing the height-adaptive truncation $N(t) = \lfloor 2(|t|+5)/7\rfloor + 1$ in $C_n^{(2)}$ lowers $\max_{|w-(2+it)|\le 3/2}|G(w)|$ from $O(|t|^2)$ to $O(|t|^{3/2})$, yielding $b_{\mathrm{adapt}} = 7/5$, $c_{\mathrm{adapt}} \le 67$, and an all-height zero-free strip $\RePt(s) \ge 1 - \bigl(1000(1 + K_{\mathrm{sharp}} E_{\mathrm{adapt}}(t))\bigr)^{-1}$ of width $(67{,}000\log|t|)^{-1}$ for $|t| \ge e^2$ and $(23{,}428.01 + o(1))^{-1}(\log|t|)^{-1}$ asymptotically (narrower than specialized trigonometric-polynomial widths \cite{MTY24}, as expected from a contour-free disk method, yet requiring zero numerical zero tables). Splitting secant unsmoothing into $U(x) \le 1$ ($F(x) \le 14\sqrt{U(x)}$) and $U(x) > 1$ ($(\log(x/2))^3 < \sqrt{A_0}$ with elementary Chebyshev $|\vartheta(x)/x - 1| \le 1$) replaces quadratic $A_0$ dependence by $C' := 14\sqrt{A_0} + 1280$, giving $C_{\mathrm{sharp}} \le 1.18\times 10^{55}$ ($1.11\times 10^{55}$ unrounded) so $|\vartheta(x)/x - 1| \le C_{\mathrm{sharp}}/(\log(x/2))^3$ becomes nontrivial at $\log x \ge 2.28\times 10^{18}$.
+\item \emph{Self-contained $67 C_{\mathrm{sharp}}$ prime-counting bounds, $< 2\sqrt{x}$ prime-power gap, and Mertens constant enclosures} (Sections~\ref{sec:perron-pnt}--\ref{sec:mertens-id}): Elementary Chebyshev bounds $\vartheta(u) \le (\log 4)u < 2u$ directly give $|\operatorname{Li}_2(x) - x/\log x| \le 21x/(\log x)^2$ and $|\pi(x) - \operatorname{Li}_2(x)| \le 67 C_{\mathrm{sharp}} x/(\log x)^4$ for all $x \ge e^4$ (Theorem~\ref{thm:explicit-pi}), as well as $0 \le \psi(x) - \vartheta(x) < 2\sqrt{x}$ for all $x > 0$ with strict unique maximum on $(0, 4{,}096^2]$ at $x = 361$ \cite[Theorem~13]{RS62} (Corollary~\ref{cor:bt-pi-sharpening}). Right-hand Laplace boundary limits identify $D = E_w = -\gamma - \sum_p (\log p)/(p(p-1))$ and certify $|R(x) - E_w| \le 6 C_{\mathrm{sharp}}/(\log x)^2$ and $|\sum_{p\le x} p^{-1} - \log\log x - B| \le 9 C_{\mathrm{sharp}}/(\log x)^3$ for all $x \ge 2e$ alongside wheel-only brackets $0.2614840476 < B < 0.2615033482$ and $-1.332777291 < D < -1.332341284$ (Theorem~\ref{thm:weighted-id} and Proposition~\ref{prop:pass18-wheel-harvest}(2)); adjoining \cite{Wee26d} in Section~\ref{subsec:bt-bridge} cancels $\log M$ in the weighted prime tail and narrows these to $0.261497205362 \le B \le 0.261497214631$ and $-1.3325825025 < D < -1.3325822203$.
+\end{enumerate}
+
+\subsection{Statement of Main Theorems}
+
+Throughout, let $s = \sigma + it \in \mathbb{C}$ with $\sigma = \RePt(s)$ and $t = \ImPt(s)$, and define the entire pole-removed zeta function
+\begin{equation}\label{eq:G-def}
+G(s) \;:=\; \begin{cases} (s-1)\zeta(s), & s \ne 1, \\ 1, & s = 1. \end{cases}
+\end{equation}
+Define the explicit height-growth and zero-free-strip functions
+\begin{align}
+M(t) &\;:=\; 1 + 3(|t|+3)(|t|+4), \qquad L(t) \;:=\; \log\bigl(2 M(t)\bigr), \label{eq:Mt-Lt}\\
+K &\;:=\; 288 + \frac{5/4}{\log(6/5)}, \qquad A(t) \;:=\; 1 + K\,L(t), \qquad w(t) \;:=\; \frac{1}{1000\,A(t)}, \label{eq:Kt-wt}\\
+Q(t) &\;:=\; \bigl(4000\,A(t) + 4\bigr)\frac{L(t)}{\log(6/5)} + 1216\,L(t). \label{eq:Qt}
+\end{align}
+
+\begin{theorem}[Euler-cell continuation, local zero count, and explicit zero-free strip]\label{thm:zeta-strip}
+The function $G(s)$ in \eqref{eq:G-def} is entire on $\mathbb{C}$ and satisfies the following unconditional properties:
+\begin{enumerate}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\item \emph{(First-order Euler-cell representation and punctured disk).} For all $\RePt(s) > 0$,
+\[
+G(s) \;=\; 1 + \sum_{n=0}^{\infty}\Bigl((s-1)(n+1)^{-s} + (n+2)^{1-s} - (n+1)^{1-s}\Bigr),
+\]
+with $|G(s) - 1| \le |s-1|\,|s|\,(\sigma+1)/\sigma$. In particular, $|G(s)| \ge 13/48$ for $|s-1| \le 1/4$, so $\zeta(s) \ne 0$ throughout the punctured disk $0 < |s-1| \le 1/4$.
+\item \emph{(Local zero count with multiplicity across $\RePt(s) = 1$).} For every $t \in \mathbb{R}$, let $S_t$ be the set of zeros of $G$ in the closed disk $\overline{D}(2+it, 5/4)$ (extending to $\RePt(z) = 3/4$), and let $N_t = \sum_{a \in S_t} m_a$ be their total analytic multiplicity. Then $S_t$ is finite, $(6/5)^{N_t} \le 2 M(t)$, and $N_t \le L(t)/\log(6/5)$.
+\item \emph{(Quantitative local logarithmic-derivative expansion).} For every $t \in \mathbb{R}$ and every $s \in \overline{D}(2+it, 1)$ with $s \ne 1$ and $\zeta(s) \ne 0$,
+\[
+\left|-\frac{\zeta'(s)}{\zeta(s)} - \left(\frac{1}{s-1} - \sum_{a \in S_t} \frac{m_a}{s-a}\right)\right| \;\le\; K\,L(t).
+\]
+\item \emph{(All-height explicit zero-free strip and shifted-contour bound).} For every $s \in \mathbb{C}$,
+\[
+s \ne 1 \;\text{ and }\; \RePt(s) \ge 1 - w(\ImPt(s)) \quad\Longrightarrow\quad \zeta(s) \ne 0,
+\]
+and $G(s) \ne 0$ throughout $\RePt(s) \ge 1 - w(\ImPt(s))$ including at $s = 1$. Moreover, on the quarter-width strip $1 - \tfrac{1}{4}w(\ImPt(s)) \le \RePt(s) \le 2$, one has $|G'(s)/G(s)| \le Q(\ImPt(s))$ for all $s$ and $|-\zeta'(s)/\zeta(s)| \le |s-1|^{-1} + Q(\ImPt(s))$ for all $s \ne 1$ (and identically with $K_{\mathrm{sharp}} := 40 + \frac{5/4}{\log(6/5)}$, the adaptive-$C_n^{(2)}$ / squarefree-M\"obius scale $L_{\mathrm{adapt}}(t) := \log\bigl(\frac{15 M_{\mathrm{adapt}}(t)}{\pi^2\sqrt{1+t^2}}\bigr)$ and monotone majorant $E_{\mathrm{adapt}}(t)$ of Lemma~\ref{lem:euler-cell-1}(3) and Theorem~\ref{thm:schwarz-pick-transfer}(1), $A_{\mathrm{sharp}}(t) := 1 + K_{\mathrm{sharp}}E_{\mathrm{adapt}}(t)$, $w_{\mathrm{sharp}}(t) := (1000 A_{\mathrm{sharp}}(t))^{-1}$, and $Q_{\mathrm{sharp}}(t)$).
+\end{enumerate}
+\end{theorem}
+
+To state the explicit Perron and prime-distribution consequences, set
+\begin{align}
+b &\;:=\; \log 122 + 2, \qquad c \;:=\; 1 + K b, \qquad d \;:=\; (4000 c + 4)\frac{b}{\log(6/5)} + 1216 b, \label{eq:bcd-const}\\
+E &\;:=\; 2(4000 c + d) + \frac{2e(1+d)}{\pi} + \frac{6e}{\pi}, \qquad A_0 \;:=\; (1 + \log 4)^2 E \cdot 16!\,(4000 c)^{16}, \label{eq:EA0-const}\\
+C &\;:=\; 5\sqrt{A_0} + 9 A_0 + 1280, \quad C' \;:=\; 14\sqrt{A_0} + 1280, \quad B \;:=\; \gamma - \sum_{p\text{ prime}}\bigl(-\log(1 - p^{-1}) - p^{-1}\bigr). \label{eq:CB-const}
+\end{align}
+Write $S(x) := \sum_{n \le \lfloor x\rfloor}\Lambda(n)(1 - n/x)$, $\psi(x) := \sum_{n \le \lfloor x\rfloor}\Lambda(n)$, $\vartheta(x) := \sum_{p \le \lfloor x\rfloor}\log p$, and $R(x) := \sum_{p \le x}(\log p)/p - \log x$.
+
+\begin{theorem}[Explicit Perron decay, Prime Number Theorem, and inverse-cubic Mertens bound]\label{thm:perron-mertens}
+With the explicit positive constants in \eqref{eq:bcd-const}--\eqref{eq:CB-const}, the following hold unconditionally:
+\begin{enumerate}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\item \emph{(Smoothed von Mangoldt decay).} For all real $x \ge e$,
+\[
+\left|\frac{S(x)}{x} - \frac{1}{2}\right| \;\le\; \delta(x) \;:=\; E\,(\log x)^2 \exp\!\left(-\frac{\sqrt{\log x}}{4000\,c}\right),
+\]
+and consequently $\lim_{x\to\infty} S(x)/x = 1/2$.
+\item \emph{(Unsmoothed Prime Number Theorem with explicit error).} Define the local envelope and unsmoothing rate
+\[
+U(x) \;:=\; E(\log 2x)^2\exp\!\left(-\frac{\sqrt{\log(x/2)}}{4000\,c}\right), \qquad F(x) \;:=\; 5\sqrt{U(x)} + 9 U(x).
+\]
+For all real $x \ge 2e$,
+\[
+\begin{aligned}
+\left|\frac{\psi(x)}{x} - 1\right| &\;\le\; F(x), \\
+\left|\frac{\vartheta(x)}{x} - 1\right| &\;\le\; \min\!\left(1,\; F(x) + \frac{(\sqrt{x}/3 + 3)\log x}{x}\right) \;\le\; \frac{C'}{(\log(x/2))^3} \;\le\; \frac{C}{(\log(x/2))^3}.
+\end{aligned}
+\]
+In particular, $\lim_{x\to\infty}\psi(x)/x = 1$ and $\lim_{x\to\infty}\vartheta(x)/x = 1$.
+\item \emph{(Weighted and harmonic Mertens rates).} The error $q(t) := (\vartheta(t) - t)/t^2$ is absolutely integrable on $(a,\infty)$ for every $a \ge 2e$, with $\int_a^\infty |q(t)|\,dt \le C'/(2(\log(a/2))^2)$. Setting $a_0 = 2e$ and $D := R(a_0) - (\vartheta(a_0)/a_0 - 1) + \int_{a_0}^\infty q(t)\,dt$, one has $\lim_{x\to\infty} R(x) = D$ and
+\[
+|R(x) - D| \;\le\; \frac{6C'}{(\log x)^2} \quad (x \ge 2e), \qquad
+\left|\sum_{p \le x}\frac{1}{p} - \log\log x - B\right| \;\le\; \frac{9C'}{(\log x)^3} \quad (x \ge 2e),
+\]
+and under the adaptive Euler-cell parameters of Theorem~\ref{thm:schwarz-pick-transfer}(1) both inequalities hold unconditionally for all $x \ge 2e$ with $C'$ replaced by $C_{\mathrm{sharp}} := 14\sqrt{A_{0,\mathrm{adapt}}} + 1280 \le 1.179662\times 10^{55} \le 1.18\times 10^{55}$ ($1.107453\times 10^{55}$ from unrounded $A_{0,\mathrm{adapt}}$).
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Higher-order Euler--Maclaurin continuations, special values, and strip zero bounds]\label{thm:second-order-strip}
+For each integer $n \ge 0$, define the entire second-order trapezoidal Euler cell
+\begin{equation}\label{eq:C2-def}
+C_n^{(2)}(s) \;:=\; \frac{s-1}{2}\bigl((n+1)^{-s} + (n+2)^{-s}\bigr) + (n+2)^{1-s} - (n+1)^{1-s}.
+\end{equation}
+\begin{enumerate}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\item \emph{(Continuation across $\RePt(s) > -1$ and critical-line ball truncation).} For every $s \in \mathbb{C}$,
+\[
+C_n^{(2)}(s) \;=\; \frac{(s-1)s(s+1)}{2}\int_{n+1}^{n+2} (x - n - 1)(n + 2 - x)\,x^{-s-2}\,dx.
+\]
+For all $\sigma = \RePt(s) > -1$, $|C_n^{(2)}(s)| \le \frac{1}{12}|s-1|\,|s|\,|s+1|\,(n+1)^{-\sigma-2}$, the series $\frac{s+1}{2} + \sum_{n=0}^\infty C_n^{(2)}(s)$ converges locally uniformly to $G(s)$, and for every cutoff $N \ge 1$, defining $G_N(s) := \frac{s+1}{2} + \sum_{n=0}^{N-1} C_n^{(2)}(s)$,
+\begin{equation}\label{eq:C2-tail}
+\bigl|G(s) - G_N(s)\bigr| \;\le\; \mathrm{rad}_N(s) \;:=\; \frac{|s-1|\,|s|\,|s+1|}{12(\sigma + 1)\,N^{\sigma + 1}}.
+\end{equation}
+In particular, whenever $s \ne 1$, $\sigma > -1$, and $|G_N(s)| > \mathrm{rad}_N(s)$, one has $\zeta(s) \ne 0$.
+\item \emph{(Adaptive $O(|t|^{3/2})$ disk bound on $\overline{D}(2+it, 3/2)$ and $C_n^{(2)}$ strip zero bound).} Whereas any fixed-$N$ evaluation of \eqref{eq:C2-tail} on $\overline{D}(2+it, 3/2)$ grows as $O(|t|^3)$, choosing the adaptive cutoff $N(t) := \lfloor 2(|t|+5)/7\rfloor + 1$ balances $G_{N(t)}(w)$ against $\mathrm{rad}_{N(t)}(w)$ on $\sigma \ge 1/2$ to yield $|G(w)| \le M_{\mathrm{adapt}}(t) = O(|t|^{3/2})$ for all $w \in \overline{D}(2+it, 3/2)$, where
+\begin{equation}\label{eq:M-adapt}
+M_{\mathrm{adapt}}(t) := \bigl(|t|+\tfrac{5}{2}\bigr)\bigl(2\sqrt{N(t)}-1\bigr) + \sqrt{N(t)+1} + \frac{|t|+5/2}{2\sqrt{N(t)+1}} + \frac{(|t|+\frac{5}{2})(|t|+\frac{7}{2})(|t|+\frac{9}{2})}{18\,N(t)^{3/2}}.
+\end{equation}
+On $\overline{D}(2+it, 5/2)$ ($\sigma \ge -1/2$), setting $N = 1$ gives $|G(w)| \le M_2(t) := \frac{|t|+11/2}{2} + \frac{1}{4}(|t|+\frac{7}{2})(|t|+\frac{9}{2})(|t|+\frac{11}{2})$ and $N_{\mathrm{strip}}([t-1, t+1]) \le \log\bigl(\frac{29 M_2(t)}{18\sqrt{1+t^2}}\bigr)/\log(10/9)$.
+\item \emph{(Fourth-order continuation across $\RePt(s) > -3$, special values, and $(4/\log 2)\log|t|$ strip zero cap).} Define $C_n^{(4)}(s) := C_n^{(2)}(s) + \frac{(s-1)s}{12}\bigl((n+2)^{-s-1} - (n+1)^{-s-1}\bigr)$. For every $s \in \mathbb{C}$,
+\begin{equation}\label{eq:C4-int}
+C_n^{(4)}(s) \;=\; -\frac{(s-1)s(s+1)(s+2)(s+3)}{24}\int_{n+1}^{n+2}(x-n-1)^2(n+2-x)^2\,x^{-s-4}\,dx.
+\end{equation}
+For all $\sigma = \RePt(s) > -3$, $G(s) = \frac{s+1}{2} + \frac{(s-1)s}{12} + \sum_{n=0}^\infty C_n^{(4)}(s)$ converges locally uniformly, and for $N \ge 1$ the partial sum $G_N^{(4)}(s)$ satisfies $|G(s) - G_N^{(4)}(s)| \le |s-1|\,|s|\,|s+1|\,|s+2|\,|s+3|/\bigl(720(\sigma+3)N^{\sigma+3}\bigr)$ ($O(|t|^5 N^{-7/2})$ on $\sigma = 1/2$). Since $C_n^{(4)}(s) = 0$ at $s \in \{0, -1, -2\}$, $N = 0$ yields $\zeta(0) = -1/2$, $\zeta(-1) = -1/12$, and $\zeta(-2) = 0$ without $\Gamma(s)$ or the functional equation. Moreover, on $\overline{D}(2+it, 9/2)$ ($\sigma \ge -5/2 > -3$, radius ratio $R/r = (9/2)/(9/4) = 2$), setting $N = 1$ with $d_m(t) := \sqrt{m^2 + t^2} + \frac{9}{2}$ ($\le |t| + m + \frac{9}{2}$) bounds $|G(w)| \le M_4(t) := \frac{d_3(t)}{2} + \frac{d_1(t)d_2(t)}{12} + \frac{1}{240}\prod_{m=1}^5 d_m(t)$ and slashes the full-strip zero bound on $[0,1]\times[t-1,t+1]$ to
+\[
+N_{\mathrm{strip}}\bigl([t-1, t+1]\bigr) \;\le\; \frac{1}{\log 2}\log\!\left(\frac{15\,M_4(t)}{\pi^2\sqrt{1+t^2}}\right) \;=\; \frac{4}{\log 2}\log|t| + O(1) \qquad \left(\frac{4}{\log 2} < 5.7708\right).
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Reflected Schwarz--Pick Carath\'eodory bound and subconvex zero-free transfer]\label{thm:schwarz-pick-transfer}
+Let $P$ be holomorphic on the open disk $D(c, r)$ ($r > 0$) with $P(c) = 0$ and $\RePt P(w) \le B_0$ throughout $D(c, r)$ for some $B_0 > 0$.
+\begin{enumerate}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\item \emph{(Extremal concentric logarithmic-derivative bound).} For every $z \in \overline{D}(c, r_0)$ with $0 \le r_0 < r$,
+\begin{equation}\label{eq:sharp-caratheodory}
+|P'(z)| \;\le\; \frac{2 r}{(r - r_0)^2}\,B_0,
+\end{equation}
+and hence $|f'(z)/f(z)| \le \frac{2r}{(r-r_0)^2}B_0$ for any $f$ analytic and nonvanishing on $\overline{D}(c, r)$ satisfying $\log(|f(w)|/|f(c)|) \le B_0$ on $D(c, r)$, with best-possible constant $2r/(r-r_0)^2$. Specializing to $H_{2+it}$ with $r = 5/4$ replaces $288$ in Theorem~\ref{thm:zeta-strip}(3) by $40$ on $r_0 = 1$ ($K_{\mathrm{sharp}} = 40 + \frac{5/4}{\log(6/5)} \le 46.856019$) and replaces $1216$ in \eqref{eq:Qt} by $160$ on $r_0 = 9/8$. Combining Lemma~\ref{lem:euler-cell-1}(3)'s Kronecker-optimal Euler-product center $|G(2+it)| \ge \frac{\pi^2}{15}\sqrt{1+t^2}$ with Theorem~\ref{thm:second-order-strip}(2)'s adaptive $O(|t|^{3/2})$ bound $M_{\mathrm{adapt}}(t)$ sets $B_0 = L_{\mathrm{adapt}}(t) \le E_{\mathrm{adapt}}(t) := \log\bigl(\frac{15}{\pi^2}\sqrt{\frac{27}{10}|t| + 77}\bigr)$ ($b_{\mathrm{adapt}} = \frac{7}{5} = 1.4$), certifying $c_{\mathrm{adapt}} = 1 + K_{\mathrm{sharp}} b_{\mathrm{adapt}} \le 66.598427 < 67$, an explicit zero-free strip $\RePt(s) \ge 1 - \bigl(1000(1 + K_{\mathrm{sharp}} E_{\mathrm{adapt}}(t))\bigr)^{-1}$ satisfying $\RePt(s) \ge 1 - (67{,}000\log|t|)^{-1}$ for all $|t| \ge e^2$ and $\RePt(s) \ge 1 - (23{,}428.01 + o(1))^{-1}(\log|t|)^{-1}$ as $|t| \to \infty$, together with $d_{\mathrm{adapt}} \le 2.045823\times 10^6 < 2.08\times 10^6$, $E_{\mathrm{adapt},0} \le 8.164762\times 10^6 < 8.30\times 10^6$, $A_{0,\mathrm{adapt}} \le 6.257408\times 10^{107} < 7.1\times 10^{107}$, and via the Chebyshev-capped unsmoothing constant $C'$ in \eqref{eq:CB-const},
+\[
+C_{\mathrm{sharp}} \;:=\; 14\sqrt{A_{0,\mathrm{adapt}}} + 1280 \;\le\; 1.179662\times 10^{55} \;\le\; 1.18\times 10^{55}
+\]
+($\le 1.107453\times 10^{55}$ from the unrounded evaluation of $A_{0,\mathrm{adapt}}$; Table~\ref{tab:constants-comparison}).
+\item \emph{(Parametric critical-strip growth transfer).} Suppose for $t \in \mathbb{R}$, $\eta > 0$, and $R > 0$ that $|G(w)| \le M_*$ on the circle $|w - (1 + \eta + it)| = R$. Then for every $\lambda \in (0, 1)$, the total zero multiplicity of $\zeta(s)$ in $\overline{D}(1 + \eta + it, \lambda R)$ satisfies
+\[
+N_{t,\eta}(\lambda R) \;\le\; \frac{1}{\log(1/\lambda)}\log\!\left(\frac{1 + \eta}{\eta^2}\,M_*\right),
+\]
+sharpening $(1+\eta)/\eta^2$ to $(1+\eta)/\eta$ when $|t| \ge 1$. Moreover, if a scale $\Phi : \mathbb{R} \to [1, \infty)$ satisfies $\Phi(0) \le \Phi(t)$, $\Phi(2t) \le 2\Phi(t)$, $(100\Phi(t))^{-1} \le\allowbreak \eta \le 1$, and bounds the local expansions on $(1, 1+\eta]$, the $3\text{--}4\text{--}1$ inequality excludes all zeros of $\zeta(s)$ in $\RePt(s) \ge\allowbreak 1 - (1000\,\Phi(t))^{-1}$ for $|t| \ge 1/8$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Weighted Mertens constant]\label{thm:weighted-id}
+\begin{enumerate}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\item \emph{(Exact series identity and decay rate).} Setting $g(s) := \RePt G(s)$ for $s \in \mathbb{R}$, one has $g'(1) = \gamma$, and the weighted Mertens limit $D = \lim_{x\to\infty} R(x)$ in Theorem~\ref{thm:perron-mertens}(3) equals the prime-power series constant:
+\begin{equation}\label{eq:D-eq-Ew}
+D \;=\; E_w \;:=\; -\gamma - \sum_{p\text{ prime}}\frac{\log p}{p(p-1)}, \qquad
+|R(x) - E_w| \;\le\; \frac{6\,C_{\mathrm{sharp}}}{(\log x)^2} \quad (x \ge 2e).
+\end{equation}
+\item \emph{(Mod-$6$ wheel prime tails and certified brackets).} Summing primes $p \le 4{,}095$ across eight $512$-integer rational-interval blocks with the mod-$6$ wheel potential $(\log 4093 + 4099/4093)/(3\cdot 4093) < 0.000759$ and $N = 1{,}024$ Cauchy bounds ($0.577209 < \gamma < 0.577222$, $-0.072842 < \gamma_1 < -0.072790$) certifies $-1.33311 < D = E_w < -1.33233$ (and $-1.333106 < D = E_w < -1.3323348$ upon adjoining $p \in \{4{,}099, 4{,}111\}$ with $0.5772092 < \gamma$, improving $-1.3343 < D < -1.3320$ at $p \le 2{,}047$ and $-1.3665 < D < -1.3138$ at $p \le 47$).
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Explicit transfer to $\pi(x)$ and the offset logarithmic integral $\operatorname{Li}_2(x)$]\label{thm:explicit-pi}
+Let $\pi(x) := \sum_{p \le \lfloor x\rfloor} 1$ and $\operatorname{Li}_2(x) := \int_2^x (\log t)^{-1}\,dt$. For every $x \ge 2$,
+\begin{equation}\label{eq:pi-li-identities}
+\pi(x) = \frac{\vartheta(x)}{\log x} + \int_2^x \frac{\vartheta(t)\,dt}{t(\log t)^2}, \quad
+\pi(x) - \operatorname{Li}_2(x) = \frac{\vartheta(x) - x}{\log x} + \frac{2}{\log 2} + \int_2^x \frac{\vartheta(t) - t}{t(\log t)^2}\,dt,
+\end{equation}
+and $\operatorname{Li}_2(x) = \frac{x}{\log x} - \frac{2}{\log 2} + \int_2^x (\log t)^{-2}\,dt$, with $|\operatorname{Li}_2(x) - x/\log x| \le 21\,x/(\log x)^2$ for all $x \ge e^4$. Consequently, using only the elementary Chebyshev bound $|\vartheta(t) - t| \le t$ ($t \ge 2$) on $[2, \sqrt{x}]$, one has for all $x \ge e^4$,
+\begin{equation}\label{eq:pi-li-bounds}
+\bigl|\pi(x) - \operatorname{Li}_2(x)\bigr| \;\le\; \frac{67\,C_{\mathrm{sharp}}\,x}{(\log x)^4}, \qquad
+\left|\frac{\pi(x)\log x}{x} - 1\right| \;\le\; \frac{21}{\log x} + \frac{67\,C_{\mathrm{sharp}}}{(\log x)^3},
+\end{equation}
+and in particular $\lim_{x\to\infty} \pi(x)(\log x)/x = 1$.
+\end{theorem}
+
+Table~\ref{tab:status-overview} records the verification scope of each main result in our standalone Lean~4.19.0 repository (Section~\ref{sec:lean-audit}), distinguishing kernel-verified theorem statements in \texttt{Goal\allowbreak Statements\allowbreak V6.lean} and \texttt{Goal\allowbreak Statements\allowbreak V8.lean}---including $C_{\mathrm{sharp}} \le 1.179662\times 10^{55} \le 1.18\times 10^{55}$ (\texttt{V8\allowbreak Chebyshev\allowbreak Sqrt\allowbreak Perron}), the companion-free bound $0 \le \psi(x) - \vartheta(x) < 2\sqrt{x}$ for all $x > 0$ (\texttt{V8\allowbreak Elementary\allowbreak Prime\allowbreak Power\allowbreak Gap}), and the single-step Cauchy Stieltjes bound $|G''(1) - G_N''(1)| \le 5/(6 N^{3/2})$ (\texttt{V8\allowbreak Stieltjes\allowbreak Sharp}), all verified free of external sieve imports in \texttt{Gap\allowbreak Import\allowbreak Audit.lean}---from supplementary asymptotic remarks proved in the text.
+
+\begin{table}[!htbp]
+\centering
+\caption{Summary of main results and Lean~4.19.0 verification scope in \texttt{EulerCell\_Lean419\_SourceRepo} (\texttt{GoalStatementsV6.lean}, \texttt{GoalStatementsV8.lean}, and core modules).}
+\label{tab:status-overview}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{@{}ll>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Result} & \textbf{Domain} & \textbf{Mathematical Statement} & \textbf{Verification Scope} \\
+\midrule
+Theorem~\ref{thm:zeta-strip}(1)--(4) & $\RePt(s) > 0$ & $C_n^{(1)}$; $|\zeta(2+it)|\ge \pi^2/15 = \zeta(4)/\zeta(2)$; $3\text{--}4\text{--}1$ zero-free strip & Kernel-verified in Lean~4.19 (\texttt{V6SquarefreeCenter}, \texttt{V6AdaptivePerron}) \\
+Theorem~\ref{thm:perron-mertens}(1)--(3) & $x \ge e,\; 2e$ & `$\dslope$' Perron shift; $C_{\mathrm{sharp}}\le 1.18\cdot 10^{55}$; $6C_{\mathrm{sharp}}/\log^2 x$ \& $9C_{\mathrm{sharp}}/\log^3 x$ & Kernel-verified in Lean~4.19 (\texttt{V6AdaptivePerron}, \texttt{V8ChebyshevSqrtPerron}) \\
+Theorem~\ref{thm:second-order-strip}(1)--(3) & $\RePt(s) > -3$ & Adaptive $C_n^{(2)}$ $O(|t|^{3/2})$; $C_n^{(4)}$, $\zeta(0),\zeta(-1),\zeta(-2)=0$ \& $(4/\log 2)$ cap & Kernel-verified in Lean~4.19 (\texttt{V6AdaptiveContinuation}, \texttt{V6FourthOrderStripCaps}) \\
+Theorem~\ref{thm:schwarz-pick-transfer}(1)--(2) & $\RePt(s)\ge 1-w_{\mathrm{sharp}}$ & Reflected Schwarz--Pick $40, 160$; $b=7/5$, $c\le 67$, $C_{\mathrm{sharp}}\le 1.179662\cdot 10^{55}$ & Kernel-verified in Lean~4.19 (\texttt{V8ChebyshevSqrtPerron}; asymptotic $o(1)$ width in \S\ref{sec:schwarz-pick}) \\
+Theorem~\ref{thm:weighted-id}(1)--(2) & $s \to 1^+$, $x \ge 2e$ & $g'(1)=\gamma$, strict-cutoff Laplace $D = E_w$; mod-$6$ wheel $-1.33311 < D < -1.33233$ & Kernel-verified in Lean~4.19 (\texttt{StrictPrimeCutoffV237}, \texttt{V8ChebyshevSqrtPerron}) \\
+Theorem~\ref{thm:explicit-pi} & $x \ge e^4$ & Elementary Chebyshev $21/\log x$ \& $|\pi(x)-\operatorname{Li}_2(x)|\le 67 C_{\mathrm{sharp}} x/(\log x)^4$ & Kernel-verified in Lean~4.19 (\texttt{V8ChebyshevSqrtPerron}, \texttt{PrimeCountingExplicitV227}) \\
+Corollary~\ref{cor:bt-pi-sharpening} & $x > 0$ & Companion-free $0\le \psi(x)-\vartheta(x)<2\sqrt{x}$ \& unique $(0,4{,}096^2]$ max at $x=361$ & Kernel-verified in Lean~4.19 (\texttt{V8ElementaryPrimePowerGap}, \texttt{V5GapMaximum}; $x\ge 2^{42}$ note in \S\ref{sec:perron-pnt}) \\
+Corollary~\ref{cor:bt-mertens-sieve} & $M \ge 55$ & $\eta_{W_0} = -D + \sum_{p\mid W_0}\frac{\log p}{p}$; $O(1/M)$ tail; $+2.4399$ on $[10^{16},10^{48}]$ & Kernel-verified in Lean~4.19 (\texttt{V5LongBTExport}, \texttt{V6BT24399}; uses \cite{Wee26d} in (2)) \\
+Proposition~\ref{prop:pass18-wheel-harvest} & $M=4{,}095$--$3.6\cdot 10^6$ & Mod-$210$/$30{,}030$ tails, $\sum p^{-2}<3.2277\cdot 10^{-8}$, $0.261497205362\le B\le 0.261497214631$ & Kernel-verified in Lean~4.19 (\texttt{V6ReciprocalTail3602000}, \texttt{V6MertensB3602000}; $20\text{M}$ note \cite{Wee26b}) \\
+Corollary~\ref{cor:stieltjes} \& Table~\ref{tab:critical-line-balls} & $s = 1$, $\sigma\in\{\frac{1}{2},\frac{3}{4}\}$ & $|G''(1)-G_N''(1)|\le 5/(6N^{3/2})$; $N=1{,}000$ strip balls; caps $\le 10, 11, 12$ & Kernel-verified in Lean~4.19 (\texttt{V8StieltjesSharp}, \texttt{V6FourthOrderStripCaps}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Euler-Cell Continuation and Contour-Free Local Zero Counting}\label{sec:euler-zeros}
+
+\subsection{Right-Half-Plane Positivity and Norm Enclosures}
+
+On the half-plane of absolute convergence $\sigma = \RePt(s) > 1$, Mathlib supplies the Dirichlet series $\zeta(s) = \sum_{n=1}^\infty n^{-s}$, the Euler product, and the von Mangoldt expansion
+\[
+D(s) \;:=\; -\frac{\zeta'(s)}{\zeta(s)} \;=\; \sum_{n=1}^{\infty}\frac{\Lambda(n)}{n^s}.
+\]
+Retaining the exact complex phase of $n^{-s} = n^{-\sigma}e^{-it\log n}$ yields $\RePt(n^{-s}) = n^{-\sigma}\cos(t\log n)$. Applying the trigonometric square identity $3 + 4\cos\theta + \cos(2\theta) = 2(1+\cos\theta)^2 \ge 0$ term by term inside the absolutely convergent series establishes the classical de la Vall\'ee Poussin positivity identity \cite{dlVP99}:
+\begin{equation}\label{eq:341-identity}
+3\RePt D(\sigma) + 4\RePt D(\sigma + it) + \RePt D(\sigma + 2it) \;=\; \sum_{n=1}^{\infty}\frac{2\Lambda(n)}{n^\sigma}\bigl(1 + \cos(t\log n)\bigr)^2 \;\ge\; 0 \qquad (\sigma > 1,\; t \in \mathbb{R}).
+\end{equation}
+Integral comparison on $\sum_{n=1}^\infty n^{-\sigma}$ and the M\"obius series $\zeta(s)^{-1} = \sum_{n=1}^\infty \mu(n)n^{-s}$ ($|\mu(n)| \le 1$) simultaneously yield the height-uniform right-half-plane bounds
+\begin{equation}\label{eq:rhp-bounds}
+\frac{\sigma - 1}{\sigma} \;\le\; |\zeta(\sigma + it)| \;\le\; \frac{\sigma}{\sigma - 1}, \qquad
+|D(\sigma + it)| \;\le\; \RePt D(\sigma) \;\le\; \frac{2(\sigma + 1)}{(\sigma - 1)^2} \qquad (\sigma > 1,\; t \in \mathbb{R}),
+\end{equation}
+where the second inequality uses $\Lambda(n) \le \log n$ and $\Lambda(n)n^{-\sigma} \le \frac{2}{\sigma-1}n^{-(\sigma+1)/2}$; at $\sigma = 2$, summing $|\mu(n)| = \mu(n)^2$ over squarefree $n$ via unique factorization $n = q k^2$ ($\sum_{n=1}^\infty n^{-2} = \bigl(\sum_{q=1}^\infty \mu(q)^2 q^{-2}\bigr)\bigl(\sum_{k=1}^\infty k^{-4}\bigr)$) gives $|\zeta(2+it)|^{-1} \le \sum_{n=1}^\infty \mu(n)^2 n^{-2} = \frac{\zeta(2)}{\zeta(4)} = \frac{\pi^2/6}{\pi^4/90} = \frac{15}{\pi^2}$, hence $|\zeta(2+it)| \ge \frac{\zeta(4)}{\zeta(2)} = \frac{\pi^2}{15} = 0.6579736\ldots$ unconditionally (proved in Lean via finite Euler-factor comparison $|(1-p^{-4})^{-1}| \le |(1-p^{-2})^{-1}|\,|(1-p^{-s})^{-1}|$). Note that the $(\sigma-1)^{-2}$ order in \eqref{eq:rhp-bounds} suffices for vertical Perron truncation at $\sigma > 1$, whereas isolating a simple pole $(\sigma-1)^{-1}$ near $s = 1$ requires analytic continuation across $\RePt(s) = 1$.
+
+\begin{remark}[Bohr--Kronecker optimality of $|\zeta(2+it)| \ge \pi^2/15$]\label{rem:bohr-kronecker-optimal}
+The horizontal lower bound $|\zeta(2+it)| \ge \zeta(4)/\zeta(2) = \pi^2/15$ is sharp across $t \in \mathbb{R}$ \cite[Chapter~VIII]{Tit86}, \cite{ARvdL11}: since $\{\log p\}_{p\text{ prime}}$ is linearly independent over $\mathbb{Q}$ by unique prime factorization, Kronecker's simultaneous diophantine approximation theorem yields real heights $t$ aligning $p^{-it} = e^{-it\log p}$ arbitrarily close to $-1$ on any finite set of primes, so $\inf_{t\in\mathbb{R}}|\zeta(2+it)| = \prod_p(1 + p^{-2})^{-1} = \prod_p\frac{1 - p^{-2}}{1 - p^{-4}} = \frac{\zeta(4)}{\zeta(2)} = \frac{\pi^2}{15}$. Thus no constant improvement on the vertical line $\sigma = 2$ is possible without varying the center abscissa.
+\end{remark}
+
+\subsection{First-Order Euler Cells on \texorpdfstring{$\RePt(s) > 0$}{Re(s) > 0}}
+
+To continue $(s-1)\zeta(s)$ across $\RePt(s) = 1$ without contour integrals or Hurwitz zeta machinery, define for each integer $n \ge 0$ the entire first-order Euler cell
+\[
+C_n^{(1)}(s) \;:=\; (s-1)(n+1)^{-s} + (n+2)^{1-s} - (n+1)^{1-s},
+\]
+where $(m: \mathbb{C})^{-s} = \exp(-s\log m)$ is entire in $s$ for every positive integer $m$.
+
+\begin{lemma}[Division-free Euler-cell integral and disk bounds]\label{lem:euler-cell-1}
+For every $n \ge 0$ and every $s \in \mathbb{C}$,
+\begin{equation}\label{eq:C1-integral}
+C_n^{(1)}(s) \;=\; (s-1)\int_{n+1}^{n+2}\bigl((n+1)^{-s} - x^{-s}\bigr)\,dx.
+\end{equation}
+When $\sigma = \RePt(s) > 0$, $|(n+1)^{-s} - x^{-s}| \le |s|(n+1)^{-\sigma-1}$ for all $x \in [n+1, n+2]$, so $|C_n^{(1)}(s)| \le |s-1|\,|s|(n+1)^{-\sigma-1}$ and $F(s) := 1 + \sum_{n=0}^\infty C_n^{(1)}(s)$ defines a holomorphic function on $\{s \mid \RePt(s) > 0\}$ equal to $G(s)$ in \eqref{eq:G-def}. Consequently:
+\begin{enumerate}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\item For all $\sigma > 0$, $|G(s) - 1| \le |s-1|\,|s|\,(\sigma + 1)/\sigma$.
+\item If $|s - 1| \le 1/4$, then $\sigma \ge 3/4$, $|s| \le 5/4$, and $|G(s)| \ge 1 - \frac{1}{4}\cdot\frac{5}{4}\cdot\frac{7}{3} = \frac{13}{48} > 0$.
+\item For every $t \in \mathbb{R}$ and $c = 2 + it$, $|G(c)| \ge \frac{\pi^2}{15}\sqrt{1+t^2} > \frac{18}{29}\sqrt{1+t^2} > \frac{1}{2}$, $|G(w)| \le M(t) = 1 + 3(|t|+3)(|t|+4)$ via $C_n^{(1)}$, and $|G(w)| \le M_{\mathrm{adapt}}(t) = O(|t|^{3/2})$ in \eqref{eq:M-adapt} for all $w \in \overline{D}(c, 3/2)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+At $s = 1$, both sides of \eqref{eq:C1-integral} vanish identically; for $s \ne 1$, $\int_{n+1}^{n+2} x^{-s}\,dx = \frac{(n+2)^{1-s} - (n+1)^{1-s}}{1-s}$, which rearranges to \eqref{eq:C1-integral} without dividing by $s-1$. On $[n+1, n+2]$, $\frac{d}{dx}(x^{-s}) = -s x^{-s-1}$ has norm at most $|s|(n+1)^{-\sigma-1}$ when $\sigma > 0$, giving $|C_n^{(1)}(s)| \le |s-1|\,|s|(n+1)^{-\sigma-1}$ by the mean-value bound on $[n+1, n+2]$. Locally uniform Weierstrass domination makes $F$ holomorphic on $\RePt(s) > 0$. Since the finite partial sums telescope to
+\[
+1 + \sum_{n=0}^{N-1} C_n^{(1)}(s) \;=\; (s-1)\sum_{n=1}^{N} n^{-s} + (N+1)^{1-s},
+\]
+and $(N+1)^{1-s} \to 0$ on $\RePt(s) > 1$, we have $F(s) = (s-1)\zeta(s) = G(s)$ on $\RePt(s) > 1$. Meanwhile, Mathlib's residue theorem $\lim_{s\to 1}(s-1)\zeta(s) = 1$ implies that $G$ is entire on $\mathbb{C}$ (by removable singularity at $s = 1$). Analytic uniqueness on the preconnected open half-plane $\{\RePt(s) > 0\}$ yields $F = G$ throughout $\RePt(s) > 0$. Summing $(n+1)^{-\sigma-1} \le 1 + \int_1^\infty x^{-\sigma-1}\,dx = (\sigma+1)/\sigma$ proves (1), from which (2) is immediate. On $\overline{D}(2+it, 3/2)$, every $w$ satisfies $\RePt(w) \ge 1/2$ (so $(\sigma+1)/\sigma \le 3$), $|w-1| \le |t|+3$, and $|w| \le |t|+4$, giving $|G(w)| \le M(t)$ (sharpened to $M_{\mathrm{adapt}}(t)$ in Section~\ref{sec:second-order}); at $w = c = 2+it$, $|c-1| = \sqrt{1+t^2}$ and unique factorization $n = q k^2$ ($q$ squarefree) yields $|\zeta(2+it)^{-1}| \le \sum_{q=1}^\infty \mu(q)^2 q^{-2} = \frac{\zeta(2)}{\zeta(4)} = \frac{15}{\pi^2}$ whence $|G(c)| = \sqrt{1+t^2}\,|\zeta(c)| \ge \frac{\pi^2}{15}\sqrt{1+t^2} > \frac{18}{29}\sqrt{1+t^2} > \frac{1}{2}$.
+\end{proof}
+
+\subsection{Blaschke-Reflected Zero Counting Without Contour Integration}
+
+Classical proofs of local zero counts apply Jensen's contour integral $\frac{1}{2\pi}\int_0^{2\pi}\log|G(c + Re^{i\theta})|\,d\theta$, which requires handling zeros that fall directly on the integration circle $|w - c| = R$. Replacing contour integration by Blaschke reflection eliminates this boundary obstacle altogether.
+
+\begin{lemma}[Complete compact zero factorization and reflected-disk zero bound]\label{lem:reflected-jensen}
+Let $f : \mathbb{C} \to \mathbb{C}$ be entire and not identically zero.
+\begin{enumerate}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\item For every compact set $K \subset \mathbb{C}$, the zero set $S = \{a \in K \mid f(a) = 0\}$ is finite. Letting $m_a \in \mathbb{N}$ denote the analytic order of $f$ at $a$, there exists an entire function $g : \mathbb{C} \to \mathbb{C}$ such that
+\[
+f(z) \;=\; g(z)\prod_{a \in S}(z - a)^{m_a} \qquad (\forall z \in \mathbb{C})
+\]
+and $g(z) \ne 0$ for every $z \in K$ (including boundary points of $K$).
+\item Let $0 < r < R$, let $S = \{a \in \overline{D}(c, r) \mid f(a) = 0\}$, and suppose $|f(c)| \ge L > 0$ and $|f(w)| \le M$ for all $w$ on the circle $|w - c| = R$ (allowing $f$ to have zeros on $|w - c| = R$). Then the total multiplicity $N = \sum_{a \in S} m_a$ satisfies
+\begin{equation}\label{eq:reflected-power}
+\left(\frac{R}{r}\right)^N \;\le\; \frac{M}{L}, \qquad N \;\le\; \frac{\log(M/L)}{\log(R/r)}.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $f \not\equiv 0$ and $\mathbb{C}$ is connected, the analytic identity principle implies that every point has a punctured neighborhood on which $f$ is nonvanishing; compactness of $K$ forces $S$ to be finite. At each $a \in S$, iterating the divided-difference operator $\dslope(\cdot, a)$ $m_a$ times extracts a global entire quotient $f_1$ with $f(z) = (z-a)^{m_a}f_1(z)$ and $f_1(a) \ne 0$. Since multiplication by a nonvanishing factor preserves analytic order at all remaining points, induction over $S$ yields (1).
+
+For (2), define for each $a \in S$ the entire Blaschke-reflected linear factor
+\begin{equation}\label{eq:ba-def}
+b_a(z) \;:=\; \frac{R^2 - \conj{(a - c)}(z - c)}{R}, \qquad H(z) \;:=\; g(z)\prod_{a \in S} b_a(z)^{m_a}.
+\end{equation}
+When $|z - c| = R$, writing $(z - c)\conj{(z - c)} = R^2$ gives
+\[
+|b_a(z)| \;=\; \frac{|(z - c)\conj{(z - c)} - \conj{(a - c)}(z - c)|}{R} \;=\; \frac{|z - c|\,|\conj{z - a}|}{R} \;=\; |z - a|,
+\]
+so $|H(z)| = |g(z)|\prod_{a\in S}|z - a|^{m_a} = |f(z)| \le M$ identically on the frontier $|z - c| = R$ (even at boundary zeros of $g$). By the maximum-modulus principle applied to the entire function $H$ on $\overline{D}(c, R)$, $|H(c)| \le M$. Since $b_a(c) = R$, we obtain $|g(c)|R^N = |H(c)| \le M$, while $|f(c)| = |g(c)|\prod_{a\in S}|c - a|^{m_a} \le |g(c)|r^N$. Multiplying $L \le |g(c)|r^N$ by $R^N$ gives $L R^N \le |g(c)|R^N r^N \le M r^N$, proving \eqref{eq:reflected-power}.
+\end{proof}
+
+Applying Lemma~\ref{lem:reflected-jensen}(2) to $f = G$ with $c = 2+it$, $r = 5/4$, $R = 3/2$, $L = 1/2$, and $M = M(t)$ from Lemma~\ref{lem:euler-cell-1}(3) immediately proves Theorem~\ref{thm:zeta-strip}(2), because $R/r = 6/5$ and $G(a) = 0 \iff (a \ne 1 \land \zeta(a) = 0)$.
+
+\section{Local Expansion, Zero-Free Strip, and Reflected Schwarz--Pick Sharpening}\label{sec:schwarz-pick}
+
+\subsection{Reflected Quotient Expansion and Power-Series Disk Logarithm}
+
+Let $c = 2+it$ and factor $G(s) = g_c(s)\prod_{a \in S_t}(s-a)^{m_a}$ via Lemma~\ref{lem:reflected-jensen}(1) on $K = \overline{D}(c, 5/4)$, so $g_c(s) \ne 0$ for all $s \in \overline{D}(c, 5/4)$. Define $H_c(s) := g_c(s)\prod_{a \in S_t} b_a(s)^{m_a}$ with $R = 3/2$ in \eqref{eq:ba-def}. For any $a \in S_t$ ($|a-c| \le 5/4$) and any $s \in \overline{D}(c, 3/2)$, the denominator $R^2 - \conj{(a-c)}(s-c)$ has modulus at least $\frac{9}{4} - \frac{5}{4}\cdot\frac{3}{2} = \frac{3}{8} > 0$, and on $\overline{D}(c, 1)$ at least $\frac{9}{4} - \frac{5}{4}\cdot 1 = 1$. Hence $H_c$ is entire and nonvanishing on all of $\overline{D}(c, 5/4)$, satisfies $|H_c(s)| \le M(t)$ on $\overline{D}(c, 3/2)$ and $|H_c(c)| \ge |G(c)| \ge 1/2$, and yields the exact partial-fraction identity
+\begin{equation}\label{eq:local-expansion}
+-\frac{\zeta'(s)}{\zeta(s)} \;=\; \frac{1}{s-1} - \sum_{a \in S_t}\frac{m_a}{s-a} + E_c(s), \qquad
+E_c(s) \;:=\; -\frac{H_c'(s)}{H_c(s)} - C_c(s),
+\end{equation}
+where $C_c(s) := \sum_{a \in S_t} m_a \frac{\conj{a-c}}{(3/2)^2 - \conj{(a-c)}(s-c)}$ satisfies $|C_c(s)| \le \frac{5}{4}N_t \le \frac{5}{4}{\log(6/5)}^{-1}L(t)$ on $\overline{D}(c, 1)$, and $E_c$ is analytic on an open neighborhood of $\overline{D}(c, 5/4)$ (including across all zeros in $S_t$ and across $s = 1$).
+
+The holomorphic logarithm $P_c$ of $H_c/H_c(c)$ on $D(c, 5/4)$ is constructed without branch cuts by termwise integration of the power series of $H_c'/H_c$ about $c$: differentiating $H_c(s)\exp(-P_c(s))$ shows it is constant, so $P_c(c) = 0$, $P_c' = H_c'/H_c$, and $\RePt P_c(s) = \log(|H_c(s)|/|H_c(c)|) \le L(t) < A := 2L(t)$ on $D(c, 5/4)$. Mapping into the unit disk via $\Phi = P_c/(2A - P_c)$, Schwarz's lemma gives $|P_c(s)| \le 18 A$ on $\overline{D}(c, 9/8)$, and Cauchy's derivative estimate on $\overline{D}(s, 1/8) \subset D(c, 5/4)$ yields $|H_c'(s)/H_c(s)| \le 144 A = 288 L(t)$ on $\overline{D}(c, 1)$, proving Theorem~\ref{thm:zeta-strip}(3). Similarly, applying Schwarz's lemma on $\overline{D}(c, 19/16)$ and Cauchy's estimate on radius-$1/16$ disks gives $|H_c'(s)/H_c(s)| \le 1216 L(t)$ on $\overline{D}(c, 9/8)$.
+
+\subsection{All-Height \texorpdfstring{$3\text{--}4\text{--}1$}{3-4-1} Zero-Free Strip and Shifted-Contour Bound}
+
+Every zero $a \in S_\tau$ satisfies $\RePt(a) \le 1$, so for $\sigma > 1$ each term $\RePt\bigl(m_a/(\sigma + i\tau - a)\bigr)$ is strictly positive. Dropping all zero terms in \eqref{eq:local-expansion} at $\tau = 0$ and $\tau = 2t$, and retaining only a putative zero $\rho = \beta + it$ ($\beta \ge 1 - w(t) \ge 999/1000 \ge 3/4$, multiplicity $m_\rho \ge 1$) at $\tau = t$, gives for $1 < \sigma = 1 + d \le 2$ and $|t| \ge 1/8$ (where $\RePt\frac{1}{d + it} \le \frac{1}{|d+it|} \le 8$ and similarly at $2t$):
+\[
+\RePt D(1+d) \le \frac{1}{d} + A(0), \quad
+\RePt D(1+d+it) \le 8 - \frac{1}{1+d-\beta} + A(t), \quad
+\RePt D(1+d+2it) \le 8 + A(2t).
+\]
+Since $A(0) \le A(t)$, $A(2t) \le 2 A(t)$, and $A(t) \ge 1$, inserting these into \eqref{eq:341-identity} yields $0 \le \frac{3}{d} - \frac{4}{1+d-\beta} + 40 + 9 A(t)$. Setting $d = \frac{1}{100 A(t)}$ and $w(t) = \frac{d}{10} = \frac{1}{1000 A(t)}$, the assumption $\beta \ge 1 - w(t)$ implies $\frac{1}{1+d-\beta} \ge \frac{1000 A(t)}{11}$, whence
+\[
+0 \;\le\; 300 A(t) - \frac{4000}{11} A(t) + 40 + 9 A(t) \;=\; 40 - \frac{601}{11}A(t) \;<\; 0,
+\]
+a contradiction. For $|t| < 1/8$ and $1 - w(t) \le \sigma \le 1$, $|s - 1| \le (1 - \sigma) + |t| \le \frac{1}{1000} + \frac{1}{8} < \frac{1}{4}$, which is already excluded by Lemma~\ref{lem:euler-cell-1}(2). Finally, on the quarter-width strip $1 - \tfrac{1}{4}w(t) \le \sigma \le 2$, every zero $a \in S_t$ has $|a - (2+it)| \le 5/4$ (so $|\ImPt(a) - t| \le 5/4 \le 2$, implying $A(\ImPt(a)) \le 2 A(t)$ and $w(\ImPt(a)) \ge \tfrac{1}{2}w(t)$); thus $|s - a| \ge \RePt(s) - \RePt(a) \ge \tfrac{1}{2}w(t) - \tfrac{1}{4}w(t) = \tfrac{1}{4}w(t) = \frac{1}{4000 A(t)}$, which combines with $|C_c(s)| \le 4 N_t$ and $|H_c'(s)/H_c(s)| \le 1216 L(t)$ on $\overline{D}(c, 9/8)$ to give Theorem~\ref{thm:zeta-strip}(4).
+
+\subsection{Proof of \texorpdfstring{Theorem~\ref{thm:schwarz-pick-transfer}}{Theorem 1.4}: Open-Disk Reflected Schwarz--Pick and Subconvex Transfer}
+
+Working on arbitrary interior subradii $r' \in (r_0, r)$ with strict slack $A = B_0 + \varepsilon$ avoids any boundary regularity assumptions outside $D(c, r)$ and applies directly to the open-disk logarithm $P_c$; moreover, the Cayley function $P_{\mathrm{ext}}(w) = -2B_0(w-c)/(r-(w-c))$ shows that the constant $2r/(r-r_0)^2$ is best possible.
+
+\begin{proof}[Proof of Theorem~\ref{thm:schwarz-pick-transfer}]
+(1) Fix $z \in \overline{D}(c, r_0)$, any intermediate radius $r' \in (r_0, r)$, and any $\varepsilon > 0$, and set $A := B_0 + \varepsilon > 0$. Throughout $D(c, r)$ we have $\RePt P(w) \le B_0 < A$, so $|2A - P(w)|^2 - |P(w)|^2 = 4A(A - \RePt P(w)) > 0$. Hence $q(w) := P(w)/(2A - P(w))$ is holomorphic on $D(c, r)$ with $q(c) = 0$ and $|q(w)| < 1$ for all $w \in D(c, r)$. By Schwarz's lemma on $D(c, r)$, $|q(z)| \le |z - c|/r \le |z - c|/r'$.
+
+Because $\overline{D}(c, r') \subset D(c, r)$ and $|z - c| \le r_0 < r'$, the divided difference $\dslope(q, z)$ is holomorphic on $D(c, r)$, and $1 - \conj{q(z)}q(w) \ne 0$ throughout $D(c, r)$ since $|q(z)| < 1$ and $|q(w)| < 1$. Define on $D(c, r)$ the holomorphic product
+\[
+P_z(w) \;:=\; \frac{\dslope(q, z)(w)}{1 - \conj{q(z)}\,q(w)} \cdot \frac{r'^2 - \conj{(z - c)}(w - c)}{r'}.
+\]
+On the circle $|w - c| = r'$, we have $w \ne z$ and $\bigl|(r'^2 - \conj{(z-c)}(w-c))/r'\bigr| = |w - z|$ by Lemma~\ref{lem:reflected-jensen}, which cancels $|w - z|^{-1}$ in $\dslope(q, z)(w) = (q(w) - q(z))/(w - z)$ and gives
+\[
+|P_z(w)| \;=\; \left|\frac{q(w) - q(z)}{1 - \conj{q(z)}\,q(w)}\right| \;\le\; 1 \qquad (|w - c| = r'),
+\]
+since $|1 - \conj{u}v|^2 - |v - u|^2 = (1 - |u|^2)(1 - |v|^2) \ge 0$. By the maximum-modulus principle on $D(c, r')$, $|P_z(z)| \le 1$. Evaluating at $w = z$, where $\dslope(q, z)(z) = q'(z)$, yields
+\[
+\frac{|q'(z)|}{1 - |q(z)|^2} \;\le\; \frac{r'}{r'^2 - |z - c|^2}.
+\]
+Differentiating $P(w) = 2A\,q(w)/(1 + q(w))$ at $z$ and using $|1 + q(z)| \ge 1 - |q(z)| > 0$ together with $\frac{1+|q(z)|}{1-|q(z)|} \le \frac{r' + |z-c|}{r' - |z-c|}$ gives
+\[
+|P'(z)| \;=\; \frac{2A\,|q'(z)|}{|1 + q(z)|^2}
+\;\le\; \frac{2A\,r'}{r'^2 - |z-c|^2}\cdot\frac{1 + |q(z)|}{1 - |q(z)|}
+\;\le\; \frac{2r'}{(r' - |z-c|)^2}\,A \;\le\; \frac{2r'}{(r' - r_0)^2}(B_0 + \varepsilon).
+\]
+Letting $\varepsilon \to 0^+$ and then $r' \to r^-$ yields \eqref{eq:sharp-caratheodory}. Extremality is witnessed by $P(w) = -2B_0(w-c)/(r - (w-c))$ at $z = c + r_0$. Setting $r = 5/4$ gives $\frac{2(5/4)}{(1/4)^2} = 40$ at $r_0 = 1$ and $\frac{2(5/4)}{(1/8)^2} = 160$ at $r_0 = 9/8$; propagating $B_0 = E_{\mathrm{adapt}}(t)$ through Section~\ref{sec:perron-pnt} yields the constants of Theorem~\ref{thm:schwarz-pick-transfer}(1).
+
+(2) At $c_\eta = 1 + \eta + it$ ($\eta > 0$), \eqref{eq:rhp-bounds} gives $|\zeta(c_\eta)| \ge \eta/(1 + \eta)$, while $|c_\eta - 1| = \sqrt{\eta^2 + t^2} \ge \eta$ for all $t \in \mathbb{R}$ and $|c_\eta - 1| \ge |t| \ge 1$ for $|t| \ge 1$. Thus $|G(c_\eta)| \ge \eta^2/(1 + \eta)$ for all $t$ and $|G(c_\eta)| \ge \eta/(1 + \eta)$ for $|t| \ge 1$; Lemma~\ref{lem:reflected-jensen}(2) on $\overline{D}(c_\eta, \lambda R) \subset \overline{D}(c_\eta, R)$ yields both multiplicity bounds. Finally, choosing $d = (100\Phi(t))^{-1} \le \eta$ so that $\sigma = 1 + d \in (1, 1 + \eta]$ and repeating the $3\text{--}4\text{--}1$ contradiction verbatim yields $0 \le 40 - \frac{601}{11}\Phi(t) < 0$ whenever $\beta \ge 1 - (1000\Phi(t))^{-1}$ and $|t| \ge 1/8$, so that bounds of this shape, such as Vinogradov--Korobov estimates, can be inserted as the $\Phi$ hypothesis without changing the argument \cite{Tit86}.
+\end{proof}
+
+\section{Smoothed Perron Inversion, Regularized Contour Shifting, and Unsmoothing}\label{sec:perron-pnt}
+
+\subsection{Mellin Inversion and \texorpdfstring{`$\dslope$'}{dslope}-Regularized Rectangle Shift}
+
+To pass from Theorem~\ref{thm:zeta-strip}(4) to finite arithmetic sums without conditional convergence subtleties, we introduce the second-order Ces\`aro/Riesz multiplier $H_x(s) := x^s/(s(s+1))$ for $x > 0$ and $\sigma > 1$. Because $|(\sigma+it)(\sigma+1+it)| \ge 1 + t^2$ for $\sigma \ge 1$, the vertical integrand $F_x(s) := D(s)H_x(s)$ is dominated by $x^\sigma(1+t^2)^{-1}\sum_{n=1}^\infty \Lambda(n)n^{-\sigma}$, justifying Fubini/dominated series interchange over $\mathbb{R}$ and the explicit vertical truncation estimate
+\begin{equation}\label{eq:perron-trunc}
+\left|S(x) - \frac{1}{2\pi}\int_{-T}^{T} F_x(\sigma + it)\,dt\right| \;\le\; \frac{2(\sigma + 1)x^\sigma}{(\sigma - 1)^2 \pi T} \qquad (\sigma > 1,\; x > 0,\; T > 0),
+\end{equation}
+after evaluating $\frac{1}{2\pi}\int_{\mathbb{R}} \frac{y^{\sigma+it}}{(\sigma+it)(\sigma+1+it)}\,dt = \max(1 - y^{-1}, 0)$ (including $y = 1$) via Mellin inversion of the continuous tent kernel $u \mapsto \max(1-u, 0)$ on $(0,\infty)$.
+
+Rather than invoking a general winding-number residue theorem, we decompose $F_x(s)$ explicitly around $s = 1$: since $D(s) = (s-1)^{-1} - G'(s)/G(s)$ and $H_x(1) = x/2$, we have
+\[
+F_x(s) \;=\; \frac{x/2}{s - 1} + R_x(s), \qquad R_x(s) \;:=\; \dslope(H_x, 1)(s) - H_x(s)\frac{G'(s)}{G(s)}.
+\]
+On any closed rectangle $\mathcal{R}(a, \sigma, T) := [a, \sigma] \times [-T, T]$ with $1/2 \le a < 1 < \sigma$ on which $G \ne 0$ (taking $a = 1 - \tfrac{1}{4}w(T)$ or $a = 1 - \tfrac{1}{4}w_{\mathrm{sharp}}(T)$), $R_x$ is holomorphic on $\mathcal{R}(a, \sigma, T)$. Mathlib's rectangle Cauchy--Goursat theorem gives $\oint_{\partial\mathcal{R}} R_x(s)\,ds = 0$, while direct integration of $\frac{d}{dt}\bigl(\arctan(t/r) - \frac{i}{2}\log(r^2+t^2)\bigr) = (r+it)^{-1}$ along the four sides gives $\oint_{\partial\mathcal{R}} (s-1)^{-1}\,ds = 2\pi i$. Bounding the left vertical side at $\RePt(s) = a$ and horizontal sides at $\ImPt(s) = \pm T$, choosing $\sigma(x) = 1 + (\log x)^{-1}$ ($x^{\sigma(x)} = ex$) and $T(x) = \exp(\sqrt{\log x})$ for $x \ge e$, and bounding $L(e^u) \le b u$, $A(e^u) \le c u$, $Q(e^u) \le d u^2$ for $u = \sqrt{\log x} \ge 1$ establishes Theorem~\ref{thm:perron-mertens}(1).
+
+Under Theorem~\ref{thm:second-order-strip}(2)'s adaptive bound $M_{\mathrm{adapt}}(s)$ at $N(s) = \lfloor 2(|s|+5)/7\rfloor + 1$ and $|G(2+is)| \ge \frac{\pi^2}{15}\sqrt{1+s^2}$, the ratio $M_{\mathrm{adapt}}(s)/\sqrt{1+s^2}$ grows only as $O(|s|^{1/2})$: for $|s| \ge 80$, $\frac{2}{7}|s| + \frac{10}{7} \le N(s) \le \frac{2}{7}|s| + \frac{17}{7}$ gives $M_{\mathrm{adapt}}(s) \le 1.633\,|s|^{3/2}$ and $\bigl(M_{\mathrm{adapt}}(s)/\sqrt{1+s^2}\bigr)^2 < \frac{27}{10}|s|$, while across $0 \le |s| \le 80$ ($N \in \{2,\dots,25\}$) twenty-four rational Bernstein polynomial certificates verify $\bigl(M_{\mathrm{adapt}}(s)/\sqrt{1+s^2}\bigr)^2 \le \frac{27}{10}|s| + 77$. Consequently, the smooth strictly increasing majorant $E_{\mathrm{adapt}}(s) := \log\bigl(\frac{15}{\pi^2}\sqrt{\frac{27}{10}|s| + 77}\bigr) \ge L_{\mathrm{adapt}}(s)$ satisfies $0 < E_{\mathrm{adapt}}(0) \le E_{\mathrm{adapt}}(s)$, $E_{\mathrm{adapt}}(u) \le 2 E_{\mathrm{adapt}}(s)$ for $|u-s| \le 2$, $E_{\mathrm{adapt}}(2s) \le 2 E_{\mathrm{adapt}}(s)$, and $E_{\mathrm{adapt}}(e^u) \le \frac{1}{2}E_{\mathrm{adapt}}(e^2)\,u < 1.353\,u \le \frac{7}{5}u$ ($b_{\mathrm{adapt}} = \frac{7}{5}$) for all $u \ge 2$ ($x \ge e^4$), while elementary bounds on $x \in [e, e^4]$ close the range $x \ge e$.
+
+\subsection{Secant Unsmoothing and Chebyshev Case Split}
+
+Writing $B_{\Lambda}(x) := x S(x) = \sum_{n \le \lfloor x\rfloor}\Lambda(n)(x - n)$, nonnegativity of $\Lambda(n)$ implies the exact finite-difference sandwich
+\[
+\frac{B_{\Lambda}(x) - B_{\Lambda}(x - h)}{h} \;\le\; \psi(x) \;\le\; \frac{B_{\Lambda}(x + h) - B_{\Lambda}(x)}{h} \qquad (0 < h < x).
+\]
+Substituting $|B_\Lambda(y) - y^2/2| \le y^2\delta(y)$ for $y \in \{x - h, x, x + h\}$ with $h = \theta x$ ($0 < \theta \le 1/2$, $x \ge 2e$) and dominating $\delta(y) \le U(x)$ across $y \in [x/2, 2x]$ gives $|\psi(x)/x - 1| \le \frac{\theta}{2} + \frac{9 U(x)}{2\theta}$. Choosing $\theta = \frac{\sqrt{U(x)}}{1 + 2\sqrt{U(x)}} < \frac{1}{2}$ yields $|\psi(x)/x - 1| \le 5\sqrt{U(x)} + 9 U(x) = F(x)$ for all $x \ge 2e$. Combining this with the mod-$6$ prime-power bound $0 \le \psi(x) - \vartheta(x) \le (\sqrt{x}/3 + 3)\log x$ and the elementary binomial Chebyshev inequality $\vartheta(n) \le (\log 4)n < 2n$ ($\prod_{m < p \le 2m} p \mid \binom{2m}{m} \le 4^m$) eliminates the quadratic $9 A_0$ term in $C$: when $U(x) \le 1$, we have $U(x) \le \sqrt{U(x)}$ and hence $F(x) \le 14\sqrt{U(x)} \le 14\sqrt{A_0}/(\log(x/2))^3$ since $U(x)(\log(x/2))^6 \le A_0$; when $U(x) > 1$, we have $(\log(x/2))^6 < A_0$ so $(\log(x/2))^3 < \sqrt{A_0}$, while $0 \le \vartheta(x) < 2x$ directly gives $|\vartheta(x)/x - 1| \le 1 < \sqrt{A_0}/(\log(x/2))^3 < C'/(\log(x/2))^3$. Applying $A_{0,\mathrm{adapt}} \le 7.1\times 10^{107}$ with $(8.42615\times 10^{53})^2 > 7.1\times 10^{107}$ (\texttt{V8\allowbreak Chebyshev\allowbreak Sqrt\allowbreak Perron.\allowbreak CSharp\_\allowbreak upper\_\allowbreak precise}) kernel-certifies $C_{\mathrm{sharp}} := 14\sqrt{A_{0,\mathrm{adapt}}} + 1280 \le 1.179662\times 10^{55} \le 1.18\times 10^{55}$, so $|\vartheta(x)/x - 1| \le C_{\mathrm{sharp}}/(\log(x/2))^3$ becomes nontrivial once $\log x \ge 2.28\times 10^{18}$.
+
+\begin{remark}[Independence of Theorems~\ref{thm:zeta-strip}--\ref{thm:explicit-pi} and Corollary~\ref{cor:bt-pi-sharpening} from external sieve inputs]\label{rem:elementary-independence}
+Because linear sieve upper bounds carry the parity factor~$2$, they cannot establish the asymptotic slope~$1$ of the Prime Number Theorem; moreover, the elementary Chebyshev inequality $0 \le \vartheta(x) \le (\log 4)x < 2x$ ($|\vartheta(x) - x| \le x$) suffices both to prove the $67\,C_{\mathrm{sharp}}$ bound in Theorem~\ref{thm:explicit-pi} and to close the global prime-power bound $0 \le \psi(x) - \vartheta(x) < 2\sqrt{x}$ in Corollary~\ref{cor:bt-pi-sharpening} with zero Brun--Titchmarsh or companion-paper dependencies (verified across all $4{,}136$ transitive Lean imports of \texttt{Goal\allowbreak Statements\allowbreak V8} by \texttt{Gap\allowbreak Import\allowbreak Audit.lean}). Companion results from \cite{Wee26d} are used only in Section~\ref{subsec:bt-bridge} (Corollary~\ref{cor:bt-mertens-sieve}(2) and Proposition~\ref{prop:pass18-wheel-harvest}(3)) to cancel $\log M$ in the weighted Mertens prime tail and narrow the numerical brackets for $B$, $D$, and $\eta_{W_0}$.
+\end{remark}
+
+\subsection{Proof of \texorpdfstring{Theorem~\ref{thm:explicit-pi}}{Theorem 1.6} and Elementary Prime-Power Bounds}
+
+\begin{proof}[Proof of Theorem~\ref{thm:explicit-pi}]
+Writing $\pi(x) - 1 = \sum_{2 < k \le \lfloor x\rfloor} (\log k)^{-1}\mathbf{1}_{k\text{ prime}}\log k$ for $x \ge 2$ and applying Stieltjes--Abel summation with $f(u) = (\log u)^{-1}$ ($f'(u) = -(u\log^2 u)^{-1}$), first against $0$ and then against $u$, yields both identities in \eqref{eq:pi-li-identities} since $\vartheta(2) = \log 2$. Differentiating $u/\log u$ on $[2, x]$ simultaneously gives $\operatorname{Li}_2(x) = x/\log x - 2/\log 2 + \int_2^x (\log t)^{-2}\,dt$.
+
+Now assume $x \ge e^4$ ($\log x \ge 4$, so $\sqrt{x} \ge e^2 > 2e$). Splitting $\int_2^x (\log t)^{-2}\,dt$ at $\sqrt{x}$ and using $\frac{2}{\log 2} - \frac{2}{(\log 2)^2} < 0$ together with $(\log x)^2 = 4(\frac{1}{2}\log x)^2 \le 8\sqrt{x}$ gives
+\[
+\left|\operatorname{Li}_2(x) - \frac{x}{\log x}\right| = \left|-\frac{2}{\log 2} + \int_2^x \frac{dt}{(\log t)^2}\right| \le \frac{\sqrt{x}}{(\log 2)^2} + \frac{4x}{(\log x)^2} \le \Bigl(\frac{8}{(\log 2)^2} + 4\Bigr)\frac{x}{(\log x)^2} < \frac{21\,x}{(\log x)^2}.
+\]
+Next, by elementary Chebyshev $\vartheta(t) \le \vartheta(\lfloor t\rfloor) \le (\log 4)t < 2t$, we have $|\vartheta(t) - t| \le t$ for all $t \ge 2$. Integrating over $[2, \sqrt{x}]$ and using $(\log x)^4 = 16(\frac{1}{2}\log x)^4 \le 16\cdot 24\sqrt{x} = 384\sqrt{x}$ with $C_{\mathrm{sharp}} \ge 3{,}840$ yields
+\[
+\frac{2}{\log 2} + \int_2^{\sqrt{x}}\frac{|\vartheta(t) - t|}{t(\log t)^2}\,dt \;\le\; \frac{2}{\log 2} + \frac{\sqrt{x} - 2}{(\log 2)^2} \;<\; \frac{\sqrt{x}}{(\log 2)^2} \;<\; \frac{800\,x}{(\log x)^4} \;<\; \frac{0.21\,C_{\mathrm{sharp}}\,x}{(\log x)^4}.
+\]
+At the upper endpoint, $\log(x/2) \ge \frac{3}{4}\log x$ and Theorem~\ref{thm:perron-mertens}(2) give $|\vartheta(x) - x|/\allowbreak\log x \le\allowbreak \frac{64}{27}C_{\mathrm{sharp}}\,x/\allowbreak(\log x)^4 \le\allowbreak \frac{5}{2}C_{\mathrm{sharp}}\,x/\allowbreak(\log x)^4$; on $(\sqrt{x}, x]$, $\log t \ge \frac{1}{2}\log x$ and $\log(t/2) \ge \frac{1}{4}\log x$ give $|\vartheta(t)-t|/(t\log^2 t) \le 256\,C_{\mathrm{sharp}}/(\log x)^5$, whose integral is at most $256\,C_{\mathrm{sharp}}\,x/(\log x)^5 \le 64\,C_{\mathrm{sharp}}\,x/(\log x)^4$. Summing $\frac{5}{2} + \frac{1}{2} + 64 = 67$ proves the first bound in \eqref{eq:pi-li-bounds} (\texttt{V8\allowbreak Chebyshev\allowbreak Sqrt\allowbreak Perron.\allowbreak prime\allowbreak Counting\allowbreak Real\_\allowbreak sub\_\allowbreak offset\allowbreak Log\allowbreak Integral\_\allowbreak bound\_\allowbreak 67}, nontrivial for $\log x \ge 9.25\times 10^{18}$), and multiplying by $(\log x)/x$ yields the second bound and $\lim_{x\to\infty}\pi(x)(\log x)/x = 1$.
+\end{proof}
+
+\begin{corollary}[Self-contained global prime-power gap and unique maximum at $x = 361$]\label{cor:bt-pi-sharpening}
+Unconditionally and with zero external sieve inputs, for every real $x > 0$:
+\begin{enumerate}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\item $0 \le \vartheta(x) \le (\log 4)x < 2x$, $|\vartheta(x) - x| \le x$ (strictly for $x \ge 2$), and $0 \le \psi(x) - \vartheta(x) < 2\sqrt{x}$.
+\item Across $0 < x \le 4{,}096^2 = 16{,}777{,}216$, $(\psi(x) - \vartheta(x))/\sqrt{x}$ attains its strict unique maximum $\frac{1}{19}(7\log 2 + 4\log 3 + 2\log 5 + 2\log 7 + \log 11 + \log 13 + \log 17 + \log 19) \in (1.426193,\allowbreak 1.426194)$ at $x = 361 = 19^2$ (matching the global extremum of Rosser and Schoenfeld \cite[Theorem~13]{RS62}; moreover, elementary Chebyshev bounds alone give $\psi(x) - \vartheta(x) < 1.408\sqrt{x} < 1.426193\sqrt{x}$ for all $x \ge 2^{42}$).
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+For $x > 0$, $\vartheta(x) = \vartheta(\lfloor x\rfloor) \le (\log 4)\lfloor x\rfloor \le (\log 4)x < 2x$, giving $|\vartheta(x)-x| < x$ for $x \ge 2$ and $|\vartheta(x)-x| = x$ on $(0, 2)$. For the prime-power gap, $\psi(x) - \vartheta(x) = 0$ on $(0, 4)$, and across $4 \le x \le 4{,}096^2 = 16{,}777{,}216$ the step function $\psi(x) - \vartheta(x)$ jumps only at the $684$ proper prime powers $p^k \le 4{,}096^2$ ($k \ge 2$); $64$-block trial-division prime coverage (\texttt{V8\allowbreak Prime\allowbreak Gap\allowbreak Certificates}) and $684$ cell checks (\texttt{V8\allowbreak Prime\allowbreak Gap\allowbreak Cells0}--\texttt{3}) together with analytic monotonicity on $[361, 512)$ (\texttt{V5\allowbreak Gap\allowbreak Maximum}) certify both $\psi(x) - \vartheta(x) < 2\sqrt{x}$ on $[4, 4{,}096^2]$ and the strict unique maximum $\in (1.426193,\allowbreak 1.426194)$ at $x = 361 = 19^2$. For $x > 4{,}096^2$, set $z := \sqrt{x} > 4{,}096 = 2^{12}$ and $w := \log z \ge 12\log 2$. Using $\vartheta(u) \le (\log 4)u$ for $k \ge 3$ gives
+\[
+\psi(x) - \vartheta(x) \;=\; \sum_{k=2}^{\lfloor\log_2 x\rfloor}\vartheta(x^{1/k}) \;\le\; \vartheta(z) + (\log 4)\!\left(z^{2/3} + z^{1/2} + \frac{2\log z}{\log 2}\,z^{2/5}\right).
+\]
+Bounding $\vartheta(z) \le (\log 4)z \le \frac{7}{5}z$, monotonicity of $w e^{-(3/5)w}$ for $w \ge 5/3$, and $4{,}096^{3/5} = 2^{36/5} > 146$ ($146^5 < 2^{36}$) yield $(\psi(x)-\vartheta(x))/z \le (\log 4)\bigl(1 + \frac{1}{16} + \frac{1}{64} + \frac{24}{146}\bigr) < \frac{7}{5}\bigl(1 + \frac{1}{16} + \frac{1}{64} + \frac{24}{146}\bigr) < 2$ (\texttt{V8\allowbreak Elementary\allowbreak Prime\allowbreak Power\allowbreak Gap.\allowbreak prime\_\allowbreak power\_\allowbreak gap}). At $z \ge 2^{21}$ ($x \ge 2^{42}$), $2^{63/5} > 6{,}208$ similarly gives $(\psi(x)-\vartheta(x))/z \le (\log 4)\bigl(1 + \frac{1}{128} + \frac{1}{1448} + \frac{42}{6208}\bigr) < 1.408$.
+\end{proof}
+
+\section{Weighted Mertens Constant Identification and Certified Brackets}\label{sec:mertens-id}
+
+\subsection{Inverse-Cubic Canonical Harmonic Decay}
+
+Using $u^{16}e^{-u/k} \le 16!\,k^{16}$ at $u = \sqrt{\log(x/2)}$ and $k = 4000 c$ gives $U(x)(\log(x/2))^6 \le A_0$ for all $x \ge 2e$, while $(\log x)^4 \le 4!\cdot 16\sqrt{x} = 384\sqrt{x}$ bounds the prime-power term $(\sqrt{x}/3 + 3)(\log x)/x \le 1280/(\log(x/2))^3$. Applying the split at $U(x) = 1$ proves $|\vartheta(x)/x - 1| \le C'/(\log(x/2))^3$ ($C' = 14\sqrt{A_0} + 1280 \le C$) for $x \ge 2e$, making $q(t) = (\vartheta(t) - t)/t^2$ absolutely integrable with $\int_a^\infty |q(t)|\,dt \le C'/(2(\log(a/2))^2)$. Exact finite Abel summation on $R(x) = \sum_{p \le x}(\log p)/p - \log x$ gives $R(b) - R(a) = (\vartheta(b)/b - 1) - (\vartheta(a)/a - 1) + \int_a^b q(t)\,dt$, proving $R(x) \to D$ and $|R(x) - D| \le 6C'/(\log x)^2$. Because $|R(u)|$ is globally bounded on $[2,\infty)$, $(R(t)-c_0)/\bigl(t(\log t)^2\bigr)$ is absolutely integrable on $[a,\infty)$ with $(R(X)-c_0)/\log X \to 0$ as $X \to \infty$, giving
+\[
+\sum_{p \le a}\frac{1}{p} - \log\log a - B \;=\; \frac{R(a) - c_0}{\log a} - \int_a^{\infty}\frac{R(t) - c_0}{t(\log t)^2}\,dt \qquad (\forall a \ge 2e).
+\]
+Choosing $c_0 = D$ and $|R(t) - D| \le \frac{6C'}{(\log t)^2} \le \frac{6C'/\log a}{\log t}$ for all $t \ge a \ge 2e$ yields $\bigl|\sum_{p \le a} p^{-1} - \log\log a - B\bigr| \le \frac{9C'}{(\log a)^3}$ (\texttt{V8\allowbreak Chebyshev\allowbreak Sqrt\allowbreak Perron.\allowbreak harmonic\_\allowbreak CSharp\_\allowbreak unconditional}), completing Theorem~\ref{thm:perron-mertens}(3).
+
+\subsection{Proof of \texorpdfstring{Theorem~\ref{thm:weighted-id}}{Theorem 1.5}: Identifying and Enclosing \texorpdfstring{$D = E_w$}{D = E\_w}}
+
+The equality $D = E_w$ follows by comparing two independent evaluations of the right-hand boundary limit $\lim_{\varepsilon \to 0^+}\bigl(\sum_p (\log p)p^{-1-\varepsilon} - \varepsilon^{-1}\bigr)$, exploiting the removable singularity of $G$ directly on $(1,\infty)$ without termwise differentiation of the infinite Euler-cell series.
+
+\begin{proof}[Proof of Theorem~\ref{thm:weighted-id}]
+(1) Set $g(s) := \RePt G(s)$ for $s \in \mathbb{R}$. Because $G$ is entire on $\mathbb{C}$ with $G(1) = 1$, $g$ is $C^1$ on $\mathbb{R}$ with $g(1) = 1$, $g'(s) = \RePt G'(s)$, and $g(s) = (s-1)\zeta(s)$ for real $s > 1$. Consequently, for $s > 1$ the difference quotient satisfies
+\[
+\frac{g(s) - g(1)}{s - 1} \;=\; \frac{(s - 1)\zeta(s) - 1}{s - 1} \;=\; \zeta(s) - \frac{1}{s - 1}.
+\]
+Integral comparison against Euler--Mascheroni harmonic differences gives $\lim_{s \to 1^+}\bigl(\zeta(s) - (s-1)^{-1}\bigr) = \gamma$, whence $g'(1) = \gamma$ by uniqueness of limits in $\mathbb{R}$. Differentiating the real logarithmic Euler identity $\log g(s) = \log(s-1) + \sum_p p^{-s} + \sum_p [-\log(1 - p^{-s}) - p^{-s}]$ on $s > 1$ and letting $s = 1 + \varepsilon \to 1^+$ via uniform convergence of $\sum_p (\log p)p^{-2s}(1 - p^{-s})^{-1} \to \sum_p (\log p)/(p(p-1))$ yields
+\begin{equation}\label{eq:dirichlet-weighted-limit}
+P_{\log}(1 + \varepsilon) - \frac{1}{\varepsilon} \;:=\; \sum_{p\text{ prime}}\frac{\log p}{p^{1+\varepsilon}} - \frac{1}{\varepsilon} \;=\; -\frac{g'(1+\varepsilon)}{g(1+\varepsilon)} - \sum_{p\text{ prime}}\frac{(\log p)p^{-2(1+\varepsilon)}}{1 - p^{-(1+\varepsilon)}} \;\longrightarrow\; E_w.
+\end{equation}
+Conversely, writing $W_<(u) := \sum_{p < u}(\log p)/p$ and applying Tonelli's theorem to $p^{-\varepsilon} = \int_{\varepsilon\log p}^\infty e^{-y}\,dy$ gives $P_{\log}(1+\varepsilon) - \varepsilon^{-1} = \int_0^\infty \bigl(W_<(e^{y/\varepsilon}) - y/\varepsilon\bigr)e^{-y}\,dy$ for all $\varepsilon > 0$. Since $|W_<(u) - \log u|$ is globally bounded on $[1,\infty)$ and $W_<(e^{y/\varepsilon}) - y/\varepsilon \to D$ pointwise for every $y > 0$ as $\varepsilon \to 0^+$ (bounding the prime-integer endpoint jump $0 \le W_{\le}(u) - W_<(u) \le (\log u)/u$), dominated convergence against $e^{-y}\,dy$ gives $\lim_{\varepsilon\to 0^+}(P_{\log}(1+\varepsilon) - \varepsilon^{-1}) = D$. Hence $D = E_w$, and substituting $C_{\mathrm{sharp}}$ into the Abel tail identity gives $|R(x) - E_w| \le 6 C_{\mathrm{sharp}}/(\log x)^2$ (\texttt{V8\allowbreak Chebyshev\allowbreak Sqrt\allowbreak Perron.\allowbreak weighted\_\allowbreak CSharp\_\allowbreak unconditional}).
+
+(2) Evaluating $H_{1024} - 10\log 2$ and $H_{1024} - 10\log 2 - \frac{1}{2048}$ in fixed-point rational intervals ($S = 10^{18}$) certifies $0.577215 < \gamma < 0.577710$, while summing the $15$ primes $p \le 47$ certifies $0.736619 \le \sum_{p \le 47}\frac{\log p}{p(p-1)} \le 0.736621$. Defining $\tau(m) := (\log m + 49/47)/(2m)$ for odd $m$ and $\tau(m-1)$ for even $m$, even steps $m = a + 1 \ge 48$ satisfy $(a+2)\log\frac{a+2}{a} \le 2 + \frac{4}{a} \le \frac{98}{47}$ and hence $\frac{\log(m+1)}{(m+1)m} \le \tau(m) - \tau(m+1)$, telescoping to $\sum_{p > 47}\frac{\log p}{p(p-1)} \le \tau(47) < 0.0521$ and $-1.3665 < D = E_w < -1.3138$. Extending across eight $512$-integer blocks ($p \le 4{,}095$), we exploit the mod-$6$ wheel restriction ($p > 3 \implies p \equiv 1, 5 \pmod 6$) by setting $c(n)=\mathbf{1}_{\{n\text{ prime}\}}\log n/(n(n-1))$, $a=4093+6j$, and $\Phi_6(a)=(\log a+4099/4093)/(3a)$. Only $a+4$ and $a+6$ can be prime among $a+3,\ldots,a+8$, both bounded by $\log(a+6)/(a(a+6))$, and $(a+6)(\log(a+6)-\log a)\le 6+36/a\le 6\cdot 4099/4093$ gives
+\[
+\sum_{r=0}^{5}c(4096+6j+r) \;\le\; \frac{2\log(a+6)}{a(a+6)} \;\le\; \Phi_6(a)-\Phi_6(a+6),
+\]
+improving the tail prefactor from $1/2$ to $1/3$. Telescoping from $m = 4{,}095$ yields $\sum_{p > 4095}\frac{\log p}{p(p-1)} \le \Phi_6(4{,}093) < 0.000759$; pairing with $N = 1{,}024$ Cauchy evaluations ($0.577209 < \gamma < 0.577222$ and $-0.072842 < \gamma_1 < -0.072790$) certifies $-1.33311 < D = E_w < -1.33233$ (and $-1.333106 < D < -1.3323348$ upon adjoining $p \in \{4{,}099, 4{,}111\}$).
+\end{proof}
+
+\subsection{Wheeled Selberg Sieve Shifts and \texorpdfstring{$O(1/M)$}{O(1/M)} Prime-Tail Refinements}\label{subsec:bt-bridge}
+
+Theorem~\ref{thm:weighted-id} connects directly to the wheeled Selberg $\Lambda^2$ sieve \cite{Wee26b,Wee26d}, where the sieve denominator $J_{W_0}(X) = \sum_{n \in \mathcal{D}_{W_0}(X)}\phi(n)^{-1}$ satisfies $J_{W_0}(X) - \frac{\phi(W_0)}{W_0}\log X \to \frac{\phi(W_0)}{W_0}\,\eta_{W_0}$ as $X \to \infty$, governing the asymptotic Brun--Titchmarsh shift $C_{\mathrm{asymp}}(W_0) = 2\eta_{W_0} - \log(2 B_{W_0}) - 1$. Theorem~\ref{thm:weighted-id}(1) identifies $\eta_{W_0}$ analytically from the zeta pole at $s = 1$ with zero sieve input (Corollary~\ref{cor:bt-mertens-sieve}(1) and Proposition~\ref{prop:pass18-wheel-harvest}(1)--(2)), while importing short-interval Brun--Titchmarsh bounds from \cite{Wee26d} a posteriori cancels $\log M$ in our weighted Mertens prime tail and sharpens the numerical brackets for $B$, $D$, and $\eta_{W_0}$ (Corollary~\ref{cor:bt-mertens-sieve}(2) and Proposition~\ref{prop:pass18-wheel-harvest}(3)).
+
+\begin{corollary}[Wheeled Selberg shifts $\eta_{W_0}$ and $O(1/M)$ prime-tail bound]\label{cor:bt-mertens-sieve}
+\begin{enumerate}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\item \emph{(Analytic identification and self-contained enclosures for $\eta_{W_0}$).} For every wheel modulus $W_0 \ge 1$, the Selberg sieve shift $\eta_{W_0} = \gamma + \sum_p \frac{\log p}{p(p-1)} + \sum_{p \mid W_0}\frac{\log p}{p}$ of \cite{Wee26d} satisfies $\eta_{W_0} = -D + \sum_{p \mid W_0}\frac{\log p}{p}$. Combining $-1.333106 < D < -1.3323348$ from Theorem~\ref{thm:weighted-id}(2) with certified prime logarithms gives unconditional companion-free enclosures:
+\begin{align*}
+\eta_1 &\in (1.33233, 1.33311), &
+\eta_{30} &\in (2.36700, 2.36778), \\
+\eta_{210} &\in (2.64498, 2.64576), &
+\eta_{30030} &\in (3.06028, 3.06106).
+\end{align*}
+\item \emph{($\log M$-free $O(1/M)$ prime-tail cancellation via \cite{Wee26d}).} For every integer $M \ge 55$, set $c_{\mathrm{BT}}(M) := 2.4399 = \frac{24{,}399}{10{,}000}$ on $10^{16} \le M/\log M \le \frac{1}{2}\cdot 10^{48}$, $c_{\mathrm{BT}}(M) := 2.435468 = \frac{608{,}867}{250{,}000}$ if $M/\log M \ge 1.5\times 10^{14}$ outside $[10^{16}, \frac{1}{2}\cdot 10^{48}]$, $c_{\mathrm{BT}}(M) := 2.4225 = \frac{969}{400}$ on $50 < M/\log M < 1.5\times 10^{14}$ ($M \ge 283$), and $c_{\mathrm{BT}}(M) := 2.315 = \frac{463}{200}$ on $55 \le M \le 282$. Applying the short-interval upper bounds $\pi(x+y)-\pi(x) < \frac{2y}{\log y + c_{\mathrm{BT}}}$ of \cite{Wee26d} (including the all-origin bound $\pi(x+y)-\pi(x) < \frac{2y}{\log y + 2.4399}$ across $10^{16} \le y \le 10^{48}$ certified in \texttt{V6BT24399}) yields
+\begin{equation}\label{eq:bt-tail-o1M}
+\begin{aligned}
+\sum_{p > M}\frac{\log p}{p(p-1)} \;<&\; \frac{M}{(M-1)^2\log M} + \frac{6M - 2}{(2M - 1)^2} \\
+&\;+ \frac{2 M^2}{(M-1)(2M-1)^2}\cdot\frac{\log(2M)}{\log M - \log\log M + c_{\mathrm{BT}}(M)} \;=:\; U_{c_{\mathrm{BT}}}(M),
+\end{aligned}
+\end{equation}
+whose right-hand side is $\frac{2}{M}\bigl(1 + O(\frac{\log\log M}{\log M})\bigr)$ as $M \to \infty$, and similarly $\sum_{p > M}\bigl(-\log(1-p^{-1}) - p^{-1}\bigr) < U_{2.4225}(M)/(2\log M)$ for $M \ge 55$. In particular, combining quadratic Euler--Mascheroni bounds $H_n - \log n - \frac{1}{2n} \le \gamma \le H_n - \log n - \frac{1}{2n} + \frac{1}{12 n^2}$ at $n = 8{,}192$ ($0.577215663659 < \gamma < 0.577215664902$), the certified prefix $S_{100{,}003} \in [0.755356628960324971,\allowbreak 0.755356628960334634]$, and $U_{2.4225}(100{,}003) < 0.00002118$ yields $-1.3325934728 < D = E_w < -1.3325722926$ and $0.261478 < B < 0.261511$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+Part~(1) is immediate from $D = E_w = -\gamma - \sum_p \frac{\log p}{p(p-1)}$ and Theorem~\ref{thm:weighted-id}(2). For~(2), let $f(t) := \frac{\log t}{t(t-1)}$ and $K(t):=-f'(t)$. For $t>1$, $0<K(t)<g(t):=\frac{2\log t}{t(t-1)^2}$, with $g'(t)=\frac{2[(t-1)-(3t-1)\log t]}{t^2(t-1)^3}<0$ since $t\log t\ge t-1$ and $(2t-1)\log t>0$. Finite Abel summation and $(\pi(X)-\pi(M))f(X) \to 0$ yield $\sum_{p>M}f(p)=\int_M^\infty(\pi(t)-\pi(M))K(t)\,dt$. Splitting at $T_1:=M+M/\log M$ and $2M$:
+\begin{itemize}
+\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
+\item On $[M,T_1]$, $\pi(t)-\pi(M)\le\lfloor t\rfloor-M\le t-M$ and strict positivity of $(t-M)g(M) - (\pi(t)-\pi(M))K(t)$ on $(M, T_1)$ give $\int_M^{T_1}(\pi(t)-\pi(M))K(t)\,dt < g(M)\int_M^{T_1}(t-M)\,dt = \frac{M}{(M-1)^2\log M}$ with zero sieve input.
+\item On $[T_1, 2M]$, $t - M \ge M/\log M > 12$ ($M \ge 55$), so \cite{Wee26d} bounds $\pi(t) - \pi(M) < \frac{2(t-M)}{\log M - \log\log M + c_{\mathrm{BT}}(M)}$; using $\log t \le \log(2M)$, $t(t-1)^2 > (t-1)^3$, and $\int_M^{2M}\frac{t-M}{(t-1)^3}\,dt = \frac{M^2}{2(M-1)(2M-1)^2}$ gives the final term in \eqref{eq:bt-tail-o1M}.
+\item On $[2M, \infty)$, $t - M \ge t/2 \ge M \ge 55 > 50$, so \cite{Wee26d} gives $\pi(t) - \pi(M) < \frac{2(t-M)}{\log(t/2) + 2.4225} < \frac{2(t-M)}{\log t}$ (as $2.4225 > \log 2$); canceling $\log t$ against $g(t) < \frac{2\log t}{(t-1)^3}$ leaves $\int_{2M}^\infty \frac{4(t-M)}{(t-1)^3}\,dt = \frac{6M - 2}{(2M - 1)^2}$.
+\end{itemize}
+Adding the three ranges proves \eqref{eq:bt-tail-o1M}, and dominating $-\log(1-p^{-1})-p^{-1} \le \frac{\log p}{2\log M\,p(p-1)}$ for $p > M$ gives the harmonic tail bound.
+\end{proof}
+
+\begin{proposition}[Higher-wheel telescoping and $3{,}602{,}000$-prime Mertens enclosures]\label{prop:pass18-wheel-harvest}
+The following unconditional bounds hold (with (1)--(2) completely independent of \cite{Wee26d}, and (3) combining $3{,}602{,}000$-prime prefixes with \cite{Wee26d}):
+\begin{enumerate}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\item \emph{(Mod-$210$ near-zone prime density).} Every period of $210$ consecutive integers contains $\phi(210) = 48$ integers coprime to $210$ (density $\frac{8}{35}$), with maximum interval discrepancy $\max_{a,r}\bigl(\#\{k \in (a, a+r] : \gcd(k,210)=1\} - \frac{8}{35}r\bigr) = \frac{14}{5}$ (attained at $a=10, r=189$). Hence for every integer $M \ge 7$ and real $t \ge M$, $\pi(t) - \pi(M) \le \frac{8}{35}(t - M) + \frac{14}{5}$, sharpening the $[M, T_1]$ term in \eqref{eq:bt-tail-o1M} to
+\[
+\begin{aligned}
+\int_M^{T_1}\bigl(\pi(t)-\pi(M)\bigr)K(t)\,dt &\;\le\; \frac{8}{35}\frac{M}{(M-1)^2\log M} + \frac{14}{5}\bigl(f(M)-f(T_1)\bigr) \\
+&\;<\; \frac{8}{35}\frac{M}{(M-1)^2\log M} + \frac{28}{5(M-1)^2}.
+\end{aligned}
+\]
+\item \emph{(Self-contained mod-$30{,}030$ spoke telescoping and prime-square tails).} Partitioning $\{n > 4{,}095 : \gcd(n, 30{,}030) = 1\}$ across the $\phi(30{,}030) = 5{,}760$ coprime residue spokes $a_r + 30{,}030 j$ ($j \ge 0$, where $a_r = r$ if $r > 4{,}095$ and $r + 30{,}030$ if $r < 4{,}095$), summing $j \in \{0, 1\}$, and bounding $j \ge 2$ via the midpoint potential $\Phi_{30{,}030}(u) := \frac{\log u + 1}{30{,}030\,u}$ gives
+\begin{equation}\label{eq:spoke-30030-bound}
+\begin{aligned}
+\sum_{p > 4{,}095}\frac{\log p}{p(p-1)} \;\le&\; \sum_{\substack{1 \le r < 30{,}030 \\ \gcd(r,30{,}030)=1}}\!\Biggl(\sum_{j=0}^{1}\frac{\log(a_r + 30{,}030 j)}{(a_r + 30{,}030 j)(a_r + 30{,}030 j - 1)} \\
+&\qquad\qquad\qquad +\; \Phi_{30{,}030}(a_r + 45{,}044)\Biggr) \;<\; 0.00043696,
+\end{aligned}
+\end{equation}
+improving upon $U_{2.4225}(4{,}095) = 0.0005234057\dots$ with zero Brun--Titchmarsh input and certifying the companion-free brackets $0.2614840476 < B < 0.2615033482$ and $-1.332777291 < D = E_w < -1.332341284$, alongside $\sum_{p \ge z} p^{-2} \le \frac{192}{1{,}001(z-1)} + \frac{7{,}102}{1{,}001(z-1)^2}$ for all integers $z \ge 17$.
+\item \emph{(High-precision $3{,}602{,}000$-prime brackets for $D$, $\eta_{W_0}$, $\sum p^{-2}$, and $B$).} Combining the Euler--Mascheroni bracket, the $216{,}946$-prime prefix $S_{3{,}001{,}999}$, the $39{,}920$-prime increment $\Delta S$ on $(3{,}001{,}999,\allowbreak 3{,}602{,}000]$, and the tail $W_{\mathrm{tail}}(3{,}602{,}000)$,
+\begin{align*}
+0.577215664901523 &< \gamma < 0.577215664901538, \\
+0.755366277779096 &\le S_{3{,}001{,}999} \le 0.755366277779097, \\
+5.5423725\times 10^{-8} &\le \Delta S \le 5.5423726\times 10^{-8}, \\
+2.2226\times 10^{-7} &< W_{\mathrm{tail}}(3{,}602{,}000) < 4.87285\times 10^{-7},
+\end{align*}
+certifies
+\[
+-1.3325825025 \;<\; -1.332582485390 \;<\; D = E_w \;<\; -1.332582220364 \;<\; -1.3325822203,
+\]
+enclosing all seven primorial shifts $\eta_1, \eta_2, \eta_6, \eta_{30}, \eta_{210}, \eta_{2310}, \eta_{30030}$ to width $\le 2.65027\times 10^{-7}$ (e.g., $\eta_1 = -D \in (1.332582220364,\allowbreak 1.332582485390)$, $\eta_{210} \in (2.645234616220,\allowbreak 2.645234959642)$, and $\eta_{30030} \in (3.060528892293,\allowbreak 3.060529235715)$; width $\le 5.25\times 10^{-8}$ at $20{,}000{,}000$ primes \cite{Wee26b,Wee26d}). Dividing $W_{\mathrm{tail}}(3{,}602{,}000)$ by $\log(3{,}602{,}021) > 15.097005$ further certifies $\sum_{p > 3{,}602{,}000} p^{-2} < 3.22770\times 10^{-8}$, $\sum_{p > 3{,}001{,}999} p^{-2} < 3.59712\times 10^{-8}$, and (\texttt{V6Mertens\allowbreak B3602000})
+\[
+0.261497205362 \;\le\; B \;\le\; 0.261497214631
+\]
+(determining seven exact truncated decimal digits $B = 0.2614972\dots$ and rounding uniquely to $0.26149721$ at eight decimal places, width $9.269\times 10^{-9}$).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part~(1) follows by reducing $(M, \lfloor t\rfloor]$ modulo $210$, checking the finite $210\times 211$ residue table, and integrating against $0 < K(t) = -f'(t) < g(M)$. For~(2), at step $j \ge 2$ along spoke $r$, set $H := 15{,}015 = 30{,}030/2$ and midpoint $m := a_r + 30{,}030 j - 1 \ge 64{,}155 > 4H$, so $t := H/m < 1/4$ and $\log m > 11$. Expanding the logarithms for $0<t<1/4$ gives
+\[
+  (1+t)\log(1-t)-(1-t)\log(1+t)+2t
+  =-\sum_{k=1}^\infty \left(\frac1k+\frac{2}{2k+1}\right)t^{2k+1}.
+\]
+The $k=1$ coefficient is $5/3$ and all $k\ge 2$ coefficients are at most $9/10$, bounding the right-hand side in modulus by $t^3(5/3+(9/10)t^2/(1-t^2))<2t^3$ and giving
+\[
+\begin{aligned}
+\Phi_{30{,}030}(m - H) - \Phi_{30{,}030}(m + H)
+&\;=\; \frac{2t\log m + (1+t)\log(1-t) - (1-t)\log(1+t) + 2t}{2t m^2(1-t^2)} \\
+&\;>\; \frac{\log m - t^2}{m^2(1-t^2)} \;>\; \frac{\log m}{m^2} \;>\; \frac{\log(m+1)}{m(m+1)}.
+\end{aligned}
+\]
+Telescoping $j \ge 2$ leaves $\Phi_{30{,}030}(a_r + 45{,}044)$, and summing across the $5{,}760$ spokes yields $< 0.00043696$ together with the stated wheel-only $B$, $D$, and $p^{-2}$ bounds. Part~(3) follows by combining the $10^{24}$-scale prime-harmonic and tenth-degree Taylor log-weighted prefixes through $3{,}602{,}000$ with Stieltjes--Abel integration of $\vartheta(t)$ against $-f'(t)$ and $2t^{-3} + 3t^{-4}$.
+\end{proof}
+
+\begin{remark}[Applications to explicit sieve and prime-gap bounds]\label{rem:downstream-wheel-exports}
+The explicit all-$x \ge 2e$ harmonic remainder $9 C_{\mathrm{sharp}}/(\log x)^3$, the $21/\log x + 67 C_{\mathrm{sharp}}/(\log x)^3$ prime-counting bound, the Stieltjes enclosure for $\gamma_1$, and Proposition~\ref{prop:pass18-wheel-harvest}'s brackets for $B$, $D = -\eta_1$, and $\sum_{p > z} p^{-2}$ supply unconditional analytic inputs for explicit modulo-$6$ Parseval twin-prime and Brun-constant bounds \cite{Wee26e}, polynomial bounds for single- and two-residue Jacobsthal functions \cite{Wee26c,Wee26g}, and sub-cubic / Oppermann almost-prime intervals \cite{Wee26b}. Because Corollary~\ref{cor:bt-mertens-sieve}(1) and Proposition~\ref{prop:pass18-wheel-harvest}(1)--(2) use zero short-interval sieve inputs, their reciprocal combination with \cite{Wee26d} in Section~\ref{subsec:bt-bridge} is strictly acyclic.
+\end{remark}
+
+\section{Higher-Order Euler--Maclaurin Continuations and Critical-Strip Enclosures}\label{sec:second-order}
+
+\subsection{Division-Free Proof of \texorpdfstring{Theorem~\ref{thm:second-order-strip}}{Theorem 1.3} Across \texorpdfstring{$\RePt(s) > -3$}{Re(s) > -3}}
+
+First-order Euler cells converge only on $\RePt(s) > 0$: at $\RePt(s) = 1/2$ their truncation remainder decays slowly as $O(|t|^2 N^{-1/2})$, and no disk centered at $c = 2 + it$ inside $\RePt(s) > 0$ can enclose the left half $0 \le \RePt(s) \le 1/2$ of the critical strip. We establish Theorem~\ref{thm:second-order-strip} via explicit polynomial-weighted Peano antiderivatives that avoid integration by parts and division by $s - 1, s, s + 1, s + 2, s + 3$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:second-order-strip}]
+(1) Fix $n \ge 0$ and $s \in \mathbb{C}$, and consider on $(0, \infty)$ the smooth function
+\[
+\Phi_{n,s}(x) \;:=\; x^{1-s} + \frac{s-1}{2}\bigl(2x - (2n + 3)\bigr)x^{-s} - \frac{(s-1)s}{2}(x - n - 1)(n + 2 - x)x^{-s-1}.
+\]
+Differentiating with respect to $x > 0$, the $x^{-s}$ coefficients $(1-s) + (s-1) = 0$ and the $x^{-s-1}$ coefficients $-\frac{(s-1)s}{2}(2x - 2n - 3) - \frac{(s-1)s}{2}(2n + 3 - 2x) = 0$ cancel as polynomial identities in $s$ and $x$, leaving
+\[
+\Phi_{n,s}'(x) \;=\; \frac{(s-1)s(s+1)}{2}(x - n - 1)(n + 2 - x)\,x^{-s-2} \qquad (\forall x > 0,\; \forall s \in \mathbb{C}).
+\]
+Since $(x - n - 1)(n + 2 - x)$ vanishes at $x = n+1$ and $x = n+2$ while $2(n+2)-(2n+3) = +1$ and $2(n+1)-(2n+3) = -1$, the fundamental theorem of calculus gives $\Phi_{n,s}(n+2) - \Phi_{n,s}(n+1) = C_n^{(2)}(s)$, proving the exact integral representation in Theorem~\ref{thm:second-order-strip}(1) uniformly for all $s \in \mathbb{C}$.
+
+When $\sigma = \RePt(s) > -1$, we have $-\sigma - 2 < -1 < 0$, so $|x^{-s-2}| = x^{-\sigma-2} \le (n+1)^{-\sigma-2}$ on $[n+1, n+2]$. Since $(x - n - 1)(n + 2 - x) \ge 0$ on $[n+1, n+2]$ with $\int_{n+1}^{n+2}(x - n - 1)(n + 2 - x)\,dx = \frac{1}{6}$, we obtain $|C_n^{(2)}(s)| \le \frac{1}{12}|s-1|\,|s|\,|s+1|\,(n+1)^{-\sigma-2}$. Locally uniform Weierstrass domination on neighborhoods $\{w \mid \frac{\sigma-1}{2} < \RePt(w)\}$ (note $-1 < \frac{\sigma-1}{2} < \sigma$ for every $\sigma > -1$) shows that $F_2(s) := \frac{s+1}{2} + \sum_{n=0}^\infty C_n^{(2)}(s)$ is holomorphic on $\{s \mid \RePt(s) > -1\}$. By induction on $N \ge 0$,
+\[
+G_N(s) \;=\; \frac{s+1}{2} + \sum_{n=0}^{N-1} C_n^{(2)}(s) \;=\; (s-1)\sum_{n=1}^{N} n^{-s} + (N+1)^{1-s} + \frac{s-1}{2}(N+1)^{-s}.
+\]
+For $\RePt(s) > 1$, letting $N \to \infty$ sends both $(N+1)^{1-s}$ and $(N+1)^{-s}$ to zero, so $F_2(s) = (s-1)\zeta(s) = G(s)$ on $\RePt(s) > 1$, and analytic uniqueness on the preconnected half-plane $\{\RePt(s) > -1\}$ yields $F_2 = G$ across all $\RePt(s) > -1$. Finally, for $N \ge 1$, comparing $(k+N+1)^{-\sigma-2} \le \int_{k+N}^{k+N+1} x^{-\sigma-2}\,dx$ and telescoping over $k \ge 0$ bounds $\sum_{k=0}^\infty (k+N+1)^{-\sigma-2} \le \frac{1}{(\sigma+1)N^{\sigma+1}}$, proving \eqref{eq:C2-tail} and the nonvanishing criterion.
+
+(2) Fix $t \in \mathbb{R}$ and $c = 2 + it$. On $\overline{D}(c, 3/2)$, every $w$ satisfies $\sigma = \RePt(w) \in [1/2, 7/2]$ (so $1 - \sigma \le 1/2$ and $12(\sigma + 1) \ge 18$), $|w - 1| \le |t| + \frac{5}{2}$, $|w| \le |t| + \frac{7}{2}$, and $|w + 1| \le |t| + \frac{9}{2}$. At $N = N(t) := \lfloor 2(|t|+5)/7\rfloor + 1 \ge 2$, comparing $\sum_{n=1}^{N} n^{-\sigma} \le \sum_{n=1}^N n^{-1/2} \le 1 + \int_1^N x^{-1/2}\,dx = 2\sqrt{N} - 1$ in $G_N(w) = (w-1)\sum_{n=1}^N n^{-w} + (N+1)^{1-w} + \frac{w-1}{2}(N+1)^{-w}$ and adding $\mathrm{rad}_N(w) \le |w-1|\,|w|\,|w+1|/(18 N^{3/2})$ proves $|G(w)| \le M_{\mathrm{adapt}}(t) = O(|t|^{3/2})$ in \eqref{eq:M-adapt}. Likewise, on $\overline{D}(c, 5/2)$, $\sigma \ge -1/2$ and $N = 1$ give $|G(w)| \le \frac{|w+1|}{2} + \frac{1}{4}|w-1|\,|w|\,|w+1| \le M_2(t)$, while $[0, 1]\times[t-1, t+1] \subset \overline{D}(c, 9/4)$ ($4 + 1 = 5 < 81/16$) and Lemma~\ref{lem:reflected-jensen}(2) at $R/r = 10/9$ yield the $M_2(t)$ bound.
+
+(3) Fix $n \ge 0$, set $a = n + 1$, $u = x - a$, and $v = a + 1 - x$, and define on $(0, \infty)$ the five-term primitive
+\begin{align*}
+\Phi_{n,s}^{(4)}(x) \;:=\;& x^{1-s} + \frac{s-1}{2}(u - v)x^{-s} + \frac{(s-1)s}{12}(u^2 - 4uv + v^2)x^{-s-1}\\
+&- \frac{(s-1)s(s+1)}{12}uv(u - v)x^{-s-2} + \frac{(s-1)s(s+1)(s+2)}{24}u^2 v^2 x^{-s-3}.
+\end{align*}
+Using $u + v = 1$, $u' = 1$, and $v' = -1$, all coefficients of $x^{-s}, x^{-s-1}, x^{-s-2}, x^{-s-3}$ in $(\Phi_{n,s}^{(4)})'(x)$ cancel identically in $\mathbb{C}[s, x]$, leaving $(\Phi_{n,s}^{(4)})'(x) = -\frac{1}{24}(s-1)s(s+1)(s+2)(s+3)u^2 v^2 x^{-s-4}$. Since $u v = 0$ and $u^2 - 4uv + v^2 = 1$ at $x \in \{a, a+1\}$, $\Phi_{n,s}^{(4)}(n+2) - \Phi_{n,s}^{(4)}(n+1) = C_n^{(4)}(s)$, proving \eqref{eq:C4-int}. Because $\int_{n+1}^{n+2} u^2 v^2\,dx = \frac{1}{30}$, for $\sigma > -3$ we have $|C_n^{(4)}(s)| \le \frac{1}{720}|s-1|\,|s|\,|s+1|\,|s+2|\,|s+3|\,(n+1)^{-\sigma-4}$, giving locally uniform holomorphy of $F_4(s) := \frac{s+1}{2} + \frac{(s-1)s}{12} + \sum_{n=0}^\infty C_n^{(4)}(s)$ on $\{\RePt(s) > -3\}$. Finite telescoping gives $G_N^{(4)}(s) = G_N(s) + \frac{(s-1)s}{12}(N+1)^{-s-1} \to G(s)$ on $\RePt(s) > 0$, whence $F_4 = G$ across $\RePt(s) > -3$ by analytic uniqueness; integral comparison yields the truncation bound, and vanishing at $s \in \{0, -1, -2\}$ gives $\zeta(0) = -1/2$, $\zeta(-1) = -1/12$, and $\zeta(-2) = 0$. Finally, on $\overline{D}(2+it, 9/2)$, every $w$ satisfies $\sigma \ge -5/2 > -3$ (so $720(\sigma+3) \ge 360$) and $|w - (2-m)| \le |2+it-(2-m)| + \frac{9}{2} = \sqrt{m^2+t^2} + \frac{9}{2} = d_m(t)$ ($1 \le m \le 5$), so $N = 1$ gives $|G(w)| \le \frac{d_3(t)}{2} + \frac{d_1(t)d_2(t)}{12} + (\frac{1}{720} + \frac{1}{360})\prod_{m=1}^5 d_m(t) = M_4(t)$; applying Lemma~\ref{lem:reflected-jensen}(2) with $R = 9/2$, $r = 9/4$ ($R/r = 2$), and $|G(2+it)| \ge \frac{\pi^2}{15}\sqrt{1+t^2}$ proves the $(4/\log 2)\log|t|$ strip multiplicity bound.
+\end{proof}
+
+\begin{corollary}[Cauchy derivative enclosures at $s = 1$ and the first Stieltjes constant]\label{cor:stieltjes}
+For every integer $N \ge 1$, the derivatives of $G_N(s)$ at $s = 1$ satisfy
+\[
+\bigl|G'(1) - G_N'(1)\bigr| \;\le\; \frac{5}{24\,N^{3/2}}, \qquad
+\bigl|G''(1) - G_N''(1)\bigr| \;\le\; \frac{5}{6\,N^{3/2}},
+\]
+where $G'(1) = \gamma$ and $G''(1) = -2\gamma_1$ with $\gamma_1 := \lim_{N\to\infty}\bigl(\sum_{k=1}^N \frac{\log k}{k} - \frac{1}{2}(\log N)^2\bigr) = -0.072815845\ldots$, and explicitly $G_N''(1) = (\log(N+1))^2 - 2\sum_{k=1}^N \frac{\log k}{k} - \frac{\log(N+1)}{N+1}$.
+\end{corollary}
+
+\begin{proof}
+On the closed disk $\overline{D}(1, 1/2)$, every $w$ satisfies $\sigma \ge 1/2$, $|w-1| \le 1/2$, $|w| \le 3/2$, and $|w+1| \le 5/2$, so \eqref{eq:C2-tail} gives $|G(w) - G_N(w)| \le \frac{15/8}{18 N^{3/2}} = \frac{5}{48 N^{3/2}}$. Applying Cauchy's derivative inequalities $|h^{(k)}(1)| \le k!\,r^{-k}\sup_{|w-1|=r}|h(w)|$ directly on the circle $|w - 1| = r = 1/2$ yields $|G'(1) - G_N'(1)| \le 2\cdot\frac{5}{48 N^{3/2}} = \frac{5}{24 N^{3/2}}$ at $k = 1$ and $|G''(1) - G_N''(1)| \le \frac{2!}{(1/2)^2}\cdot\frac{5}{48 N^{3/2}} = \frac{5}{6 N^{3/2}}$ at $k = 2$ (\texttt{V8\allowbreak Stieltjes\allowbreak Sharp.\allowbreak zeta\allowbreak Pole\allowbreak Removed\_\allowbreak second\_\allowbreak deriv\_\allowbreak one\_\allowbreak approx2\_\allowbreak error\_\allowbreak sharp}, halving the factor $\frac{5}{3 N^{3/2}}$ from two nested radius-$1/4$ Cauchy steps). Termwise differentiation of \eqref{eq:C2-def} at $s = 1$ telescopes $\sum_{n=0}^{N-1}(C_n^{(2)})''(1)$ to the stated formula, whose limit as $N \to \infty$ is $-2\gamma_1$, matching $(s-1)\zeta(s) = 1 + \gamma(s-1) - \gamma_1(s-1)^2 + O(|s-1|^3)$.
+\end{proof}
+
+\subsection{Certified Ball Enclosures on the Critical Line and Finite-Height Bridging}
+
+Equation~\eqref{eq:C2-tail} provides a division-free complex-interval evaluator for $G(s)$ across the entire critical strip. Table~\ref{tab:critical-line-balls} records $N = 1{,}000$ critical-strip ball enclosures kernel-verified in Lean~4 (\texttt{ZetaCriticalStrip\allowbreak BallsV226}) across $10^{-10}$-wide rational ordinate intervals $I_1 = [14.1347251417,\allowbreak 14.1347251418]$, $I_2 = [21.0220396387,\allowbreak 21.0220396388]$, and $I_3 = [25.0108575801,\allowbreak 25.0108575802]$ around the classical zero ordinates $\gamma_1, \gamma_2, \gamma_3$. For every $t \in I_k$, the critical-line ball of radius $\mathrm{rad}_{1000}(\tfrac{1}{2}+it)$ around $G_{1000}(\tfrac{1}{2}+it)$ contains $0$ (consistent with the literature ordinates, without claiming zero existence or ordering inside Lean), whereas at $\sigma = 3/4$ the partial-sum modulus $|G_{1000}(\tfrac{3}{4}+it)|$ exceeds $\mathrm{rad}_{1000}(\tfrac{3}{4}+it)$ by factors between $1{,}726$ and $3{,}325$, certifying $\zeta(\tfrac{3}{4} + it) \ne 0$. Meanwhile, Theorem~\ref{thm:second-order-strip}(3)'s fourth-order $R = 9/2$ bound $\log\bigl(\frac{15 M_4(t)}{\pi^2\sqrt{1+t^2}}\bigr)/\log 2$ caps total zero multiplicity on $[0,1]\times[t-1, t+1]$ at $\le 10, 11, 12$ (\texttt{V6Fourth\allowbreak Order\allowbreak StripCaps}: $10.123, 11.745, 12.522$ Euclidean, or $\le 11, 12, 13$ under triangle norms; $\mathrm{rad}_{100}^{(4)} \le 0.000024$ at $\gamma_1$ already at $N = 100$).
+
+\begin{table}[!htbp]
+\centering
+\caption{Critical-strip ball enclosures at cutoff $N = 1{,}000$ and fourth-order $C_n^{(4)}$ full-strip zero-multiplicity caps on $[0,1]\times[t - 1, t + 1]$ from Theorem~\ref{thm:second-order-strip}(3) ($R = 9/2, r = 9/4$) across $10^{-10}$-wide rational intervals $t \in I_k$ around $\gamma_k$.}
+\label{tab:critical-line-balls}
+\small
+\begin{tabularx}{\textwidth}{@{}lrrrr>{\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{Ordinate $\gamma_k$} & \textbf{$|G_{1000}(\frac{1}{2}+i\gamma_k)|$} & \textbf{$\mathrm{rad}_{1000}(\frac{1}{2}+i\gamma_k)$} & \textbf{$|G_{1000}(\frac{3}{4}+i\gamma_k)|$} & \textbf{$\mathrm{rad}_{1000}(\frac{3}{4}+i\gamma_k)$} & \textbf{Strip Cap $[0,1]\times[\gamma_k\pm 1]$} \\
+\midrule
+$\gamma_1 \approx 14.13472514$ & $\le 0.000528$ & $0.004996$ & $\ge 2.5378$ & $0.000764$ & $\le 10$ ($\le 11$ tri.) \\
+$\gamma_2 \approx 21.02203964$ & $\le 0.001167$ & $0.016372$ & $\ge 5.1594$ & $0.002499$ & $\le 11$ ($\le 12$ tri.) \\
+$\gamma_3 \approx 25.01085758$ & $\le 0.001650$ & $0.027547$ & $\ge 7.2538$ & $0.004202$ & $\le 12$ ($\le 13$ tri.) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{remark}[Bridging finite-height zero verification and asymptotic crossover]\label{rem:finite-height-bridge}
+While Theorem~\ref{thm:perron-mertens}(3) and Theorem~\ref{thm:schwarz-pick-transfer}(1) establish $\bigl|\sum_{p\le x} p^{-1} - \log\log x - B\bigr| \le 9 C_{\mathrm{sharp}}/(\log x)^3$ for all $x \ge 2e$ with $C_{\mathrm{sharp}} \le 1.18\times 10^{55}$ (nontrivial for $|\vartheta(x)/x - 1| < 1$ once $\log x \ge 2.28\times 10^{18}$), $9 C_{\mathrm{sharp}}/(\log x)^3$ crosses below the Rosser--Schoenfeld \cite{RS62} target $\frac{1}{2(\log x)^2}$ only at $\log x \ge 18 C_{\mathrm{sharp}} \approx 2.13\times 10^{56}$. In classical explicit prime-counting theorems \cite{RS62,But16,Dus18,BKLNW21,PT21,MTY24}, intermediate scales between finite prime tables ($x \le 20{,}000{,}000$) and asymptotic zero-free-region crossover are spanned by verifying critical-line zero alignment up to a finite height $T_0$ \cite{Sel42,Lag02,PT21} (and an announced, machine-checked Lean formalization of the Riemann Hypothesis has recently appeared \cite{Alp26,LFRO26,Sut26}). Combining Theorem~\ref{thm:second-order-strip}'s $C_n^{(2)}$/$C_n^{(4)}$ evaluators with critical-line sign-change counting and the $\le 10, 11, 12$ contour-free strip caps provides a direct path to certifying finite-height zero-free boxes inside Lean~4.
+\end{remark}
+
+\section{Lean~4 Formalization and Verification Boundary}\label{sec:lean-audit}
+
+The formalization accompanying this paper is packaged as a single standalone Lean~4.19.0 repository (\texttt{Euler\allowbreak Cell\_\allowbreak Lean\allowbreak 419\_\allowbreak Source\allowbreak Repo}, compiler commit \texttt{6caaee84\allowbreak 2e94}) pinned to Mathlib commit \texttt{c44e0c8e\allowbreak e63ca166\allowbreak 450922a3\allowbreak 73c7409c\allowbreak 5d26b00b} \cite{Mathlib20}, building directly on Mathlib's \texttt{riemannZeta} definition without custom zeta axioms.
+
+\paragraph{Kernel-verified headline theorems.}
+Across the $1{,}078$ first-party source modules and the root verification targets \texttt{Goal\allowbreak Statements\allowbreak V6.lean} ($15$ goal checks across $9$ \texttt{V6*} modules, $392$ audited declarations) and \texttt{Goal\allowbreak Statements\allowbreak V8.lean} ($13$ goal checks across $8$ \texttt{V8*} modules comprising $3{,}025$ audited declarations in \texttt{V8\allowbreak Chebyshev\allowbreak Sqrt\allowbreak Perron}, \texttt{V8\allowbreak Elementary\allowbreak Prime\allowbreak Power\allowbreak Gap}, \texttt{V8\allowbreak Prime\allowbreak Gap\allowbreak Certificates}, \texttt{V8\allowbreak Prime\allowbreak Gap\allowbreak Cells0}--\texttt{3}, and \texttt{V8\allowbreak Stieltjes\allowbreak Sharp}), the Lean~4.19.0 kernel verifies:
+\begin{itemize}
+\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
+\item the Euler-product lower bound $|\zeta(2+it)| \ge \pi^2/15$ (\texttt{zeta\_\allowbreak norm\_\allowbreak lower\_\allowbreak two\_\allowbreak squarefree}), the adaptive $C_n^{(2)}$ cutoff $N(t) = \lfloor 2(|t|+5)/7\rfloor + 1$ and disk bound $M_{\mathrm{adapt}}(t)$ (\texttt{zeta\allowbreak Pole\allowbreak Removed\_\allowbreak disk\_\allowbreak upper\_\allowbreak adaptive}), and the $24$-cell Bernstein envelope bound $E_{\mathrm{adapt}}(e^u) \le \frac{7}{5}u$ for $u \ge 2$ (\texttt{adaptive\allowbreak Envelope\_\allowbreak exp\_le});
+\item the reflected Schwarz--Pick constants $40$ and $160$, the all-height $3\text{--}4\text{--}1$ zero-free strip, the `$\dslope$'-regularized Ces\`aro--Perron shift, the adaptive constants $b_{\mathrm{adapt}} = 7/5$, $c_{\mathrm{adapt}} \le 67$, $d_{\mathrm{adapt}} \le 2.08\times 10^6$, $E_{\mathrm{adapt},0} \le 8.30\times 10^6$, $A_{0,\mathrm{adapt}} \le 7.1\times 10^{107}$, and the Chebyshev-split Perron constant $C_{\mathrm{sharp}} = 14\sqrt{A_{0,\mathrm{adapt}}} + 1280 \le 1.179662\times 10^{55} \le 1.18\times 10^{55}$ (\texttt{CSharp\_\allowbreak upper\_\allowbreak precise} and \texttt{CSharp\_\allowbreak upper}), together with the unconditional bounds $|\vartheta(x)/x - 1| \le C_{\mathrm{sharp}}/(\log(x/2))^3$ (\texttt{prime\allowbreak Theta\_\allowbreak log\_\allowbreak cube\_\allowbreak CSharp}), $|R(x) - E_w| \le 6 C_{\mathrm{sharp}}/(\log x)^2$ (\texttt{weighted\_\allowbreak CSharp\_\allowbreak unconditional}), $|\sum_{p\le x} p^{-1} - \log\log x - B| \le 9 C_{\mathrm{sharp}}/(\log x)^3$ (\texttt{harmonic\_\allowbreak CSharp\_\allowbreak unconditional}) for all $x \ge 2e$, and $|\pi(x) - \operatorname{Li}_2(x)| \le 67 C_{\mathrm{sharp}} x/(\log x)^4$ (\texttt{prime\allowbreak Counting\allowbreak Real\_\allowbreak sub\_\allowbreak offset\allowbreak Log\allowbreak Integral\_\allowbreak bound\_\allowbreak 67}) for all $x \ge e^4$;
+\item the companion-free prime-power inequality $0 \le \psi(x) - \vartheta(x) < 2\sqrt{x}$ for all $x > 0$ (\texttt{prime\_\allowbreak power\_\allowbreak gap}) alongside the unique $(0, 4{,}096^2]$ maximum at $x = 361$ (\texttt{V5\allowbreak Gap\allowbreak Maximum}), the single-circle Cauchy Stieltjes bound $|G''(1) - G_N''(1)| \le 5/(6 N^{3/2})$ (\texttt{zeta\allowbreak Pole\allowbreak Removed\_\allowbreak second\_\allowbreak deriv\_\allowbreak one\_\allowbreak approx2\_\allowbreak error\_\allowbreak sharp}, with \texttt{Gap\allowbreak Import\allowbreak Audit.lean} verifying zero \texttt{Brun\allowbreak Titchmarsh*} or \texttt{V5\allowbreak BTLadder*} modules among all $4{,}136$ transitive imports of \texttt{Goal\allowbreak Statements\allowbreak V8}), the fourth-order special values $\zeta(0)=-1/2$, $\zeta(-1)=-1/12$, $\zeta(-2)=0$ and strip caps $\le 10, 11, 12$ (\texttt{fourth\_\allowbreak strip\_\allowbreak cap\_\allowbreak gamma1}--\texttt{3}), the $N = 1{,}000$ strip balls, $D = E_w$, $\pi(x+y)-\pi(x) < 2y/(\log y + 2.4399)$ on $[10^{16}, 10^{48}]$, $\sum_{p > 3{,}602{,}000} p^{-2} < 3.22770\times 10^{-8}$, and $0.261497205362 \le B \le 0.261497214631$ (\texttt{mertens\_\allowbreak B\_\allowbreak 3602000}).
+\end{itemize}
+Table~\ref{tab:constants-comparison} summarizes the Lean~4.19.0 certified bounds alongside the unrounded rational evaluations of the same expressions. Asymptotic $o(1)$ prose comparisons (such as the $(23{,}428.01 + o(1))^{-1}(\log|t|)^{-1}$ strip-width remark, the $x \ge 2^{42}$ Chebyshev note, and Remark~\ref{rem:bohr-kronecker-optimal}'s Kronecker optimality note) are proved analytically in the text.
+
+\begin{table}[!htbp]
+\centering
+\caption{Adaptive Euler-cell zero-free-strip, Perron, and Mertens constants in \texttt{V6AdaptivePerron.lean} and \texttt{V8ChebyshevSqrtPerron.lean} alongside unrounded rational evaluations.}
+\label{tab:constants-comparison}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabularx}{\textwidth}{@{}llrr>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Sym.} & \textbf{Lean~4 Identifier} & \textbf{Lean~4.19 Certified} & \textbf{Unrounded Value} & \textbf{Mathematical Role} \\
+\midrule
+$K_{\mathrm{sharp}}$ & \texttt{zetaLocalRemainderCoefficientSharp} & $46.856019$ & $46.856019$ & Unit-disk $-\zeta'/\zeta$ remainder \\
+$b_{\mathrm{adapt}}$ & \texttt{bAdaptive} & $1.400000$ & $1.400000$ & Slope $E_{\mathrm{adapt}}(e^u)\le b u$ ($u \ge 2$) \\
+$c_{\mathrm{adapt}}$ & \texttt{cAdaptive} & $67.000000$ & $66.598427$ & Strip budget $A(e^u) \le c u$ \\
+$d_{\mathrm{adapt}}$ & \texttt{dAdaptive} & $2.08\cdot 10^6$ & $2.045823\cdot 10^6$ & Shifted-contour bound $Q(e^u)\le d u^2$ \\
+$E_{\mathrm{adapt},0}$ & \texttt{eAdaptive} & $8.30\cdot 10^6$ & $8.164762\cdot 10^6$ & Smoothed Perron prefactor in $\delta(x)$ \\
+$A_{0,\mathrm{adapt}}$ & \texttt{aAdaptive} & $7.10\cdot 10^{107}$ & $6.257408\cdot 10^{107}$ & Envelope moment $U(x)\log^6(x/2)\le A_0$ \\
+$C_{\mathrm{sharp}}$ & \texttt{CSharp} ($14\sqrt{\texttt{aAdaptive}} + 1280$) & $1.179662\cdot 10^{55}$ & $1.107453\cdot 10^{55}$ & $\vartheta(x)$, $\pi(x)-\operatorname{Li}_2(x)$, \& Mertens $\log^{-3}$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Build command, source closure, and axiom audit.}
+From the extracted \texttt{Euler\allowbreak Cell\_\allowbreak Lean\allowbreak 419\_\allowbreak Source\allowbreak Repo} directory (containing all $1{,}078$ first-party Lean~4.19.0 \texttt{.lean} source modules, including the bundled short-interval library of \cite{Wee26d}, under a single \texttt{lakefile.lean} and \texttt{lake-manifest.json}), verification from source runs via:
+\begin{center}
+\begin{minipage}{\textwidth}\centering\footnotesize
+\texttt{sha256sum -c SHA256SUMS.txt \&\& python3 scripts/check\_source\_closure.py}\\[2pt]
+\texttt{lake exe cache get \&\& lake build GoalStatementsV6 GoalStatementsV8 GapImportAudit}\\[2pt]
+\texttt{lake env lean4checker -{-}fresh GoalStatementsV6 \&\& lake env python3 scripts/audit\_goals.py V6 V8}
+\end{minipage}
+\end{center}
+\noindent These commands validate \texttt{SHA256SUMS.txt} and complete first-party import closure ($0$ missing modules), check literal theorem signatures in \texttt{Goal\allowbreak Statements\allowbreak V6.lean} and \texttt{Goal\allowbreak Statements\allowbreak V8.lean} and sieve-import independence across all $4{,}136$ imports of \texttt{Goal\allowbreak Statements\allowbreak V8} in \texttt{Gap\allowbreak Import\allowbreak Audit.lean}, and execute external kernel replay plus recursive \texttt{Lean.\allowbreak Collect\allowbreak Axioms} and compiled proof-object traversal (\texttt{scripts/\allowbreak check\_\allowbreak dependencies.py}). A clean from-source build (with Mathlib from cache) completed in $111$~minutes on Windows~10 (AMD64) under Lean~4.19.0 ($136$~minutes including the remaining library modules), and \texttt{lean4checker -{-}fresh} (commit \texttt{e11f65c6\allowbreak 51ed}) replayed \texttt{Goal\allowbreak Statements\allowbreak V6}, \texttt{Goal\allowbreak Statements\allowbreak V8}, \texttt{Gap\allowbreak Import\allowbreak Audit}, and \texttt{Riemann\allowbreak Zeta\allowbreak Verified} from scratch with exit code~$0$. Only Lean's three standard foundational axioms (\texttt{propext}, \texttt{Classical.\allowbreak choice}, and \texttt{Quot.\allowbreak sound}) appear in the transitive axiom closure of every goal statement ($907$ first-party modules), and across all $1{,}078$ first-party source modules there are zero \texttt{sorry}, \texttt{admit}, custom \texttt{axiom}, \texttt{native\_decide}, \texttt{@[implemented\_by]}, or \texttt{@[extern]} declarations.
+
+\paragraph{Data and code availability.}
+The complete standalone Lean~4.19.0 source repository and Lake build configuration (\texttt{Euler\allowbreak Cell\_\allowbreak Lean\allowbreak 419\_\allowbreak Source\allowbreak Repo.\allowbreak zip}), together with the accompanying exact rational and outward-rounded interval verification scripts, are archived under the Creative Commons Attribution~4.0 International (CC~BY~4.0) license\ifzenodolive\ at \href{https://doi.org/10.5281/zenodo.24376254}{doi:\allowbreak 10.5281/\allowbreak zenodo.\allowbreak 24376254}\fi.
+
+\paragraph{Disclosure of AI assistance.}
+Portions of the analytic exploration, Lean~4 formalization, and manuscript drafting were assisted by OpenAI's ChatGPT (\texttt{GPT-6 Astra}), Google's Gemini (\texttt{Carbon}), and Anthropic's Claude (\texttt{Fable 5.2} and \texttt{Claude Opus 5.5}); in accordance with arXiv policy, no AI system is listed as an author. All mathematical arguments, explicit constants, and formal verification scripts were reviewed and verified by the author, who bears sole responsibility for the content of this work.
+
+{\small\raggedright
+\begin{thebibliography}{99}\setlength{\itemsep}{2.5pt}\setlength{\parskip}{0pt}
+
+\bibitem{Alp26}
+L.~Alp\"oge,
+\emph{Remark on a Lean formalization of the Riemann Hypothesis and Generalized Riemann Hypothesis},
+announcement and Lean~v4.33.1 archive (November 20, 2026),
+\href{https://alpo.ge/remark.pdf}{alpo.ge/remark.pdf}.
+
+\bibitem{ARvdL11}
+J.~Arias~de~Reyna and J.~van~de~Lune,
+\emph{Some bounds and limits in the theory of Riemann's zeta function},
+preprint (2011),
+\href{https://arxiv.org/abs/1107.5134}{arXiv:1107.5134}.
+
+\bibitem{BJS25}
+M.~Bordignon, D.~R.~Johnston, and V.~Starichkova,
+\emph{An explicit version of Chen's theorem},
+preprint and updated tables (2025),
+\href{https://arxiv.org/html/2207.09452v6}{arXiv:2207.09452v6}.
+
+\bibitem{BKLNW21}
+S.~Broadbent, H.~Kadiri, A.~Lumley, N.~Ng, and K.~Wilk,
+\emph{Sharper bounds for the Chebyshev function $\theta(x)$},
+Math.\ Comp.\ \textbf{90} (2021), no.~331, 2281--2315.
+
+\bibitem{But16}
+J.~B\"uthe,
+\emph{Estimating $\pi(x)$ and related functions under partial RH assumptions},
+Math.\ Comp.\ \textbf{85} (2016), no.~301, 2483--2498,
+\href{https://arxiv.org/abs/1410.7015}{arXiv:1410.7015}.
+
+\bibitem{dlVP99}
+C.-J.~de la Vall\'ee Poussin,
+\emph{Sur la fonction $\zeta(s)$ de Riemann et le nombre des nombres premiers inf\'erieurs \`a une limite donn\'ee},
+M\'em.\ Couronn\'es et Autres M\'em.\ Publ.\ Acad.\ Roy.\ Sci.\ Lett.\ Beaux-Arts Belg.\ \textbf{59} (1899), 1--74.
+
+\bibitem{DJ25}
+A.~W.~Dudek and D.~R.~Johnston,
+\emph{Almost primes between all squares},
+J.\ Number Theory \textbf{278} (2026), 726--745,
+\href{https://doi.org/10.1016/j.jnt.2025.05.009}{doi:10.1016/j.jnt.2025.05.009}
+(\href{https://arxiv.org/abs/2501.18048}{arXiv:2501.18048}).
+
+\bibitem{Dus18}
+P.~Dusart,
+\emph{Explicit estimates of some functions over primes},
+Ramanujan J.\ \textbf{45} (2018), no.~1, 227--251,
+\href{https://doi.org/10.1007/s11139-016-9839-4}{doi:10.1007/s11139-016-9839-4}.
+
+\bibitem{GM24}
+L.~Guth and J.~Maynard,
+\emph{New large value estimates for Dirichlet polynomials},
+preprint (2024), \href{https://arxiv.org/abs/2405.20552}{arXiv:2405.20552}.
+
+\bibitem{KT24}
+A.~Kontorovich and T.~Tao,
+\emph{PrimeNumberTheoremAnd: A Lean~4 formalization of the Prime Number Theorem and consequences},
+repository and blueprint (2024--2026),
+\href{https://github.com/AlexKontorovich/PrimeNumberTheoremAnd}{github.com/AlexKontorovich/PrimeNumberTheoremAnd}.
+
+\bibitem{Lag02}
+J.~C.~Lagarias,
+\emph{An elementary problem equivalent to the Riemann hypothesis},
+Amer.\ Math.\ Monthly \textbf{109} (2002), no.~6, 534--543,
+\href{https://arxiv.org/abs/math/0008177}{arXiv:math/0008177}.
+
+\bibitem{LFRO26}
+Lean FRO and the Mathlib Initiative,
+\emph{Riemann Hypothesis formalization},
+joint community statement (November 21, 2026),
+\href{https://leanprover-community.github.io/blog/posts/riemann-hypothesis/}{leanprover-community.github.io/blog/posts/riemann-hypothesis/}.
+
+\bibitem{Mathlib20}
+The mathlib Community,
+\emph{The Lean mathematical library},
+in \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)}, 367--381.
+
+\bibitem{MV07}
+H.~L.~Montgomery and R.~C.~Vaughan,
+\emph{Multiplicative Number Theory I.\ Classical Theory},
+Cambridge Studies in Advanced Mathematics, vol.~97, Cambridge University Press, Cambridge, 2007.
+
+\bibitem{MTY24}
+M.~J.~Mossinghoff, T.~S.~Trudgian, and A.~Yang,
+\emph{Explicit zero-free regions for the Riemann zeta-function},
+Res.\ Number Theory \textbf{10} (2024), Art.~11,
+\href{https://arxiv.org/abs/2212.06867}{arXiv:2212.06867}.
+
+\bibitem{PT21}
+D.~J.~Platt and T.~S.~Trudgian,
+\emph{The Riemann hypothesis is true up to $3\cdot 10^{12}$},
+Bull.\ Lond.\ Math.\ Soc.\ \textbf{53} (2021), no.~3, 792--797,
+\href{https://arxiv.org/abs/2004.09765}{arXiv:2004.09765}.
+
+\bibitem{RS62}
+J.~B.~Rosser and L.~Schoenfeld,
+\emph{Approximate formulas for some functions of prime numbers},
+Illinois J.\ Math.\ \textbf{6} (1962), no.~1, 64--94,
+\href{https://projecteuclid.org/journals/illinois-journal-of-mathematics/volume-6/issue-1/Approximate-formulas-for-some-functions-of-prime-numbers/10.1215/ijm/1255631807.full}{Project Euclid}.
+
+\bibitem{Sel42}
+A.~Selberg,
+\emph{On the zeros of Riemann's zeta-function},
+Skr.\ Norske Vid.-Akad.\ Oslo I \textbf{10} (1942), 1--59.
+
+\bibitem{Sut26}
+A.~V.~Sutherland,
+\emph{Verification files for the Lean proof of the Riemann Hypothesis},
+MIT verification record (November 2026),
+\href{https://math.mit.edu/~drew/grh/}{math.mit.edu/\textasciitilde drew/grh/}.
+
+\bibitem{Tit86}
+E.~C.~Titchmarsh,
+\emph{The Theory of the Riemann Zeta-Function},
+2nd ed., edited and with notes by D.~R.~Heath-Brown, Clarendon Press, Oxford, 1986.
+
+\bibitem{Wee26b}
+A.~Weeks,
+\emph{Odd Squarefree Semiprimes Between Consecutive Sub-Cubic Powers and Three-Almost-Primes in Both Oppermann Half-Intervals},
+\companioncite{\href{https://doi.org/10.5281/zenodo.24376075}{doi:10.5281/zenodo.24376075} (v1 at \href{https://doi.org/10.5281/zenodo.24234122}{doi:10.5281/zenodo.24234122})}.
+
+\bibitem{Wee26c}
+A.~Weeks,
+\emph{Explicit Polynomial Bounds for Jacobsthal's Function},
+\companioncite{\href{https://doi.org/10.5281/zenodo.24376184}{doi:10.5281/zenodo.24376184}}.
+
+\bibitem{Wee26d}
+A.~Weeks,
+\emph{The Sharp Global Brun--Titchmarsh Constant and Explicit Wheeled Short-Interval Prime Bounds},
+\companioncite{\href{https://doi.org/10.5281/zenodo.24376490}{doi:10.5281/zenodo.24376490} (v1 at \href{https://doi.org/10.5281/zenodo.24285322}{doi:10.5281/zenodo.24285322})}.
+
+\bibitem{Wee26e}
+A.~Weeks,
+\emph{Explicit Modulo-$6$ Parseval Large-Sieve Bounds for Twin Primes and Brun's Constant},
+\companioncite{\href{https://doi.org/10.5281/zenodo.24376138}{doi:10.5281/zenodo.24376138}}.
+
+\bibitem{Wee26g}
+A.~Weeks,
+\emph{Explicit Polynomial and Rankin--Selberg Bounds for the Two-Residue and Twin Jacobsthal Functions},
+\companioncite{\href{https://doi.org/10.5281/zenodo.24376219}{doi:10.5281/zenodo.24376219}}.
+
+
+\end{thebibliography}}
+
+\end{document}
