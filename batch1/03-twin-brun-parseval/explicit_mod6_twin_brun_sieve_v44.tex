@@ -1,0 +1,791 @@
+\ifx\pdfoutput\undefined\else\pdfoutput=1\fi
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+\fi
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{18,56,108}
+\definecolor{accent}{RGB}{28,92,145}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=accent,
+  pdftitle={Explicit Modulo-6 Parseval Large-Sieve Bounds for Twin Primes and Brun's Constant},
+  pdfauthor={Alben Weeks}
+}
+
+\setlength{\parskip}{5pt plus 2pt minus 1pt}
+\setlength{\parindent}{0pt}
+\emergencystretch=2em
+
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\scshape Explicit Modulo-$6$ Parseval Sieve and Brun's Constant}
+\fancyhead[R]{\small\scshape A.\ Weeks}
+\fancyfoot[C]{\small\thepage}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\title{\textbf{Explicit Modulo-$6$ Parseval Large-Sieve Bounds for\\Twin Primes and Brun's Constant}\thanks{Preprint and \texttt{Lean 4.19.0} formalization archive: \href{https://doi.org/10.5281/zenodo.24376138}{\texttt{doi:10.5281/zenodo.24376138}}.}}
+\author{Alben Weeks\\\small\texttt{weeks.alben@gmail.com}}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We sharpen the Parseval weighted large sieve of Ramar\'e (2026) and combine it with modulo-$6$ pre-wheeling to establish explicit zero-free-region-independent (GRH-free) bounds for twin-prime counts and Brun's constant $B_2$, using zero $L$-function zero-free inputs. First, for consistent multiplicative residue families $(K_q)_{q \le Q}$ on an interval of span $L$, replacing the Farey half-width $\delta_q = (q(q+Q))^{-1}$ by $\delta_q^* = (2Q-q)/(2qQ^2)$ attains the unique maximum among symmetric Farey-radius profiles with $\psi(1) = 1/2$ and reduces the Abel kernel to a degree-one rational function. Second, restricting twin-prime candidates above $3$ to $p = 6t - 1$ removes a local $p = 3$ loss in Riesel--Vaughan (1983), Platt--Trudgian (2020), and Ramar\'e (2026), gaining $+\frac{2}{3}\log 3$ in denominator shift while proving $W_S = 6$ uniquely optimal in dimension two. Via an exact $5$-rough divisor convolution, we prove $\pi_2(x) < 8 C x / [(\log x)(\log x + F_{\max}^*(x))]$ for $x \ge 4\times 10^{18}$ with $F_{\max}^*(y) > 7.47$ ($y \ge 5\times 10^{11}$, leading shift $9.753984$), prove all-origin Fourier-regularity shifts rising from $10.60$ ($\log y \ge 270$) to $12.80$ ($\log y \ge 32{,}768$), vs.\ Ramar\'e's asymptotic $11.57$, and bound short intervals across all $y > 0$. Third, $543$-cell reciprocal-chord quadrature, regularity savings above $e^{270}$, and $24$-block Abel transfer across $[4\times 10^{18}, 16\times 10^{18}]$ yield $1.840503 < B_2 < 2.27945721$ ($B_2 < 2.279468$ without companion inputs) and table-free $1.751324 \le B_2 < 2.865674$, below Platt--Trudgian's $2.288513$ and $\rho = 1$ floor $2.28545$ (vs.\ Dunn's unformalized GRH-dependent $2.1594$) giving, to our knowledge, the first explicit $B_2$ bounds formalized in Lean. Finally, we classify pure-lower-half wheels and bound upper-half primorial twin density.
+\end{abstract}
+
+\noindent\textbf{2020 Mathematics Subject Classification:} Primary 11N36, 11N05; Secondary 11Y60, 42A05.\\
+\textbf{Keywords:} Twin primes, Brun's constant, weighted large sieve, Beurling--Selberg majorant, Farey dissection, prime-deleted wheels.
+
+\section{Introduction and Main Results}
+
+Let $\mathcal{P}_2 := \{p \in \mathbb{P} : p + 2 \in \mathbb{P}\}$ denote the set of lesser twin primes, let $\pi_2(x) := \#\{p \le x : p \in \mathcal{P}_2\}$ be the twin-prime counting function, and let
+\begin{equation}\label{eq:C2-def}
+  C_2 := \prod_{p \ge 3}\left(1 - \frac{1}{(p-1)^2}\right) = 0.6601618158\dots, \qquad
+  C := 2 C_2 = 2\prod_{p \ge 3}\frac{p(p-2)}{(p-1)^2} = 1.3203236316\dots
+\end{equation}
+denote the Hardy--Littlewood twin-prime constants \cite{Wrench1961}. In 1919, Brun \cite{Brun1919} proved that the reciprocal series
+\begin{equation}\label{eq:B2-def}
+  B_2 := \sum_{p \in \mathcal{P}_2} \left(\frac{1}{p} + \frac{1}{p+2}\right)
+\end{equation}
+converges (recently formalized qualitatively in \texttt{Lean~4} as \texttt{brun\_\allowbreak constant\_\allowbreak converges} \cite{PalomarBrun2026}, proving series convergence and $\pi_2(N) = O(N/(\log N)^2)$ via Selberg's sieve without explicit constants). Quantitative upper bounds for $\pi_2(x)$ and $B_2$ divide sharply according to analytic inputs and effectivity:
+\begin{enumerate}
+  \item \textbf{Asymptotic $\Lambda < 8$ bounds via progression equidistribution:} Using the Bombieri--Vinogradov theorem, level-of-distribution estimates in arithmetic progressions, and bilinear switching, successive authors lowered the classical dimension-two $\Lambda^2$ and weighted large-sieve baseline $\Lambda = 8$ to $3.5$ (Bombieri--Friedlander--Iwaniec), $3.39951$ (Wu \cite{Wu2004}), $3.29956$ (Lichtman \cite{Lichtman2025}), and $\Lambda = 3.203 + \varepsilon$ (Pascadi \cite{Pascadi2025}). Within classical zero-free-region-free Bombieri--Vinogradov proofs, Siegel's theorem leaves the implied threshold $x_0(\varepsilon)$ ineffective, and even when supplemented by Dirichlet $L$-function zero-free inputs \cite{Alpoge2026}, none of \cite{Wu2004,Lichtman2025,Pascadi2025} computes explicit constants at finite $x$ or an explicit bound on $B_2$.
+  \item \textbf{GRH-free effective asymptotic bounds:} Johnston \cite{Johnston2026} bypassed Siegel-zero ineffectivity without $L$-function zero-free inputs by deleting a single prime factor from the sifting support, establishing $\Lambda = 4 + \varepsilon$ for $x \ge X(\varepsilon)$ with $X(\varepsilon)$ effectively computable in principle, though uncomputed and restricted to long intervals $[1,x]$.
+  \item \textbf{Explicit finite-$x$ bounds ($\Lambda = 8$, GRH-dependent vs.\ zero-free-region-independent):} Sifting shifted primes $n - 2 = p$ under the Generalized Riemann Hypothesis (GRH) for Dirichlet $L$-functions, Klyve \cite{Klyve2007} obtained $B_2 < 2.1754$ and Dunn \cite{Dunn2025} established $B_2 < 2.1594$; following Alp\"oge's November 20, 2026 \texttt{Lean~v4.33.1} verification of RH and Dirichlet GRH (\texttt{LFunction\_\allowbreak eq\_\allowbreak zero\_\allowbreak re} across $175{,}187$ modules \cite{Alpoge2026}), Dunn's $B_2 < 2.1594$ is now backed by that Lean-certified verification of Dirichlet GRH (though no published written proof has yet appeared, and Dunn's Selberg-sieve reduction and numerical integration remain unformalized). By contrast, every explicit inequality valid at specified finite $x$ or uniformly across short intervals $(M, M+N]$ \emph{without any $\zeta(s)$ or Dirichlet $L(s,\chi)$ zero-free input} descends from the weighted large sieve of Montgomery and Vaughan \cite{MV1973,MV1974} and Siebert \cite{Siebert1976} (extended to prime $K$-tuplets by Dubbe \cite{Dubbe2024}). Riesel and Vaughan \cite{RV1983} obtained $\pi_2(x) < 8 C x / [(\log x)(\log x + F(x))] + 2\sqrt{x}$ ($A_6 = 8.463$), and Platt and Trudgian \cite{PT2020} incorporated Preissmann's Hilbert-inequality constant $\rho = \sqrt{1 + \frac{2}{3}\sqrt{6/5}} = 1.315407\dots$ \cite{Preissmann1984} and $|E(x)| \le 1.0503\,x^{-2/5}$ ($A_6 = 9.27436 - 2\log\rho = 8.72606$) above $\pi_2(4\times 10^{18}) = 3{,}023{,}463{,}123{,}235{,}320$ \cite{OeS2015} to establish the standing GRH-free published benchmark
+  \[
+    1.840503 < B_2 < 2.288513.
+  \]
+  Crucially, Platt and Trudgian observed in \cite[\S 4.3.1]{PT2020} that within the Riesel--Vaughan framework, even assuming Selberg's Hilbert-inequality conjecture $\rho = 1$ ($A_6 = 9.27436$) and discarding all finite-$x$ error terms ($A_7 = A_8 = A_9 = 0$ and the $\sqrt{x}$ term) only lowers the upper bound on $B_2$ to $2.28545$.
+\end{enumerate}
+
+Very recently, Ramar\'e \cite{Ramare2026} (superseding an earlier May 2026 version, \href{https://arxiv.org/abs/2605.29470}{\texttt{arXiv:2605.29470}}) introduced an arithmetical form of the weighted large sieve replacing Hilbert's inequality with Parseval's identity on $\mathbb{R}/\mathbb{Z}$ and the $L^2$-norm of Vaaler's Beurling--Selberg interval majorant \cite{Vaaler1985}. At the elementary level (\cite[Corollary~1.2 and \S 6]{Ramare2026}), Farey arcs of half-width $\delta_q = (q(q+Q))^{-1}$ at $\theta = 1.19$ yield an asymptotic twin-prime denominator shift $\ge 8.866$, while importing the Fourier-regularity bound for large sifted sets from the companion paper \cite[Corollary~2.6]{Ramare2026a} (recalled as \cite[Lemma~9.1]{Ramare2026}) yields the asymptotic short-interval shift $11.57$ when $N$ is sufficiently large (\cite[Theorem~1.1, Theorem~1.5, and \S 11]{Ramare2026}).
+
+In this paper we introduce two purely arithmetic and Fourier-analytic improvements---restricting candidates to the single modulo-$6$ progression $p = 6t - 1$ and optimizing the torus Parseval weight $w_{1.11}$ via $\delta_q^*$---that require \emph{zero} $\zeta(s)$ or Dirichlet $L$-function zero-free inputs. They make the Parseval large-sieve inequalities explicit across all scales $y > 0$, yield the sharpest zero-free-region-independent (GRH-free) bounds on $B_2$ ($1.840503 < B_2 < 2.27945721 < 2.28364083$, more than $0.00599$ below Platt and Trudgian's $2.28545$ $\rho=1$ floor, alongside table-free $1.751324 \le B_2 < 2.865674$) as, to our knowledge, the first explicit $B_2$ bounds formalized in Lean, and establish midpoint involutions, finite pure-lower-half classifications, and explicit upper-half composite dominance across prime-deleted squarefree even wheels $W_S = 2\prod_{p \in S} p$.
+
+\subsection{Statement of Main Results}
+
+Our first theorem strengthens the general Parseval large sieve of \cite[Theorem~1.3 and Corollary~1.2]{Ramare2026} in arbitrary dimension by optimizing the Farey disjointness profile. Recall from \cite[\S 1]{Ramare2026} that a family $(K_q)_{q \le Q}$ with $K_q \subset \mathbb{Z}/q\mathbb{Z}$ is \emph{consistent and multiplicative} if $K_q \cong \prod_{p^\alpha \parallel q} K_{p^\alpha}$ under the Chinese Remainder Theorem and $K_q \bmod d = K_d$ whenever $d \mid q$, and satisfies the \emph{Johnsen--Gallagher condition} if $\#\{x \in K_q : x \equiv y \pmod d\} = |K_q| / |K_d|$ for all $d \mid q$ and $y \in K_d$ (automatic on squarefree moduli). Its local density-excess multiplicative function is
+\begin{equation}\label{eq:gq-def}
+  g(q) := \prod_{p^\alpha \parallel q} \left(\frac{p^\alpha}{|K_{p^\alpha}|} - \frac{p^{\alpha-1}}{|K_{p^{\alpha-1}}|}\right).
+\end{equation}
+Parameterizing Farey half-widths at scale $Q$ as $\delta_q = \psi(q/Q)/(qQ)$, we call $\psi : (0, 1] \to (0, \infty)$ a \emph{symmetric Farey-radius profile} if $v\psi(u) + u\psi(v) \le 1$ for all $u, v \in (0, 1]$ (guaranteeing $\delta_q + \delta_{q'} \le (qq')^{-1}$ across $1 \le q, q' \le Q$); non-self-overlap of $I_{1,1} \subset \mathbb{R}/\mathbb{Z}$ at $Q = q = 1$ ($2\delta_1 \le 1$) further requires $\psi(1) \le 1/2$, attained with equality by both $\psi_{\mathrm{Ram}}(u) = (1+u)^{-1}$ and $\psi^*(u) = 1 - u/2$.
+
+\begin{theorem}[Maximal Symmetric Farey-Arc Parseval Large Sieve]\label{thm:parseval-sieve}
+Let $Q \ge 1$ be an integer, let $t_0 \in \mathbb{R}$ and $L \ge 0$ be real numbers, and let $(u_n)_{n \in \mathbb{Z}}$ be a sequence of complex numbers supported on $n \in [t_0, t_0 + L] \cap \mathbb{Z}$ such that whenever $u_n \neq 0$, $n \bmod q \in K_q$ for every $1 \le q \le Q$, where $(K_q)_{q \le Q}$ is a consistent multiplicative sequence satisfying the Johnsen--Gallagher condition. Define the Farey radii
+\begin{equation}\label{eq:delta-star}
+  \delta_q^* := \frac{2Q - q}{2 q Q^2} \qquad (1 \le q \le Q),
+\end{equation}
+and let $c$ be Vaaler's Beurling--Selberg $L^2$ constant
+\begin{equation}\label{eq:vaaler-c}
+  c := \frac{4}{3} + \frac{2}{\pi^2}\int_0^1 \hat{J}(v)\hat{J}'(v)\,\frac{dv}{v} \in (0.89865049,\, 0.89870714),
+\end{equation}
+where $\hat{J}(v) = \pi v(1-v)\cot(\pi v) + v$ on $(0,1)$. Then
+\begin{equation}\label{eq:thm1-main}
+  \left|\sum_{n \in \mathbb{Z}} u_n\right|^2 \le \left(\sum_{n \in \mathbb{Z}} |u_n|^2\right) \left(\sum_{q=1}^Q \frac{g(q)}{L + c\,\dfrac{2 q Q^2}{2Q - q}}\right)^{-1}.
+\end{equation}
+In particular, if $\mathcal{Z} \subset [t_0, t_0 + L] \cap \mathbb{Z}$ avoids $L_p = (\mathbb{Z}/p\mathbb{Z}) \setminus K_p$ for every prime $p \le Q$, then
+\begin{equation}\label{eq:thm1-cor}
+  |\mathcal{Z}| \le \left(\sum_{q=1}^Q \frac{\mu^2(q)}{L + c\,\dfrac{2 q Q^2}{2Q - q}} \prod_{p \mid q}\frac{|L_p|}{p - |L_p|}\right)^{-1}.
+\end{equation}
+Moreover, $\psi^*(u) = 1 - u/2$ in \eqref{eq:delta-star} strictly dominates $\psi_{\mathrm{Ram}}(u) = (1+u)^{-1}$ for all $u \in (0,1)$ and is the unique pointwise maximum among all symmetric Farey-radius profiles with $\psi(1) = 1/2$.
+\end{theorem}
+
+Our second improvement removes a local prime-factor loss shared by Riesel--Vaughan \cite[Lemma~5]{RV1983}, Platt--Trudgian \cite[Lemma~2]{PT2020}, and Ramar\'e \cite[Eq.~(23)]{Ramare2026}, each of which sifted $[1,x]$ or $(M, M+N]$ while retaining $p = 3$ inside $\prod_{p \mid q, p > 2} \frac{2}{p-2}$. Because every twin-prime pair $(p, p+2)$ with $p > 3$ satisfies $p = 6t - 1$, passing to the index $t \in \mathbb{Z}$ compresses the continuous span from $y$ to $L < y/6$ (costing $-2\log 6 = -3.58352$) while removing $p = 2, 3$ from the sieve divisor sum (gaining $+\frac{8}{3}\log 3 + 2\log 2$), yielding a universal net gain of $+\frac{2}{3}\log 3 = +0.732408\dots$ across every large-sieve kernel. Simultaneously, for $p > Q$ neither $p$ nor $p+2$ can be divisible by any prime $\le Q$, cutting Riesel and Vaughan's $+2\pi(Q)+1$ sifting-prime tail in half to $+\pi(Q)$ and, via Theorem~\ref{thm:parseval-sieve} at $Q_0 = 2{,}000$, to $< 0.00846109\sqrt{x}$, which is then absorbed completely into the denominator shift reserve for all $x \ge 4\times 10^{18}$.
+
+\begin{theorem}[Explicit Short-Interval and Pointwise Twin-Prime Bounds]\label{thm:pi2-explicit}
+Let $C = 2 C_2 \in [1.320323628367,\, 1.320323635226] \subset (1.3203236271,\, 1.3203236355)$ be as in \eqref{eq:C2-def}, and define across all $y \ge 5 \times 10^{11}$ the strictly positive shift functions ($A_6^* = 9.753984$, $A_7^* = -5.300767$, $A_{8,1/4}^* = 1{,}628.458$, $A_9^* = 91.60$)
+\begin{equation}\label{eq:Fstar-def}
+  \begin{aligned}
+    F_{1/4}^*(y) &:= 9.753984 - \frac{5.300767}{\log y} - \frac{1{,}628.458}{y^{1/8}\log y} - \frac{91.60}{y^{1/2}\log y} > 7.47,\\
+    F^*(y) &:= 9.753984 - \frac{5.300767}{\log y} - \frac{49{,}200.07}{y^{1/5}\log y} - \frac{91.60}{y^{1/2}\log y} > 1.20,
+  \end{aligned}
+\end{equation}
+together with the unified envelope $F_{\max}^*(y) := \max\bigl(F_{1/4}^*(y),\, F^*(y)\bigr) > 7.4725 > 7.47$ ($F_{1/4}^*$ dominating up to $y \approx 5.50\times 10^{19}$).
+\begin{enumerate}
+  \item \textbf{(Uniform short-interval bound):} For every real $x \ge 0$ and every real $y \ge 5 \times 10^{11}$, setting $Q(y) := \sqrt{y / (6\times 0.89870714\times 1.11)}$, we have
+  \begin{equation}\label{eq:pi2-short}
+    \pi_2(x + y) - \pi_2(x) < \frac{8 C\, y}{(\log y)\bigl(\log y + F_{\max}^*(y)\bigr)} + \mathbf{1}_{x < 3 \le x+y} + \#\{p \in (x, x+y] \cap \mathcal{P}_2 : 5 \le p \le Q(y)\}.
+  \end{equation}
+  In particular, whenever $x \ge Q(y)$ (including all $(x, x+y]$ with $x \ge 0.40875\,\sqrt{y}$, and a fortiori $x \ge 0.41\,\sqrt{y}$, for $y \ge 5 \times 10^{11}$), the exception terms in \eqref{eq:pi2-short} vanish identically:
+  \begin{equation}\label{eq:pi2-short-clean}
+    \pi_2(x + y) - \pi_2(x) < \frac{8 C\, y}{(\log y)\bigl(\log y + F_{\max}^*(y)\bigr)} \qquad \bigl(\forall\, y \ge 5 \times 10^{11},\; x \ge Q(y)\bigr).
+  \end{equation}
+  \item \textbf{(Pointwise bound on $[1,x]$):} For all $x \ge 4 \times 10^{18}$,
+  \begin{equation}\label{eq:pi2-pointwise}
+    \pi_2(x) < \frac{8 C\, x}{(\log x)\bigl(\log x + F_{\max}^*(x)\bigr)} < \frac{8 C\, x}{(\log x)\bigl(\log x + F_{\max}^*(x)\bigr)} + 0.00846109\,x^{1/2},
+  \end{equation}
+  while the second upper bound in \eqref{eq:pi2-pointwise} also holds uniformly for $\pi_2(x+y) - \pi_2(x)$ across all $x \ge 0$ and $y \ge 4\times 10^{18}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[Explicit All-Origin Regularity-Enhanced Modulo-$6$ Shifts]\label{cor:regularity-shift}
+Combining the Fourier-regularity method of \cite[Corollary~2.6]{Ramare2026a} and \cite[Section~7]{Ramare2026} on the progression $p = 6t - 1$ with the Farey radii $\delta_q^*$ of \eqref{eq:delta-star} yields unconditionally for \emph{every} real origin $M \ge 0$ and $\log N \ge u_0$:
+\begin{equation}\label{eq:cor-1246}
+  \pi_2(M + N) - \pi_2(M) < \frac{8 C\, N}{(\log N)(\log N + A)},
+\end{equation}
+for all nine threshold-shift pairs $(u_0, A) \in \{(270, 10.60),\allowbreak\, (440, 11.35),\allowbreak\, (600, 11.81),\allowbreak\, (630, 12.21),\allowbreak\, (639, 12.378),\allowbreak\, (900, 12.57),\allowbreak\, (2{,}048, 12.70),\allowbreak\, (4{,}096, 12.75),\allowbreak\, (32{,}768, 12.80)\}$.
+\end{corollary}
+
+Table~\ref{tab:shifts} compares the leading denominator shifts in $\pi_2(M+N) - \pi_2(M) \le 8 C N / [(\log N)(\log N + A_6)]$ across published large-sieve methods and the present work.
+
+\begin{table}[!htbp]
+\centering
+\caption{Comparison of leading denominator shifts $A_6$ in $\pi_2(M+N)-\pi_2(M) \le \frac{8 C N}{(\log N)(\log N + A_6)}$.}
+\label{tab:shifts}
+\vspace{4pt}
+\begin{tabularx}{\linewidth}{lYr}
+\toprule
+\textbf{Source / Sieve Method} & \textbf{Regime \& Sieve Kernel} & \textbf{Shift $A_6$} \\
+\midrule
+\href{https://prove2.me/theorems/0b3aa912-642f-4b13-b915-0b43c7e7c385}{Siebert (1976)} \cite{Siebert1976} & Explicit all $x > 1$; unweighted Montgomery--Vaughan & $0.0000$ \\
+\href{https://projecteuclid.org/journals/arkiv-for-matematik/volume-21/issue-1-2/On-sums-of-primes/10.1007/BF02384300.full}{Riesel--Vaughan (1983)} \cite{RV1983} & Explicit finite $x$; Hilbert inequality ($\rho = 3/2$), unwheeled & $8.4633$ \\
+\href{https://arxiv.org/pdf/1803.01925}{Platt--Trudgian (2020)} \cite{PT2020} & Explicit finite $x$; Preissmann ($\rho \approx 1.3154$), unwheeled & $8.7261$ \\
+\href{https://arxiv.org/pdf/2609.25885}{Ramar\'e (Sep.\ 2026, \S 6)} \cite{Ramare2026} & Elementary Vaaler--Parseval ($\theta = 1.19$), $\delta_q = (q(q+Q))^{-1}$, unwheeled & $8.8660$ \\
+\href{https://arxiv.org/pdf/1803.01925}{Platt--Trudgian (\S 4.3.1)} \cite{PT2020} & \emph{Conditional} on Selberg's $\rho = 1$ conjecture, unwheeled & $9.2744$ \\
+\textbf{Proposition~\ref{prop:preissmann-mod6}} (this paper) & \textbf{GRH-free explicit}; Preissmann + modulo-$6$ wheel & $\mathbf{9.4585}$ \\
+\textbf{Theorem~\ref{thm:pi2-explicit}} (this paper) & \textbf{GRH-free explicit} ($N \ge 5\times 10^{11}$); exact-$c$ $\delta_q^*$ + mod-$6$ & $\mathbf{9.7540}$ \\
+\textbf{Corollary~\ref{cor:regularity-shift}} (this paper) & \textbf{GRH-free explicit} ($\log N \ge 270$, all $M \ge 0$); Fourier + $\delta_q^*$ + mod-$6$ & $\mathbf{10.6000}$ \\
+\textbf{Corollary~\ref{cor:regularity-shift}} (this paper) & \textbf{GRH-free explicit} ($\log N \ge 440$, all $M \ge 0$); bootstrap + $\delta_q^*$ + mod-$6$ & $\mathbf{11.3500}$ \\
+\href{https://arxiv.org/pdf/2609.25885}{Ramar\'e (Sep.\ 2026, Thm.\ 1.1)} \cite{Ramare2026} & Asymptotic large $N$ only; regularity + $\delta_q$, unwheeled & $11.5700$ \\
+\textbf{Corollary~\ref{cor:regularity-shift}} (this paper) & \textbf{GRH-free explicit} ($\log N \ge 600$, all $M \ge 0$); $255$-bin quadratic Fourier & $\mathbf{11.8100}$ \\
+\textbf{Corollary~\ref{cor:regularity-shift}} (this paper) & \textbf{GRH-free explicit} ($\log N \ge 630$, all $M \ge 0$); piecewise-linear Fourier & $\mathbf{12.2100}$ \\
+\textbf{Corollary~\ref{cor:regularity-shift}} (this paper) & \textbf{GRH-free explicit} ($\log N \ge 639$, all $M \ge 0$); $128$-cell integrated Fourier & $\mathbf{12.3780}$ \\
+\textbf{Corollary~\ref{cor:regularity-shift}} (this paper) & \textbf{GRH-free explicit} ($\log N \ge 900$, all $M \ge 0$); $30$-rad quartic Fourier & $\mathbf{12.5700}$ \\
+\textbf{Corollary~\ref{cor:regularity-shift}} (this paper) & \textbf{GRH-free explicit} ($\log N \ge 2{,}048$, all $M \ge 0$); $30$-rad signed-sine Fourier & $\mathbf{12.7000}$ \\
+\textbf{Corollary~\ref{cor:regularity-shift}} (this paper) & \textbf{GRH-free explicit} ($\log N \ge 4{,}096$, all $M \ge 0$); iterated signed-sine Fourier & $\mathbf{12.7500}$ \\
+\textbf{Corollary~\ref{cor:regularity-shift}} (this paper) & \textbf{GRH-free explicit} ($\log N \ge 32{,}768$, all $M \ge 0$); $32$-rad $48$-term Fourier & $\mathbf{12.8000}$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+To bound Brun's constant $B_2$, we follow Platt and Trudgian \cite{PT2020} in adopting the published empirical evaluations at $x_0 := 4\times 10^{18}$ of Oliveira e Silva, Herzog, and Pardi \cite{OeS2015} and \cite[Lemmas~5--6]{PT2020} (namely $\pi_2(x_0) = 3{,}023{,}463{,}123{,}235{,}320$ and $1.840503 \le B_2(x_0) \le 1.840518$), while also recording an independent, completely table-free enclosure verified directly from $4\times 10^7$ twin-prime enumeration. Direct $x_0$-Abel integration of Theorem~\ref{thm:pi2-explicit}(2) with Corollary~\ref{cor:regularity-shift} above $e^{270}$ yields $B_2 < 2.283640825$, delaying the Abel endpoint from $x_0$ to $16\times 10^{18}$ across $24$ Theorem~\ref{thm:pi2-explicit}(1) blocks of width $5\times 10^{17}$ yields $B_2 < 2.279642446$, and combining both reductions on their disjoint domains $[4\times 10^{18}, 16\times 10^{18}]$ and $[e^{270}, \infty)$ yields $B_2 < 2.27945721$.
+
+\begin{theorem}[Zero-Free-Region-Independent Enclosures for Brun's Constant]\label{thm:brun-constant}
+Let $B_2$ be Brun's constant defined in \eqref{eq:B2-def}. Without any $\zeta(s)$ or Dirichlet $L$-function zero-free input:
+\begin{enumerate}
+  \item Using the published evaluations $\pi_2(4\times 10^{18}) = 3{,}023{,}463{,}123{,}235{,}320$ and $1.840503 \le B_2(4\times 10^{18}) \le 1.840518$ of \cite{OeS2015,PT2020}, we have
+  \begin{equation}\label{eq:brun-record}
+    1.840503 < B_2 < 2.27945721 < 2.27964245 < 2.28364083
+  \end{equation}
+  (and $1.840503 < B_2 < 2.279468 < 2.279653$ using only \cite{MV1973,OeS2015,PT2020,Ramare2026a,Ramare2026} and the self-contained estimates proved in this paper, without any companion-paper inputs).
+  \item Independently of all external prime tables and all $L$-function zero-free inputs, direct enumeration up to $4\times 10^7$ combined with Theorem~\ref{thm:pi2-explicit} and Corollary~\ref{cor:all-scale-short}(2) gives $1.751324014270250396 \le B_2 < 2.865673852$ (in particular, $1.751324 < B_2 < 2.865674$).
+\end{enumerate}
+\end{theorem}
+
+Finally, let $P_r\# := \prod_{i=1}^r p_i$ denote the $r$-th primorial ($M_r := P_r\# / 2$), let $M(x) := \prod_{p \le x}(1 - p^{-1})$ be the Mertens product, and for any finite set $S$ of odd primes define the prime-deleted squarefree even wheel $W_S := 2\prod_{p \in S} p$, its odd midpoint $M_S := W_S / 2 = \prod_{p \in S} p$, and its least omitted odd prime $q_{\min}(W_S) := \min\{q \in \mathbb{P} : q \ge 3,\ q \notin S\}$. Because omitted prime squares in $(M_S, W_S)$ break palindromic primality across the midpoint $M_S$, we establish the general wheel involutions, the complete finite classification of pure-lower-half wheels, and an explicit upper-half composite dominance inequality across all $r \ge 3$.
+
+\begin{theorem}[Prime-Deleted Wheel Involutions, Square-Window Classification, and Upper-Half Composite Dominance]\label{thm:primorial-mirror}
+For any nonempty finite set $S$ of odd primes, set $\phi_2(W_S) := \prod_{p \in S}(p - 2)$, $\mathcal{T}(W_S) := \{x \in (1, W_S - 1) \cap \mathbb{Z} : \gcd(x, W_S) = 1\}$, and $\mathcal{A}_2(W_S) := \{r \in (0, W_S - 2) \cap \mathbb{Z} : \gcd(r(r+2), W_S) = 1\}$.
+\begin{enumerate}
+  \item \textbf{(Midpoint bijections and Goldbach duality):} $\mathcal{J}_S(x) := W_S - x$ is a fixed-point-free involution partitioning $\mathcal{T}(W_S)$ into equal halves of size $\frac{1}{2}(\varphi(W_S) - 2)$ on $(1, M_S)$ and $(M_S, W_S - 1)$. Likewise, no twin-admissible pair straddles or touches $M_S$, $(W_S - 1, W_S + 1)$ is the unique pair straddling $0 \bmod W_S$, and $\mathcal{I}_S(r) := W_S - r - 2$ is a fixed-point-free involution partitioning $\mathcal{A}_2(W_S)$ into equal halves of exact cardinality $\frac{1}{2}(\phi_2(W_S) - 1)$ on $(0, M_S)$ and $(M_S, W_S)$, pairing each $(r, r+2)$ with two linked $S$-rough Goldbach partitions $r + (W_S - r) = W_S$ and $(r+2) + (W_S - r - 2) = W_S$.
+  \item \textbf{(Complete classification of pure-lower-half wheels):} Across all squarefree even integers $W_S = 2 M_S \ge 2$ ($S$ finite, possibly empty at $W_\emptyset = 2$), the least $W_S$-rough composite $q_{\min}(W_S)^2$ satisfies:
+  \begin{enumerate}
+    \item $q_{\min}(W_S)^2 > W_S$ (zero $W_S$-rough composites in $(1, W_S)$) if and only if $W_S \in \{2, 6, 30\}$; and
+    \item $M_S < q_{\min}(W_S)^2 < W_S$ (zero $W_S$-rough composites in $(1, M_S)$ and at least one in $(M_S, W_S)$) if and only if $W_S \in \{10, 14, 42, 210\}$ (namely $P_3\#/3 = 10$, $2\cdot 7 = 14$, $P_4\#/5 = 42$, and $P_4\# = 210$). Within the pure-lower-totative regime $q_{\min}(W_S)^2 > M_S$, $\mathcal{A}_2(W_S) \cap (0, M_S)$ consists entirely of genuine twin primes with a strict excess over $\mathcal{A}_2(W_S) \cap (M_S, W_S)$ exclusively at $W_S \in \{42, 210\}$ ($2/2$ vs.\ $1/2$ at $W_S = 42$, and $7/7$ vs.\ $6/7$ at $W_S = 210$).
+  \end{enumerate}
+  \item \textbf{(Upper-half composite dominance for all $r \ge 3$):} For $3 \le r \le 8$, strictly more than $55\%$ of all interior twin primes in $(0, P_r\#)$ lie in $(0, M_r)$. Unconditionally for every integer $r \ge 3$, setting $R(p_r) := \frac{8}{\vartheta(p_r)^2 M(p_r)^2(1 - \phi_2(P_r\#)^{-1})}$ and $L(p_r) := 8 e^{2\gamma_0}(\log p_r / \vartheta(p_r))^2$, the fraction of upper-half twin-admissible pairs in $(M_r, P_r\#)$ that are genuine twin primes satisfies
+  \begin{equation}\label{eq:upper-composite-rate}
+    \frac{\pi_2(P_r\# - 2) - \pi_2(M_r)}{\frac{1}{2}(\phi_2(P_r\#) - 1)}
+    < R(p_r) = L(p_r)\!\left(\frac{R(p_r)}{L(p_r)}\right) \longrightarrow 0, \qquad
+    \left|\frac{R(p_r)}{L(p_r)} - 1\right| \le \frac{8 C_{\mathrm{cub}} + 24}{(\log p_r)^3},
+  \end{equation}
+  where $C_{\mathrm{cub}} < 5.760001\times 10^{109}$ holds across all $r \ge 3$ via the adaptive Euler-cell Mertens bound of \cite{WeeksZeta2026} (giving Mertens' constant $B \in [0.261497205362,\, 0.261497214631]$; whereas the asymptotic bound $(8 C_{\mathrm{cub}} + 24)(\log p_r)^{-3} < 1$ requires $\log p_r > 7.72\times 10^{36}$, direct sieve evaluation verifies the sharper bare-leading inequality $< L(p_r)$ across all $3 \le r \le 153$ and $351$ ranks up to $r = 2{,}198$). In particular, $1 - O((\log p_r / p_r)^2)$ of upper-half twin-admissible pairs are $p_{r+1}$-rough composites.
+\end{enumerate}
+\end{theorem}
+
+\section{Circular Farey Radii and Proof of \texorpdfstring{Theorem~\ref{thm:parseval-sieve}}{Theorem 1.1}}
+
+We establish Theorem~\ref{thm:parseval-sieve} directly on the torus $\mathbb{T} = \mathbb{R}/\mathbb{Z}$, avoiding any division-by-$L$ singularity when $L = 0$ and eliminating lattice endpoint slack.
+
+\begin{lemma}[Local Orthogonal Decomposition {\cite[\S 8]{Huxley1972}, \cite[Lemma~2.1 \& Theorem~2.2]{Ramare2026}}]\label{lem:local-orth}
+Let $(K_d)_{d \mid q}$ be consistent and multiplicative and satisfy the Johnsen--Gallagher condition, and set $\psi_q^*(n) := \sum_{\delta \mid q,\, n \in K_\delta} \mu(q/\delta)\frac{\delta}{|K_\delta|}$ and $\hat{\psi}_q(a) := \frac{1}{|K_q|}\sum_{c \in K_q} e(ac/q)$ for $\gcd(a,q) = 1$, where $e(z) := e^{2\pi i z}$. Then:
+\begin{enumerate}
+  \item $\psi_q^*(n) = \sum_{\substack{1 \le a \le q \\ \gcd(a,q)=1}} \hat{\psi}_q(a)\,e(-na/q)$, and $\sum_{\substack{1 \le a \le q \\ \gcd(a,q)=1}} |\hat{\psi}_q(a)|^2 = g(q)$ as defined in \eqref{eq:gq-def}.
+  \item Whenever a finitely supported sequence $(v_n)_{n \in \mathbb{Z}}$ satisfies $v_n = 0$ for $n \notin K_q$, its exponential sum $S_v(\alpha) := \sum_{n \in \mathbb{Z}} v_n e(n\alpha)$ obeys $\sum_{\substack{1 \le a \le q \\ \gcd(a,q)=1}} \overline{\hat{\psi}_q(a)}\,S_v(a/q) = g(q)\,S_v(0)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+By M\"obius inversion on divisors of $q$, $\sum_{\delta \mid q} \psi_\delta^*(n) = \frac{q}{|K_q|}\mathbf{1}_{n \in K_q}$ (and when $q$ is squarefree, $\psi_q^*(n) = \prod_{p \mid q}\bigl(\frac{p}{|K_p|}\mathbf{1}_{n \in K_p} - 1\bigr)$ factors directly across prime coordinates under the Chinese Remainder Theorem). Expanding $\mathbf{1}_{n \in K_q}$ into additive characters modulo $q$, grouping fractions $b/q = a/\delta$ by reduced denominator $\delta = q/\gcd(b,q)$, and applying the Johnsen--Gallagher uniformity $\#\{c \in K_q : c \equiv y \pmod \delta\} = |K_q|/|K_\delta|$ yields $\psi_q^*(n) = \sum_{\gcd(a,q)=1} \hat{\psi}_q(a)e(-na/q)$. Because $\psi_q^*(c) = g(q)$ for every $c \in K_q$, averaging $\psi_q^*(c)$ over $c \in K_q$ yields $g(q) = \sum_{\gcd(a,q)=1} \hat{\psi}_q(a)\bigl(|K_q|^{-1}\sum_{c \in K_q} e(-ac/q)\bigr) = \sum_{\gcd(a,q)=1}|\hat{\psi}_q(a)|^2$. Moreover, since $\psi_q^*(n)$ is real-valued, taking complex conjugates in (1) gives $\psi_q^*(n) = \overline{\psi_q^*(n)} = \sum_{\gcd(a,q)=1}\overline{\hat{\psi}_q(a)}\,e(na/q)$, whence $\sum_{\gcd(a,q)=1}\overline{\hat{\psi}_q(a)}\,S_v(a/q) = \sum_{n \in \mathbb{Z}} v_n\,\psi_q^*(n) = g(q)\,S_v(0)$ without requiring $K_q = -K_q$ (indeed, conjugation in (2) is essential when $K_q \neq -K_q$: for $q=3$, $K_3=\{1\}$, and $v_n = \mathbf{1}_{n=1}$, the unconjugated sum $\sum_{a=1,2}\hat{\psi}_3(a)S_v(a/3) = \sum_{a=1,2} e(2a/3) = -1$ whereas the conjugated sum equals $g(3) = 2$).
+\end{proof}
+
+\begin{proposition}[Circular Farey Disjointness and Strict Dominance]\label{prop:farey-pareto}
+Let $Q \ge 1$ be an integer and define $\delta_q^* = \frac{2Q - q}{2qQ^2}$ for $1 \le q \le Q$.
+\begin{enumerate}
+  \item For any two distinct reduced Farey fractions $a/q \not\equiv a'/q' \pmod 1$ with $1 \le q, q' \le Q$ and $\gcd(a,q) = \gcd(a',q') = 1$, their circular distance on $\mathbb{T} = \mathbb{R}/\mathbb{Z}$ satisfies
+  \begin{equation}\label{eq:farey-sep}
+    \left\|\frac{a}{q} - \frac{a'}{q'}\right\|_{\mathbb{T}} \ge \delta_q^* + \delta_{q'}^*.
+  \end{equation}
+  Hence the open arcs $I_{a,q} := (a/q - \delta_q^*,\, a/q + \delta_q^*) \subset \mathbb{T}$ are pairwise disjoint, and each $I_{a,q}$ has total length $2\delta_q^* \le 1$ so it embeds injectively into $\mathbb{T}$.
+  \item For every $1 \le q < Q$, $\delta_q^* > \frac{1}{q(q+Q)}$, equivalently $(\delta_q^*)^{-1} = \frac{2qQ^2}{2Q-q} < q(q+Q)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (1), note $2\delta_q^* = \frac{2Q-q}{qQ^2} \le \frac{2Q-1}{Q^2} \le 1$ for all $Q \ge 1$. Consider distinct reduced classes $a/q \not\equiv a'/q' \pmod 1$. If $q = q' = Q$, then $Q \ge 2$ and $\|a/Q - a'/Q\|_{\mathbb{T}} \ge \frac{1}{Q} > \frac{1}{Q^2} = 2\delta_Q^*$. Otherwise $\|a/q - a'/q'\|_{\mathbb{T}} \ge \frac{1}{qq'}$. Writing $u = q/Q \in (0,1]$ and $v = q'/Q \in (0,1]$, $(1-u)(1-v) \ge 0$ implies $u + v - uv = 1 - (1-u)(1-v) \le 1$. Dividing by $qq' = uvQ^2$ yields
+\[
+  \delta_q^* + \delta_{q'}^* = \frac{2 - u}{2 u Q^2} + \frac{2 - v}{2 v Q^2} = \frac{v(2-u) + u(2-v)}{2 u v Q^2} = \frac{u + v - uv}{qq'} \le \frac{1}{qq'} \le \left\|\frac{a}{q} - \frac{a'}{q'}\right\|_{\mathbb{T}}.
+\]
+For (2), $(2Q - q)(q + Q) - 2Q^2 = q(Q - q) > 0$ for all $1 \le q < Q$.
+\end{proof}
+
+\begin{remark}[Pointwise Maximality Among Symmetric Profiles with $\psi(1) = 1/2$]\label{rem:farey-max}
+For any symmetric Farey-radius profile $\psi : (0, 1] \to (0, \infty)$ satisfying $v\psi(u) + u\psi(v) \le 1$ across $u, v \in (0, 1]$, normalizing the largest-denominator endpoint at $\psi(1) = 1/2$ (as in $\psi_{\mathrm{Ram}}(u) = (1+u)^{-1}$ and $\psi^*(u) = 1 - u/2$, matching the torus non-self-overlap cap $2\delta_1 \le 1$ at $Q = 1$) and substituting $u = 1$ gives immediately $\psi(v) \le 1 - v/2 = \psi^*(v)$ for all $v \in (0, 1]$.
+\end{remark}
+
+\begin{lemma}[Vaaler's Beurling--Selberg Interval Majorant {\cite[Lemma~5 \& Theorem~6]{Vaaler1985}, \cite[Lemma~3.1 \& Theorem~4.1]{Ramare2026}}]\label{lem:vaaler-majorant}
+For any real $t_0 \in \mathbb{R}$, $L \ge 0$, and $\delta > 0$, let $C_{[t_0, t_0+L], \delta}(x) := C_{[-L/2, L/2], \delta}(x - t_0 - L/2)$ be Vaaler's bandlimited majorant constructed from the Beurling--Selberg function $B(z)$. Then:
+\begin{enumerate}
+  \item $C_{[t_0, t_0+L], \delta}(x) \ge \mathbf{1}_{[t_0, t_0+L]}(x)$ for every $x \in \mathbb{R}$ (including $x = t_0$ and $x = t_0 + L$).
+  \item Its Fourier transform $\hat{C}_{[t_0, t_0+L], \delta}(\xi) := \int_{-\infty}^\infty C_{[t_0, t_0+L], \delta}(x)\,e(-\xi x)\,dx$ vanishes identically for $|\xi| \ge \delta$ and satisfies $\hat{C}_{[t_0, t_0+L], \delta}(0) = L + \delta^{-1}$.
+  \item By Plancherel's theorem and the folded symmetry $\hat{J}(1-v) = 1 - \hat{J}(v)$, $\hat{J}'(1-v) = \hat{J}'(v)$ on $(0, 1/2]$,
+  \begin{equation}\label{eq:vaaler-l2}
+    \int_{-\delta}^\delta \left|\hat{C}_{[t_0, t_0+L], \delta}(\xi)\right|^2 d\xi = \int_{-\infty}^\infty \left|C_{[t_0, t_0+L], \delta}(x)\right|^2 dx \le L + c\,\delta^{-1},
+  \end{equation}
+  where $c = \frac{4}{3} + \frac{2}{\pi^2}\int_0^{1/2} \hat{J}'(v)\bigl(\frac{\hat{J}(v)}{v} + \frac{1-\hat{J}(v)}{1-v}\bigr)\,dv \in (0.89865049,\, 0.89870714)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Parts (1)--(2) and $\int_{\mathbb{R}} |C_{[-M,M],\delta}|^2 \le 2M + c\delta^{-1}$ ($2M = L$) are proved in \cite[Lemma~3.1 and Theorem~4.1]{Ramare2026} following \cite{Vaaler1985}. At $\delta = 1$ with $\ell = L \ge 0$, compact-band Parseval decomposes $E(\ell) := \int_{\mathbb{R}} C_{[-\ell/2,\ell/2],1}^2 = 2\bigl(K(\ell)+M(\ell)+T(\ell)\bigr)$, where $T(\ell) = \frac{1}{6} + \frac{1 - \sin(2\pi\ell)/(2\pi\ell)}{(2\pi\ell)^2} \to \frac{1}{6}$, $M(\ell) = \frac{H(\ell)}{2} - \frac{1}{2\pi^2\ell} + \frac{1}{4\pi^3\ell^2}\int_0^1 \hat{J}''(v)\sin(2\pi\ell v)\,dv \le \frac{1}{2}$ ($\int_0^1 |\hat{J}''| = \frac{\pi^2}{2}-2$), and completing $q(v) := (\hat{J}(v)^2 - 1)/v^2$ on $[0,1]$ ($q(0) = -\frac{2\pi^2}{3}$, $q(1) = -1$, $q' \ge 0$ on $(0,1)$) via $R(v) := q(v)\mathbf{1}_{(0,1]}(v) - v^{-2}\mathbf{1}_{(1,\infty)}(v) \in L^1(\mathbb{R})$ gives $2K(\ell) - \ell = c - \frac{4}{3} - \frac{1}{\pi^2}\int_{\mathbb{R}} R(v)\cos(2\pi\ell v)\,dv \to c - \frac{4}{3}$, $E(\ell) \le \ell + c - \frac{1}{90\ell} + \frac{573}{5000\ell^2}$ ($\ell \ge 2$), and unconditionally $E(\ell) \le \ell + c$. Folding $[0,1]$ onto $[0, 1/2]$ via $\hat{J}(1-v) = 1 - \hat{J}(v)$ and $\hat{J}'(1-v) = \hat{J}'(v)$ (\cite[Lemma~4.2]{Ramare2026}) and applying monotonicity of $\hat{J}(v)$ and $\hat{J}'(v)/v \in [-2\pi^2/3, 2-\pi^2/2]$ across $32{,}000$ subintervals of $[0, 1/2]$ yields $c \in [0.898668399,\, 0.898703734] \subset (0.89865049,\, 0.89870714)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:parseval-sieve}]
+Let $S(\alpha) := \sum_{n \in \mathbb{Z}} u_n e(n\alpha)$ for $\alpha \in \mathbb{T}$. Replacing $u_n$ by $|u_n|$ neither decreases $|\sum_n u_n|$ nor alters $\sum_n |u_n|^2$ or the support condition, so we may assume $u_n \ge 0$ and $\sum_n u_n > 0$. Set $\theta_q := \bigl(L + c(\delta_q^*)^{-1}\bigr)^{-1} > 0$ for $1 \le q \le Q$. Because $\hat{C}_{[t_0, t_0+L], \delta_q^*}$ is supported on $(-\delta_q^*, \delta_q^*)$ and the arcs $I_{a,q} = (a/q - \delta_q^*, a/q + \delta_q^*) \subset \mathbb{T}$ are pairwise disjoint by Proposition~\ref{prop:farey-pareto}(1), we define $J_Q \in L^2(\mathbb{T})$ by
+\[
+  J_Q(\alpha) := \begin{cases}
+    \theta_q\,\hat{\psi}_q(a)\,\overline{\hat{C}_{[t_0, t_0+L], \delta_q^*}(\alpha - a/q)}, & \text{if } \alpha \in I_{a,q} \text{ with } 1 \le a \le q \le Q,\ \gcd(a,q)=1,\\
+    0, & \text{otherwise.}
+  \end{cases}
+\]
+By pairwise disjointness of $I_{a,q}$, Lemma~\ref{lem:local-orth}(1), and Lemma~\ref{lem:vaaler-majorant}(3),
+\begin{align}\label{eq:JQ-L2}
+  \int_{\mathbb{T}} |J_Q(\alpha)|^2\,d\alpha
+  &= \sum_{q=1}^Q \theta_q^2 \sum_{\substack{1 \le a \le q \\ \gcd(a,q)=1}} |\hat{\psi}_q(a)|^2 \int_{-\delta_q^*}^{\delta_q^*} \left|\hat{C}_{[t_0, t_0+L], \delta_q^*}(\beta)\right|^2 d\beta \nonumber\\
+  &\le \sum_{q=1}^Q \theta_q^2\, g(q)\bigl(L + c(\delta_q^*)^{-1}\bigr)
+  = \sum_{q=1}^Q \theta_q g(q).
+\end{align}
+Next, changing variables $\alpha = a/q + \beta$ on each $I_{a,q}$ and applying Lemma~\ref{lem:local-orth}(2) to $v_n(\beta) := u_n e(n\beta)$ gives, by Fourier inversion $C_{[t_0, t_0+L], \delta_q^*}(n) = \int_{-\delta_q^*}^{\delta_q^*} \hat{C}_{[t_0, t_0+L], \delta_q^*}(\beta)\,e(n\beta)\,d\beta$ and Lemma~\ref{lem:vaaler-majorant}(1):
+\begin{align*}
+  \int_{\mathbb{T}} S(\alpha)\,\overline{J_Q(\alpha)}\,d\alpha
+  &= \sum_{q=1}^Q \theta_q \int_{-\delta_q^*}^{\delta_q^*} \left(\sum_{\substack{1 \le a \le q \\ \gcd(a,q)=1}} \overline{\hat{\psi}_q(a)}\,S\!\left(\frac{a}{q} + \beta\right)\right) \hat{C}_{[t_0, t_0+L], \delta_q^*}(\beta)\,d\beta \\
+  &= \sum_{q=1}^Q \theta_q g(q) \sum_{n \in \mathbb{Z}} u_n\, C_{[t_0, t_0+L], \delta_q^*}(n)
+  \ge \left(\sum_{n \in \mathbb{Z}} u_n\right) \sum_{q=1}^Q \theta_q g(q).
+\end{align*}
+Applying Cauchy--Schwarz on $L^2(\mathbb{T})$, Parseval's identity $\int_{\mathbb{T}} |S(\alpha)|^2 d\alpha = \sum_n u_n^2$, and \eqref{eq:JQ-L2} yields \eqref{eq:thm1-main} upon dividing by $\sum_{q=1}^Q \theta_q g(q) > 0$. Specializing to squarefree moduli yields \eqref{eq:thm1-cor}, while Proposition~\ref{prop:farey-pareto}(2) and Remark~\ref{rem:farey-max} establish strict dominance and pointwise maximality.
+\end{proof}
+
+\section{Exact \texorpdfstring{$5$}{5}-Rough Convolution for \texorpdfstring{$J_0(u)$}{J0(u)} and \texorpdfstring{$\eta_1$}{eta1} Envelopes}
+
+To apply Theorem~\ref{thm:parseval-sieve} to twin primes after pre-wheeling modulo $6$, we establish explicit asymptotics, $\eta_1$ prime-sum identities, and both inclusive quarter-power and $u^{-2/5}$ remainder bounds for the $5$-rough twin-sieve sum
+\begin{equation}\label{eq:J0-def}
+  J_0(u) := \sum_{\substack{1 \le q \le u \\ \gcd(q, 6) = 1}} \mu^2(q) \prod_{p \mid q} \frac{2}{p - 2} \qquad (u > 0).
+\end{equation}
+
+\begin{lemma}[Exact $5$-Rough Multiplicative Convolution Kernel]\label{lem:g6-kernel}
+Let $D(x) := \sum_{1 \le m \le x} \frac{d(m)}{m}$ (equal to $0$ for $0 < x < 1$), where $d(m)$ is the divisor function, and define the multiplicative function $g_6 : \mathbb{N} \to \mathbb{Q}$ on prime powers by $g_6(p^k) = 0$ for all $k \ge 4$ and:
+\begin{align}
+  p = 2 &: \quad g_6(2) = -1, \quad g_6(4) = \frac{1}{4}, \quad g_6(2^k) = 0 \;\;(k \ge 3), \label{eq:g6-2}\\
+  p = 3 &: \quad g_6(3) = -\frac{2}{3}, \quad g_6(9) = \frac{1}{9}, \quad g_6(3^k) = 0 \;\;(k \ge 3), \label{eq:g6-3}\\
+  p \ge 5 &: \quad g_6(p) = \frac{4}{p(p-2)}, \quad g_6(p^2) = -\frac{3p+2}{p^2(p-2)}, \quad g_6(p^3) = \frac{2}{p^2(p-2)}. \label{eq:g6-p}
+\end{align}
+Then for every real $u > 0$,
+\begin{equation}\label{eq:J0-conv}
+  J_0(u) = \sum_{1 \le n \le u} g_6(n)\, D\!\left(\frac{u}{n}\right).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+In the ring of rational arithmetic functions under Dirichlet convolution $*$, write $\tilde{d}(m) := \frac{d(m)}{m} = (\tilde{\zeta} * \tilde{\zeta})(m)$ with $\tilde{\zeta}(n) := \frac{1}{n}$, whose Dirichlet inverse is $\tilde{\mu}(n) := \frac{\mu(n)}{n}$. Setting $a_6(q) := \mathbf{1}_{\gcd(q,6)=1}\mu^2(q)\prod_{p \mid q}\frac{2}{p-2}$ and defining $g_6 := a_6 * (\tilde{\mu} * \tilde{\mu})$ makes $g_6$ multiplicative with $g_6 * \tilde{d} = a_6$. Since $(\tilde{\mu} * \tilde{\mu})(p^j)$ equals $1, -\frac{2}{p}, \frac{1}{p^2}$, and $0$ for $j = 0, 1, 2$, and $j \ge 3$, finite convolution on prime powers gives \eqref{eq:g6-2}--\eqref{eq:g6-3} at $p \in \{2, 3\}$ (where $a_6(p^i) = \mathbf{1}_{i=0}$) and, for $p \ge 5$ (where $a_6(1)=1, a_6(p)=\frac{2}{p-2}$, and $a_6(p^i)=0$ for $i \ge 2$), gives $g_6(p) = \frac{2}{p-2} - \frac{2}{p} = \frac{4}{p(p-2)}$, $g_6(p^2) = \frac{1}{p^2} - \frac{4}{p(p-2)} = -\frac{3p+2}{p^2(p-2)}$, $g_6(p^3) = \frac{2}{p^2(p-2)}$, and $g_6(p^k) = 0$ for $k \ge 4$. Summing $a_6(q) = \sum_{nm = q} g_6(n)\tilde{d}(m)$ over $1 \le q \le \lfloor u \rfloor$ via the finite hyperbola bijection $nm \le \lfloor u \rfloor \iff (n \le \lfloor u \rfloor \text{ and } m \le \lfloor u/n \rfloor)$ yields \eqref{eq:J0-conv} for all $u > 0$ (both sides being $0$ when $0 < u < 1$).
+\end{proof}
+
+\begin{proposition}[Explicit Laurent Polynomial, $\eta_1$ Identity, and Remainder Envelopes for $J_0(u)$]\label{prop:J0-asymptotic}
+For every $u > 0$, write $J_0(u) = P^*(\log u) + E_{J_0}(u)$ where $P^*(t) := A_2^* t^2 + A_1^* t + A_0^*$. Let $\gamma_0$, $\gamma_1$, and $\eta_1 := \gamma_0 + \sum_{p \ge 2}\frac{\log p}{p(p-1)}$ denote Euler's constant, the first Stieltjes constant, and the unwheeled Selberg constant \cite{WeeksBT2026}. Then:
+\begin{enumerate}
+  \item With $G_6(s) := \sum_{n=1}^\infty g_6(n) n^{-s}$ (absolutely convergent for $\operatorname{Re}(s) > -1/2$), we have $G_6(0) = \frac{1}{6 C}$, $A_2^* = \frac{1}{12 C}$, and
+  \begin{equation}\label{eq:A1-A0-exact}
+    2\eta_2^* := \frac{A_1^*}{A_2^*} = 2(S_1 + 2\gamma_0) = 4\eta_1 + 2\log 2 + \frac{4}{3}\log 3, \qquad
+    \frac{A_0^*}{A_2^*} = (S_1 + 2\gamma_0)^2 + S_2 - 2\gamma_0^2 - 4\gamma_1,
+  \end{equation}
+  where $S_1 := 2\log 2 + \log 3 + \sum_{p \ge 5} \frac{2\log p}{p(p-1)}$, $S_2 := -4(\log 2)^2 - \frac{3}{2}(\log 3)^2 - \sum_{p \ge 5} \frac{2(4p^2 - 5p + 2)(\log p)^2}{p^2(p-1)^2}$, and the twin prime-log series satisfies the exact $O(p^{-3}\log p)$ reduction
+  \begin{equation}\label{eq:eta1-twin-id}
+    \sum_{p \ge 5} \frac{2\log p}{p(p-2)} = 2\left(\eta_1 - \gamma_0 - \frac{\log 2}{2} - \frac{\log 3}{6}\right) + \sum_{p \ge 5} \frac{2\log p}{p(p-1)(p-2)},
+  \end{equation}
+  yielding the rigorous enclosures
+  \begin{align}\label{eq:A-enclosures}
+    C &\in (1.3203236271,\, 1.3203236355), \qquad
+    A_2^* \in (0.0631158384,\, 0.0631158390), \nonumber\\
+    2\eta_2^* &= 4\eta_6 \in (8.1814396274,\, 8.1814406876), \qquad
+    A_0^* \in [0.52948608,\, 0.52949257].
+  \end{align}
+  \item Let $H_6(s) := \sum_{n=1}^\infty |g_6(n)| n^{-s}$ for $s > -1/2$. Then $H_6(-2/5) \le 337.4$ (more than $2.81\times$ smaller than the unwheeled bound $H(-2/5) < 950.05$ of \cite[Lemma~4]{PT2020}), and against the exact Laurent polynomial $P^*(\log u)$,
+  \begin{equation}\label{eq:EJ0-bound}
+    \left|E_{J_0}(u)\right| \le \min\!\left(\frac{408}{25}\,u^{-1/4},\; 354.37122\, u^{-2/5}\right) \qquad (\forall\, u > 0).
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Define $E(x) := D(x) - \frac{1}{2}(\log x)^2 - 2\gamma_0\log x - \gamma_0^2 + 2\gamma_1$ for all $x > 0$ ($D(x) = 0$ on $0 < x < 1$). By \cite[Lemma~1]{PT2020}, $|E(x)| \le 1.0503\, x^{-2/5}$ holds for \emph{all} $x > 0$, including $0 < x < 1$. Extending \eqref{eq:J0-conv} over all $n \ge 1$ via $D(u/n) = 0$ ($n > u$) yields
+\[
+  J_0(u) = \sum_{n=1}^\infty g_6(n)\left[\frac{1}{2}\log^2\!\left(\frac{u}{n}\right) + 2\gamma_0\log\!\left(\frac{u}{n}\right) + \gamma_0^2 - 2\gamma_1\right] + \sum_{n=1}^\infty g_6(n)\, E\!\left(\frac{u}{n}\right).
+\]
+At $s = 0$, $G_6(0) = \frac{1}{4}\cdot\frac{4}{9}\prod_{p \ge 5}\frac{(p-1)^2}{p(p-2)} = \frac{1}{6C}$, while $\sum_{n \ge 1} g_6(n)\log n = -S_1 G_6(0)$, $\sum_{n \ge 1} g_6(n)(\log n)^2 = (S_1^2 + S_2)G_6(0)$, $\sum_{p \ge 5}\frac{2\log p}{p(p-1)} = 2\bigl(\eta_1 - \gamma_0 - \frac{\log 2}{2} - \frac{\log 3}{6}\bigr)$, and $\frac{2}{p(p-2)} - \frac{2}{p(p-1)} = \frac{2}{p(p-1)(p-2)}$ together establish \eqref{eq:A1-A0-exact}--\eqref{eq:eta1-twin-id}, with cubic prime-sum tail $< 1.8\times 10^{-12}$ above $3{,}001{,}999$.\par {\sloppy Evaluating the odd-prime Euler product through $20{,}000{,}000$ ($1{,}270{,}606$ odd primes) with the $+2.4225$ Brun--Titchmarsh tail \cite{WeeksBT2026} encloses $C \in [1.320323627179,\allowbreak\, 1.320323635411] \subset (1.3203236271,\allowbreak\, 1.3203236355)$ and $A_2^* = \frac{1}{12 C} \in (0.0631158384,\allowbreak\, 0.0631158390)$ (and $C \in [1.320323628367,\allowbreak\, 1.320323635226]$ via $21\text{M}$/$30\text{M}$ Euler-product cutoffs with \cite{WeeksBT2026}). Likewise, the Euler-cell Stieltjes bridge of \cite{WeeksZeta2026} certifies $2\eta_2^* = 4\eta_6 \in (8.1814396274,\allowbreak\, 8.1814406876)$ in \eqref{eq:A-enclosures} (refined to $[8.181439816,\allowbreak\, 8.181440003]$ via the $20{,}000{,}000$-prime Stieltjes ledger of \cite{WeeksBT2026,WeeksSubcubic2026} and independently via the modulo-$30$ Chebyshev factorial identity). Finally, bounding the $5$-rough Euler product $H_6(-2/5) = (1 + 2^{2/5} + 2^{-6/5})\allowbreak(1 + \tfrac{2}{3}3^{2/5} + 3^{-6/5})\allowbreak\prod_{p \ge 5}(1 +\allowbreak (4 p^{2/5} +\allowbreak (3p+2)p^{-6/5} +\allowbreak 2 p^{-8/5})/(p-2)) \le 337.4$ using the $+2.4225$ prime-tail bound above $300{,}000$ \cite{WeeksBT2026} (or $< 343.9$ via classical Montgomery--Vaughan $2y/\log y$ \cite{MV1973}; see Remark~\ref{rem:companion-free-brun}) and multiplying by $1.0503$ gives $|E_{J_0}(u)| \le 1.0503\,H_6(-2/5)\,u^{-2/5} \le 354.37122\,u^{-2/5}$ for all $u > 0$, while combining the inclusive quarter-power divisor-sum tail (whose complete $u > 0$ proof resides in the $77$ \texttt{Goldbach.*} modules bundled inside \texttt{Pass110} of our Zenodo deposit \href{https://doi.org/10.5281/zenodo.24376138}{\texttt{doi:10.5281/zenodo.24376138}}, imported by \texttt{DonorQuarter110}, with $[1, 3.002\times 10^6]$ also checked in Python Audit~2) with quadratic log-polynomial uniqueness yields $|E_{J_0}(u)| \le \frac{408}{25}\,u^{-1/4}$ for all $u > 0$, proving \eqref{eq:EJ0-bound}.\par}
+\end{proof}
+
+\begin{lemma}[Degree-One Rational Kernel Abel Summation]\label{lem:abel-linear}
+Fix $\theta \in (0, 2)$ and $Q > 1$, and define on $v \in [0, 1]$ the smooth weight and continuous rational kernel
+\[
+  w(v) := \left(1 + \frac{2v}{\theta(2-v)}\right)^{-1} = \frac{\theta(2-v)}{2\theta + (2-\theta)v}, \qquad
+  K_\theta(v) := \frac{2}{2\theta + (2-\theta)v},
+\]
+so that $\frac{1 - w(v)}{v} = K_\theta(v)$ for all $v \in (0, 1]$ with continuous extension $K_\theta(0) = \frac{1}{\theta}$. Then
+\begin{equation}\label{eq:abel-decomp}
+  \sum_{\substack{1 \le q \le Q \\ \gcd(q,6)=1}} \mu^2(q) \left(\prod_{p \mid q}\frac{2}{p-2}\right) w\!\left(\frac{q}{Q}\right)
+  \ge A_2^*\Bigl[(\log Q)^2 + C_{1,Q}\log Q + C_{0,Q}\Bigr] - \mathcal{R}_1(Q) - \mathcal{R}_2(Q),
+\end{equation}
+where $I_1(\theta) := \int_0^1 K_\theta(v)\,dv = \frac{2}{2-\theta}\log\!\left(\frac{2+\theta}{2\theta}\right)$, $I_2(\theta) := \int_0^1 K_\theta(v)\log v\,dv < 0$,
+\begin{equation}\label{eq:C1Q-C0Q}
+  C_{1,Q} := 2\eta_2^* - 2 I_1(\theta), \qquad
+  C_{0,Q} := \frac{A_0^*}{A_2^*} - 2\eta_2^* I_1(\theta) - 2 I_2(\theta),
+\end{equation}
+and, setting $W_\alpha(\theta) := w(1) + \int_0^1 v^{-\alpha}|w'(v)|\,dv$, the remainder terms satisfy $\mathcal{R}_2(Q) \le \frac{2 A_2^* + A_0^*}{\theta Q}$ and
+\begin{equation}\label{eq:R1-R2}
+  \left|\mathcal{R}_1(Q)\right| \le \min\!\left\{\frac{408}{25}\,W_{1/4}(\theta)\,Q^{-1/4},\; 354.37122\,W_{2/5}(\theta)\,Q^{-2/5}\right\}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Because $J_0(u) = 0$ for $u < 1$ and $w$ is $C^1$ with $w'(v) = \frac{-4\theta}{(2\theta + (2-\theta)v)^2} < 0$ on $[0, 1]$, Riemann--Stieltjes integration by parts gives
+\begin{align*}
+  \sum_{1 \le q \le Q} a_6(q)\,w(q/Q)
+  &= J_0(Q)w(1) - \int_1^Q J_0(u)\,w'(u/Q)\,\frac{du}{Q} \\
+  &= \mathcal{M}(Q) + E_{J_0}(Q)w(1) - \int_{1/Q}^1 E_{J_0}(Qv)\,w'(v)\,dv,
+\end{align*}
+where $\mathcal{M}(Q) := P^*(\log Q)w(1) - \int_{1/Q}^1 P^*(\log Q + \log v)\,w'(v)\,dv$. Since $w' < 0$ and $Qv > 0$ holds throughout $v \in [1/Q, 1]$, Proposition~\ref{prop:J0-asymptotic}(2) (\eqref{eq:EJ0-bound}) bounds the $E_{J_0}$-contribution by both weighted moments in \eqref{eq:R1-R2}. Integrating $\mathcal{M}(Q)$ back by parts on $[1/Q, 1]$ and replacing $\frac{1 - w(v)}{v}$ by $K_\theta(v)$ across $[0, 1]$ yields
+\begin{align*}
+  \mathcal{M}(Q) &= P^*(0)w(1/Q) + \int_{1/Q}^1 \bigl(2A_2^*(\log Q + \log v) + A_1^*\bigr)\frac{w(v)}{v}\,dv \\
+  &= P^*(\log Q) - \int_0^1 \bigl(2A_2^*(\log Q + \log v) + A_1^*\bigr)K_\theta(v)\,dv \\
+  &\quad + \int_0^{1/Q} \bigl(2A_2^*\log(Qv) + A_1^*\bigr)K_\theta(v)\,dv - A_0^*(1 - w(1/Q)).
+\end{align*}
+Evaluating $\int_0^1 K_\theta(v)\,dv = \frac{2}{2-\theta}\log\frac{2+\theta}{2\theta}$ gives $A_2^*[(\log Q)^2 + C_{1,Q}\log Q + C_{0,Q}]$, while on $(0, 1/Q)$ dropping $A_1^* K_\theta(v) \ge 0$ and using $\log(Qv) \le 0$ and $0 < K_\theta(v) \le \frac{1}{\theta}$ yields $-\mathcal{R}_2(Q)$.
+\end{proof}
+
+\section{Explicit Twin-Prime Bounds Across All Scales}
+
+\begin{proof}[Proof of Theorem~\ref{thm:pi2-explicit} and Corollary~\ref{cor:regularity-shift}]
+Let $x \ge 0$ and $y \ge 5\times 10^{11}$, and set $c_{\mathrm{up}} := 0.89870714 > c$ (Lemma~\ref{lem:vaaler-majorant}(3)), $\theta := \frac{111}{100}$, and $Q(y) := \sqrt{\frac{y}{6 c_{\mathrm{up}}\theta}} > 289{,}027$. Setting $Q_{\mathrm{int}} := \lfloor Q(y) \rfloor \ge 2$, monotonicity of $R \mapsto \frac{R^2}{2R - q}$ for $R \ge q$ ($\frac{\partial}{\partial R}\bigl(\frac{R^2}{2R-q}\bigr) = \frac{2R(R-q)}{(2R-q)^2} \ge 0$) gives $\frac{2q Q_{\mathrm{int}}^2}{2Q_{\mathrm{int}} - q} \le \frac{2q Q(y)^2}{2Q(y) - q}$ for every $1 \le q \le Q_{\mathrm{int}}$, so \eqref{eq:thm1-cor} holds verbatim with the real cutoff $Q(y)$ in both $q \le Q(y)$ and $w(q/Q(y))$.
+
+Partition $\mathcal{P}_2 \cap (x, x+y]$ into: (a) $p = 3$ (contributing $\mathbf{1}_{x < 3 \le x+y}$), (b) primes $5 \le p \le Q(y)$ in $(x, x+y] \cap \mathcal{P}_2$, and (c) twin primes $(p, p+2)$ with $p \in (x, x+y]$ and $p > Q(y)$. Every $p$ in class (c) has $p = 6t - 1$ with $t \in [t_{\min}, t_{\max}] \cap \mathbb{Z}$, where $t_{\min} := \lfloor\frac{x+1}{6}\rfloor + 1 > \frac{x+1}{6}$ and $t_{\max} := \lfloor\frac{x+y+1}{6}\rfloor \le \frac{x+y+1}{6}$. If $t_{\max} \ge t_{\min}$, its continuous span satisfies strictly
+\[
+  L := t_{\max} - t_{\min} < \frac{x + y + 1}{6} - \frac{x + 1}{6} = \frac{y}{6}.
+\]
+For every prime $5 \le \ell \le Q(y)$, since $p + 2 > p > Q(y) \ge \ell$, $t \bmod \ell$ avoids $\pm 6^{-1} \pmod \ell$ ($|L_\ell| = 2$, $L_2 = L_3 = \emptyset$). Applying Theorem~\ref{thm:parseval-sieve} with $L < y/6$ and $c < c_{\mathrm{up}}$, substituting $\log Q(y) = \frac{1}{2}(\log y - \mathcal{L}_0)$ ($\mathcal{L}_0 := \log(6 c_{\mathrm{up}}\theta) = \log\frac{14{,}963{,}473{,}881}{2{,}500{,}000{,}000}$) into Lemma~\ref{lem:abel-linear}, and using $\frac{y/6}{A_2^*/4} = 8 C y$, we obtain simultaneously for both remainder branches in \eqref{eq:R1-R2}:
+\[
+  \frac{4}{A_2^*} \sum_{\substack{1 \le q \le Q(y) \\ \gcd(q,6)=1}} a_6(q)\,w\!\left(\frac{q}{Q(y)}\right)
+  \ge (\log y)\bigl(\log y + \max\bigl(F_{1/4}^*(y),\, F^*(y)\bigr)\bigr)
+  = (\log y)\bigl(\log y + F_{\max}^*(y)\bigr).
+\]
+Specifically, Proposition~\ref{prop:J0-asymptotic}(1) and Lemma~\ref{lem:abel-linear} give $2 C_{1,Q} - 2\mathcal{L}_0 \ge 9.75398443 \ge 9.753984$ (retaining reserve $\delta_{A_6} \ge 4.3\times 10^{-7}$) and $\mathcal{L}_0^2 - 2 C_{1,Q}\mathcal{L}_0 + 4 C_{0,Q} \ge -5.30076615 \ge -5.300767$ (retaining $\delta_{A_7} \ge 8.5\times 10^{-7}$), while outward quadrature on $[0,1]$ yields $1.2589192 \le W_{1/4}(1.11) \le 1.258919634$ ($A_{8,1/4}^* \le 1{,}628.45725 \le 1{,}628.458$ via $(1.2506522162)^8 \ge 6 c_{\mathrm{up}}\theta$), $W_{2/5}(1.11) \le 1.5276596$ ($A_8^* \le 49{,}071.03 \le 49{,}200.07$), $A_9^* \le 91.5939 \le 91.60$, and $F_{\max}^*(y) \ge F_{1/4}^*(5\times 10^{11}) > 7.4725 > 7.47$ across all $y \ge 5\times 10^{11}$. Whenever $x \ge Q(y)$ (including $x \ge 0.40875\sqrt{y}$, since $(6 c_{\mathrm{up}}\theta)^{-1/2} = 0.4087462\dots < 0.40875$), classes (a) and (b) are empty, giving \eqref{eq:pi2-short-clean}.
+
+For part (2), set $x_{\mathrm{start}} = 0$ and $y = x \ge 4\times 10^{18}$ ($\sqrt{x} \ge 2\times 10^9$) in (1), and apply Theorem~\ref{thm:parseval-sieve} (\eqref{eq:thm1-cor}) to bound $\pi_2(Q(x))$ on $(2{,}000, Q(x)]$ at fixed cutoff $Q_0 := 2{,}000$. Using $\pi_2(2{,}000) = 61$ together with exact Farey credits across $q \le 2{,}000$ ($\gcd(q,6) = 1$) at $Q(x)/6 < \frac{1{,}021{,}866}{15{,}000{,}000}\sqrt{x}$ yields $1 + \pi_2(Q(x)) < 0.00846109\sqrt{x}$, proving the second bound in \eqref{eq:pi2-pointwise} (and likewise for $\pi_2(x+y) - \pi_2(x)$ across all $x \ge 0$, $y \ge 4\times 10^{18}$). Splitting $[4\times 10^{18}, \infty)$ at $10^{23}$ ($\log x \le 53$ on $[4\times 10^{18}, 10^{23}]$, and $(\log x)^4 \le 625\,x^{3/10}$ with $x^{1/5} \ge 39{,}810$ on $[10^{23}, \infty)$) then shows that the denominator reserve $(\delta_{A_6}\log x + \delta_{A_7})$ exceeds $0.00846109\sqrt{x}\,\frac{(\log x)^2(\log x + 10)^2}{8 C x}$ throughout $x \ge 4\times 10^{18}$, absorbing $+0.00846109\sqrt{x}$ cleanly to prove the pure bound in \eqref{eq:pi2-pointwise}.
+
+Finally, for Corollary~\ref{cor:regularity-shift}, the wider Farey arcs $\delta_q^* = \frac{2Q-q}{2qQ^2} > \frac{1}{q(q+Q)}$ accommodate wider angular windows inside the $48$-term Fourier peak polynomial on $p = 6t - 1$ following \cite[Corollary~2.6]{Ramare2026a} and \cite[Section~7]{Ramare2026}. Combining quadratic $255$-bin and $128$-cell integrated Fourier envelopes ($\log N \ge 270, 440, 600, 630, 639$, giving shifts $10.60, 11.35, 11.81, 12.21, 12.378$) with the quartic two-harmonic majorant $2\|U(w)\|\cdot|w| \le \frac{8}{3} - \frac{14}{9}\cos w - \frac{2}{9}\cos(2w)$ (from $4t \le \frac{8}{9} + \frac{44}{9}t^2 - \frac{16}{9}t^4 = 4t + \frac{16}{9}(1-t)(t+2)(t-\frac{1}{2})^2$ on $0 \le t \le 1$, giving shift $12.57$ at $\log N \ge 900$), $32$-term alternating Taylor lower polynomials for $\sin b$ retaining the signed endpoint terms $-\frac{14}{9}\sin b - \frac{1}{9}\sin(2b)$ on $0 \le b \le 30$ (giving shifts $12.70$ at $\log N \ge 2{,}048$ and $12.75$ at $\log N \ge 4{,}096$), and the $32$-radian $511$-bin evaluation (giving shift $12.80$ at $\log N \ge 32{,}768$) establishes \eqref{eq:cor-1246} across every real origin $M \ge 0$.
+\end{proof}
+
+\begin{proposition}[Modulo-$6$ Preissmann Hilbert-Inequality Comparator]\label{prop:preissmann-mod6}
+Applying the Montgomery--Vaughan--Preissmann weighted large sieve (\cite[Theorem~2]{PT2020}, with $\rho = \sqrt{1 + \frac{2}{3}\sqrt{6/5}}$) to the modulo-$6$ candidate progression $p = 6t - 1$ at $z = \sqrt{x/(6\rho)}$ yields leading denominator shift
+\begin{equation}\label{eq:A6-preissmann}
+  A_6^{\mathrm{P,mod6}} = 2(2\eta_2^* - 2\log 2) - 2\log(6\rho) = A_6^{\mathrm{PT}} + \frac{2}{3}\log 3 \in [9.458476,\, 9.458482],
+\end{equation}
+unconditionally exceeding both Platt and Trudgian's $8.72606$ and Selberg's $\rho = 1$ unwheeled limit $9.27436$.
+\end{proposition}
+
+\begin{proof}
+The Preissmann denominator $N + \rho q z$ at $z = \sqrt{(x/6)/\rho}$ gives weight $(1 + q/z)^{-1}$, for which $\int_0^1 \frac{1 - (1+v)^{-1}}{v}\,dv = \int_0^1 \frac{dv}{1+v} = \log 2$. Substituting $I_1 = \log 2$ and $\mathcal{L}_0 = \log(6\rho)$ into \eqref{eq:C1Q-C0Q} gives \eqref{eq:A6-preissmann}.
+\end{proof}
+
+\begin{proposition}[Dual-Paradigm Global Optimality of Modulo-$6$ Pre-Wheeling in Dimension Two]\label{prop:mod6-wheel-optimality}
+For any finite set $S$ of odd primes, set $W_S := 2\prod_{p \in S} p$ ($W_\emptyset = 2$, $W_{\{3\}} = 6$).
+\begin{enumerate}
+  \item \textbf{(Weighted large-sieve denominator shift):} Partitioning twin-prime candidates $p > \max(\{3\}\cup S)$ in $(x, x+y]$ into the $\phi_2(W_S) = \prod_{p \in S}(p - 2)$ admissible residue progressions modulo $W_S$ (each of span $L < y / W_S$) and sifting by primes $\ell \notin S \cup \{2\}$ preserves the leading constant $8 C y$ while shifting the leading denominator constant across every weighted large-sieve kernel by
+  \begin{equation}\label{eq:wheel-shift-law}
+    A_6(W_S) - A_6(2) = \sum_{p \in S} \frac{2(4 - p)}{p}\log p,
+  \end{equation}
+  which is strictly positive at $p = 3$ ($+\frac{2}{3}\log 3 = +0.732408\dots$) and strictly negative for all $p \ge 5$ ($-\frac{2}{5}\log 5 = -0.643775\dots$ at $p = 5$), making $W_S = 6$ ($S = \{3\}$) the unique global maximizer of $A_6(W_S)$.
+  \item \textbf{(Algebraic $\Lambda^2$ Selberg wheel-factor merit {\normalfont\cite{WeeksBT2026}}):} For odd primes $p$, define the local two-dimensional Selberg $\Upsilon^2$-wheel factor $\mathcal{W}_2(p) := (p - 2)\bigl(\frac{p^2}{p^2 + 2}\bigr)^2$, and for any integer $M \ge 1$ define the reciprocal merit product $F_2(M) := \prod_{p \mid M,\, p > 2}\mathcal{W}_2(p)^{-1}$. Then $\mathcal{W}_2(3) = \frac{81}{121} < 1$ whereas $\mathcal{W}_2(p) > 1$ for every integer $p \ge 5$ ($\mathcal{W}_2(5) = \frac{625}{243}$, $F_2(30) = \frac{363}{625} < 1 = F_2(2)$), whence
+  \begin{equation}\label{eq:selberg-wheel-merit}
+    F_2(M) \le \frac{121}{81} = F_2(6) \qquad (\forall\, M \ge 1),
+  \end{equation}
+  with equality if and only if $\{p \in \mathbb{P} : p \mid M,\ p > 2\} = \{3\}$---and hence uniquely at $M = 6$ among all even squarefree moduli (contrasting with the one-dimensional Brun--Titchmarsh sieve, where single-board wheeling gains through $W_0 = 30{,}030$ \cite{WeeksBT2026,WeeksZeta2026}).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (1), transferring an odd prime $p$ from $J_0^{(W)}$ into $W_S$ multiplies the progression count by $p - 2$, divides each span by $p$ (adding $+\log p$ to $\mathcal{L}_0$, hence $-2\log p$ to $2 C_{1,Q} - 2\mathcal{L}_0$), and replaces $F_p^{\mathrm{in}}(s) = (1 + \frac{2}{p-2}p^{-s})(1 - p^{-s-1})^2$ in $G_W(s)$ by $F_p^{\mathrm{out}}(s) = (1 - p^{-s-1})^2$. At $s = 0$, $F_p^{\mathrm{out}}(0)/F_p^{\mathrm{in}}(0) = \frac{p-2}{p}$ cancels $p - 2$ in the leading coefficient, while $S_1 = (\log G_W)'(0)$ shifts by $\frac{2\log p}{p-1} - \frac{2\log p}{p(p-1)} = \frac{2\log p}{p}$. Since $2 C_{1,Q} = 4 S_1 + 8\gamma_0 - 4 I_1$, each $p \in S$ contributes $\frac{8}{p}\log p - 2\log p = \frac{2(4-p)}{p}\log p$, proving \eqref{eq:wheel-shift-law}. For (2), direct evaluation gives $\mathcal{W}_2(3) = \frac{81}{121}$, while for every integer $p \ge 5$, $(p-2)p^4 - (p^2+2)^2 = p^4(p-3) - 4(p^2+1) \ge 2\cdot 5^4 - 104 = 1{,}146 > 0$, so $0 < \mathcal{W}_2(p)^{-1} < 1$; multiplying over odd prime divisors of $M$ proves \eqref{eq:selberg-wheel-merit} and the exact equality characterization.
+\end{proof}
+
+While Proposition~\ref{prop:mod6-wheel-optimality} proves that asymptotic $2\text{D}$ Parseval and Selberg sieves must stay pre-wheeled strictly at $W_S = 6$, short and medium scales $0 < y < 5\times 10^{11}$ gain $2.6\times$--$7.0\times$ over $1\text{D}$ Montgomery--Vaughan bounds ($1.56\times$--$3.17\times$ over shifted-origin $1\text{D}$ halving) by combining exact $2\text{D}$ periodic sliding-window envelopes modulo $P_6\# = 30{,}030$ and $P_7\# = 510{,}510$ with stepped finite-$Q_0$ modulo-$6$ Parseval rungs.
+
+\begin{corollary}[All-Scale $2\text{D}$ Sliding-Window, Stepped Finite-$Q_0$ Parseval, and Lifted Short-Interval Envelopes]\label{cor:all-scale-short}
+For $W \in \{30{,}030,\, 510{,}510\}$ ($\phi_2(W) \in \{1{,}485,\, 22{,}275\}$) and $L \in \mathbb{N}$, define the $2\text{D}$ primorial sliding-window capacity
+\[
+  U^{(2)}_{W}(L) := \max_{a \in \mathbb{Z}} \sum_{j=0}^{L-1} \mathbf{1}_{\gcd((a+j)(a+j+2),\, W) = 1}, \qquad U^{(2)}_{W}(W q + r) = \phi_2(W) q + U^{(2)}_{W}(r).
+\]
+Unconditionally across all real $x \ge 0$ and $y > 0$:
+\begin{enumerate}
+  \item \textbf{($2\text{D}$ sliding-window slope, mod-$510{,}510$ upgrade, and $3^s$ twin M\"obius deletion):} Across all $L \in \mathbb{N}$, $U^{(2)}_{30030}(L)$ obeys the sharp affine envelope \cite{WeeksTJ2026} (attained with equality at $L = 24{,}817$)
+  \begin{equation}\label{eq:u30030-affine}
+    U^{(2)}_{30030}(L) \le \frac{99}{2002}\,L + \frac{109}{14},
+  \end{equation}
+  which bounds the exception terms in \eqref{eq:pi2-short} uniformly for \emph{all} $x \ge 0$ and $y \ge 5\times 10^{11}$ by $< 0.02023\sqrt{y}$, yielding the all-origin squared-shift bounds $\pi_2(x+y)-\pi_2(x) < \frac{8 C y}{(\log y + c_2)^2}$ with $c_2 = 3.50$ ($y \ge 5\times 10^{11}$), $4.74$ ($y \ge 10^{48}$), and Fourier-regularity rungs $c_2 \in \{5.248,\allowbreak 5.603,\allowbreak 5.847,\allowbreak 6.129,\allowbreak 6.241,\allowbreak 6.330,\allowbreak 6.37,\allowbreak 6.399\}$ at $\log y \ge 270,\allowbreak 440,\allowbreak 600,\allowbreak 639,\allowbreak 900,\allowbreak 2{,}048,\allowbreak 4{,}096,\allowbreak 32{,}768$. For $0 < y \le 5\times 10^4$, $\pi_2(x+y)-\pi_2(x) \le U^{(2)}_{30030}(\lceil y \rceil) + \mathbf{1}_{x < 5,\, y \le 198} + \mathbf{1}_{x < 3,\, y \le 282}$, while upgrading to $W = 510{,}510$ ($x \ge 7$ gives $U^{(2)}_{510510}(1{,}000) = 50$) with $3^4$-term twin M\"obius deletion over $T_4 = \{19, 23, 29, 31\}$ ($x \ge 31$) tightens $y = 30{,}030$ from $1{,}137$ to $1{,}101$ and $y = 50{,}000$ from $1{,}815$ to $1{,}743$ \cite{WeeksTJ2026}.
+  \item \textbf{(Stepped finite-$Q_0$ modulo-$6$ Parseval rungs, $5\times 10^4 < y < 5\times 10^{11}$):} For every integer $Q_0 \ge 3$ and all $x \ge 0$, $y > 0$,
+  \begin{equation}\label{eq:stepped-q0}
+    \begin{aligned}
+      \pi_2(x + y) - \pi_2(x) &< \left(\sum_{\substack{1 \le q \le Q_0 \\ \gcd(q,6)=1}} \frac{a_6(q)}{\dfrac{y}{6} + 0.89870714\,\dfrac{2 q Q_0^2}{2 Q_0 - q}}\right)^{-1} \\
+      &\quad + \mathbf{1}_{x < 3 \le x+y} + \#\{p \in (x, x+y]\cap\mathcal{P}_2 : 5 \le p \le Q_0\},
+    \end{aligned}
+  \end{equation}
+  where the exception terms vanish for $x \ge Q_0$ (Table~\ref{tab:short-scale-rungs}).
+  \item \textbf{(All-origin $1\text{D}$ Brun--Titchmarsh halving envelopes {\normalfont\cite{WeeksBT2026,WeeksZeta2026}}):} Across all scales,
+  \begin{equation}\label{eq:all-scale-pi2}
+    \pi_2(x + y) - \pi_2(x) < \begin{cases}
+      \mathbf{1}_{x < 3} + \dfrac{y + 2}{\log(y + 2) + 2 - \log 2}, & \text{for } x \ge 0,\; y > 0, \\[6pt]
+      \mathbf{1}_{x < 3} + \dfrac{y + 2}{\log(y + 2) + 2.315}, & \text{for } x \ge 5,\; y > 10, \\[6pt]
+      \dfrac{1}{2}\mathbf{1}_{x < 3} + \dfrac{y + 2}{\log(y + 2) + 2.4225}, & \text{for } x \ge 0,\; y > 48, \\[6pt]
+      \dfrac{1}{2}\mathbf{1}_{x < 3} + \dfrac{y + 2}{\log(y + 2) + 2.435468}, & \text{for } x \ge 0,\; y + 2 \ge 1.5\times 10^{14}, \\[6pt]
+      \dfrac{1}{2}\mathbf{1}_{x < 3} + \dfrac{y + 2}{\log(y + 2) + 2.439}, & \text{for } x \ge 0,\; 4\times 10^{14} \le y + 2 \le 10^{48}, \\[6pt]
+      \dfrac{1}{2}\mathbf{1}_{x < 3} + \dfrac{y + 2}{\log(y + 2) + 2.4399}, & \text{for } x \ge 0,\; 10^{16} \le y + 2 \le 10^{48},
+    \end{cases}
+  \end{equation}
+  where the first bound in \eqref{eq:all-scale-pi2} is exact as $y \to 0^+$ around every $p \in \mathcal{P}_2 \setminus \{3\}$, and shift $+2.4354683$ holds with $+\frac{1}{2}\mathbf{1}_{x < 3}$ across all $y + 2 \ge 10^{16}$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+For (1), $(x, x+y] \cap \mathbb{Z}$ lies in $L := \lceil y \rceil$ consecutive integers; checking $1 \le r \le 30{,}030$ gives $U^{(2)}_{30030}(r) - \frac{99}{2002}r \le \frac{109}{14}$ (attained at $r = 24{,}817$), which extends to all $L = 30{,}030 q + r$ via $\frac{1{,}485}{30{,}030} = \frac{99}{2002}$. For any $x \ge 0$ and $y \ge 5\times 10^{11}$, every exception prime in \eqref{eq:pi2-short} lies in $[1, Q(y)] \cap \mathcal{P}_2$, whose cardinality is at most $U^{(2)}_{30030}(\lceil Q(y)\rceil) + 2 \le \frac{99}{2002}(Q(y)+1) + \frac{137}{14} < 0.020227\sqrt{y} < 0.02023\sqrt{y}$, certifying $(\log y + 3.50)^2$ across all $x \ge 0$, $y \ge 5\times 10^{11}$ via $(\log y)^3 \le \frac{1}{25}\sqrt{y}$ and $F_{\max}^*(y) > 7.4725$, alongside $(\log y + 4.74)^2$ on $y \ge 10^{48}$, while $2 c_2 + c_2^2/\log y \le A$ converts Corollary~\ref{cor:regularity-shift} directly into $(\log y + c_2)^2$ across $c_2 = 5.248\dots 6.399$ (including $12.74 + \frac{6.37^2}{4096} < 12.75$). For $x \ge 17$, every $p \in (x, x+y]\cap\mathcal{P}_2$ satisfies $\gcd(p(p+2), 510{,}510) = 1$ (and zero excess occurs on $7 \le x < 17$ at $L = 1{,}000$), while expanding $\prod_{q \in T_4}(1 - \mathbf{1}_{q \mid n} - \mathbf{1}_{q \mid n+2})$ over $T_4 = \{19, 23, 29, 31\}$ ($x \ge 31$) gives $1{,}101$ at $30{,}030$ and $1{,}743$ at $50{,}000$. Part (2) combines Theorem~\ref{thm:parseval-sieve} (\eqref{eq:vaaler-c}, $c < 0.89870714$) with $L < y/6$. For (3), if $x \ge 3$ then $\{p, p+2\}_{p \in \mathcal{P}_2 \cap (x, x+y]}$ are pairwise disjoint primes in $(x, x+y+2]$ because $\mathcal{P}_2 \cap (\mathcal{P}_2 + 2) = \{5\}$, giving $2(\pi_2(x+y)-\pi_2(x)) \le \pi(x+y+2)-\pi(x)$; for $0 \le x < 3$, only $5 = 3 + 2$ can be shared between $(3, 5)$ and $(5, 7)$, so $2(\pi_2(x+y)-\pi_2(x)) \le \pi(x+y+2)-\pi(x) + \mathbf{1}_{x < 3}$, yielding $+\frac{1}{2}\mathbf{1}_{x < 3}$ across every prime-count bound valid at actual origin $x \ge 0$ in \cite{WeeksBT2026,WeeksZeta2026} (rows 3--6 of \eqref{eq:all-scale-pi2} and $+2.4354683$ on $y + 2 \ge 10^{16}$) and $+\mathbf{1}_{x < 3}$ on rows 1--2 via $(x, x+y]\cap\mathcal{P}_2 \subseteq \{3\} \cup ((3, 3+y]\cap\mathcal{P}_2)$.
+\end{proof}
+
+\begin{table}[!htbp]
+\centering
+\caption{Short- and medium-scale twin-prime upper bounds ($x \ge Q_0$ or $x \ge 31$) from Corollary~\ref{cor:all-scale-short} vs.\ $1\text{D}$ Montgomery--Vaughan ($2y/\log y$) and shifted-origin $1\text{D}$ halving \eqref{eq:all-scale-pi2}.}
+\label{tab:short-scale-rungs}
+\vspace{4pt}
+\begin{tabularx}{\linewidth}{lrrYr}
+\toprule
+\textbf{Length $y$} & \textbf{MV $2y/\log y$} & \textbf{1D Halving \eqref{eq:all-scale-pi2}} & \textbf{Active $2\text{D}$ Envelope (Corollary~\ref{cor:all-scale-short})} & \textbf{Upper Bound} \\
+\midrule
+$1{,}000$           & $289.5$           & $107.4$          & Exact $U^{(2)}_{510510}(1{,}000)$ ($x \ge 7$; $54$ mod $30{,}030$) & $\mathbf{50.0}$ \\
+$30{,}030$          & $5{,}825.4$       & $2{,}358.7$      & $U^{(2)}_{510510} = 1{,}319$; $3^4$-M\"obius $\{19..31\}$ ($x \ge 31$) & $\mathbf{1{,}101.0}$ \\
+$50{,}000$          & $9{,}242.3$       & $3{,}775.9$      & $U^{(2)}_{510510} = 2{,}195$; $3^4$-M\"obius $\{19..31\}$ ($x \ge 31$) & $\mathbf{1{,}743.0}$ \\
+$10^6$              & $144{,}764.8$     & $61{,}584.0$     & Stepped Mod-$6$ Parseval \eqref{eq:stepped-q0} ($Q_0 = 300$) & $\mathbf{33{,}493.5}$ \\
+$10^8$              & $10{,}857{,}362$  & $4{,}797{,}732$  & Stepped Mod-$6$ Parseval \eqref{eq:stepped-q0} ($Q_0 = 2{,}500$) & $\mathbf{2{,}101{,}909}$ \\
+$10^{10}$           & $868{,}588{,}964$ & $392{,}952{,}771$& Stepped Mod-$6$ Parseval \eqref{eq:stepped-q0} ($Q_0 = 25{,}000$) & $\mathbf{143{,}478{,}103}$ \\
+$5\times 10^{11}$   & $3.712\times 10^{10}$ & $1.703\times 10^{10}$ & Stepped Mod-$6$ Parseval \eqref{eq:stepped-q0} ($Q_0 = 3\times 10^5$; $5.698\times 10^9$ via $F_{1/4}^*$) & $\mathbf{5.372\times 10^9}$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{remark}[Short-Interval Input for Twin Jacobsthal Bounds]\label{rem:tj-upgrade}
+Theorem~\ref{thm:pi2-explicit}(1), Corollary~\ref{cor:regularity-shift}, and Corollary~\ref{cor:all-scale-short}(1)--(2) supply the uniform all-origin $O(y/(\log y)^2)$ short-interval twin-prime envelopes (including the squared shifts $c_2 = 3.50$ on $y \ge 5\times 10^{11}$ and $c_2 = 5.248\dots 6.399$ on $\log y \ge 270\dots 32{,}768$) required for the explicit polynomial bounds on the two-residue and twin Jacobsthal functions in \cite{WeeksTJ2026}.
+\end{remark}
+
+\section{Reciprocal-Chord Quadrature and Block-Transfer Bounds for \texorpdfstring{$B_2$}{B2}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:brun-constant}]
+Set $x_0 := 4 \times 10^{18}$. By \cite[Lemmas~5 and 6]{PT2020} (from Oliveira e Silva's exact tables \cite{OeS2015}),
+\[
+  \pi_2(x_0) = 3{,}023{,}463{,}123{,}235{,}320, \qquad B_2(x_0) := \sum_{\substack{p \in \mathcal{P}_2 \\ p \le x_0}} \left(\frac{1}{p} + \frac{1}{p+2}\right) \in [1.840503,\, 1.840518].
+\]
+Since $(4\cdot 10^{18} + 132{,}109,\, 4\cdot 10^{18} + 132{,}111)$ is a twin-prime pair strictly above $x_0$, we have immediately $B_2 > B_2(x_0) \ge 1.840503$. For $p > x_0$, $\frac{1}{p} + \frac{1}{p+2} < \frac{2}{p}$. Applying finite-endpoint Stieltjes--Abel summation on $(x_0, b]$, sending $b \to \infty$ via $\frac{2}{b}\pi_2(b) \to 0$, and substituting $u = \log t$ into the $\sqrt{t}$-free form of Theorem~\ref{thm:pi2-explicit}(2) ($u_0 := \log x_0 > L_0 := 42.832826$) yields
+\begin{equation}\label{eq:B2-integral}
+  B_2 \le B_2(x_0) - \frac{2\,\pi_2(x_0)}{x_0} + \int_{u_0}^\infty \frac{16 C\,du}{u\bigl(u + \widetilde{F}_{\max}(u)\bigr)},
+\end{equation}
+where $\widetilde{F}_{\max}(u) := 9.753984 - \frac{5.300767}{u} - \frac{1}{u}\min\bigl(1{,}628.458\,e^{-u/8},\allowbreak\, 49{,}200.07\,e^{-u/5}\bigr) - \frac{91.60}{e^{u/2} u}$ is strictly increasing on $[214/5, \infty)$ with $\widetilde{F}_{\max}(L_0) > 9.44 > 0$. On any cell $[a, b] \subset [214/5, \infty)$ and any $0 \le m \le \widetilde{F}_{\max}(a)$, $(b - u)m \ge 0$ gives $\frac{1}{u(u+\widetilde{F}_{\max}(u))} \le \frac{1}{u(u+m)} \le \frac{b}{u^2(b+m)}$, yielding the $u^{-2}$-weighted Darboux bound
+\begin{equation}\label{eq:darboux-sum}
+  \int_{u_0}^\infty \frac{16 C\,du}{u\bigl(u + \widetilde{F}_{\max}(u)\bigr)}
+  \le \sum_{j=0}^{M-1} \frac{16 C_{\mathrm{hi}}\,(w_{j+1} - w_j)}{w_j\bigl(w_{j+1} + m_j\bigr)} + \frac{16 C_{\mathrm{hi}}}{u_{\max}},
+\end{equation}
+for any monotone mesh $214/5 \le w_0 \le u_0$, $w_M = u_{\max} := 100{,}000$, and $C_{\mathrm{hi}} := 1.3203236355$. In reciprocal coordinates $s = 1/u$, convexity of $s \mapsto (1 + m s)^{-1}$ gives $\frac{k}{u^2} - \frac{l}{u^3} - \frac{16 C_{\mathrm{hi}}}{u(u+m)} = \frac{16 C_{\mathrm{hi}}\,m^2(u-a)(b-u)}{(a+m)(b+m)\,u^3(u+m)} \ge 0$ across $u \in [a,b]$ ($k := \frac{16 C_{\mathrm{hi}}(ab + m(a+b))}{(a+m)(b+m)}$, $l := \frac{16 C_{\mathrm{hi}} m a b}{(a+m)(b+m)}$), whose exact integral yields the $O((b-a)^3)$ chord-trapezoid upper bound
+\begin{equation}\label{eq:chord-quad}
+  \int_a^b \frac{16 C\,du}{u\bigl(u + \widetilde{F}_{\max}(u)\bigr)} \le 8 C_{\mathrm{hi}}\left(\frac{1}{a} - \frac{1}{b}\right)\left(\frac{a}{a + m} + \frac{b}{b + m}\right).
+\end{equation}
+Summing \eqref{eq:chord-quad} over $543$ rational cells on $[L_0, 10^5]$ with $24$-term Taylor lower bounds for $e^{a/8}$ and $e^{a/5}$ gives $\int_{u_0}^\infty \frac{16 C\,du}{u(u+\widetilde{F}_{\max}(u))} \le \frac{4{,}446{,}085{,}489{,}781}{10^{13}} + \frac{2{,}640{,}647{,}271}{12{,}500{,}000{,}000{,}000} = 0.44481980075978$, and retaining the cubic tail saving $-\frac{72 C}{100{,}000^2}$ on $[10^5, \infty)$ refines this to
+\begin{equation}\label{eq:main-int-bound}
+  \int_{u_0}^\infty \frac{16 C\,du}{u\bigl(u + \widetilde{F}_{\max}(u)\bigr)} \le \frac{444{,}819{,}799{,}508}{10^{12}} = 0.444819799508,
+\end{equation}
+yielding the direct $x_0$-Abel non-regularity bound $B_2 < 2.28382607$.
+
+Next, for all $u \ge 270$, dropping both nonpositive exponential terms gives $\widetilde{F}_{\max}(u) \le 9.753984 - \frac{5.300767}{u}$, so $0 < u(u + \widetilde{F}_{\max}(u)) \le u^2 + 9.753984\,u - 5.300767$ bounds the model density in \eqref{eq:B2-integral} from below. Expanding at $u = 270 + h$ ($h \ge 0$) with $C_{\mathrm{lo}} = 1.3203236271$ gives a four-term positive cubic polynomial
+\[
+  \begin{aligned}
+    16 C_{\mathrm{lo}}\,u^2\bigl(0.846016\,u + 5.300767\bigr) &- \frac{849}{50}(u + 10.60)(u^2 + 9.753984\,u - 5.300767) \\
+    &= c_3 h^3 + c_2 h^2 + c_1 h + c_0 > 0
+  \end{aligned}
+\]
+($c_3 \approx 0.8922$, $c_2 \approx 489.08$, $c_1 \approx 67{,}306.25$, $c_0 \approx 81{,}476.67$), proving $\frac{16 C}{u(u + 10.60)} + \frac{849/50}{u^3} < \frac{16 C}{u(u + \widetilde{F}_{\max}(u))}$ on $[270, \infty)$ and subtracting $\int_{270}^\infty \frac{849/50}{u^3}\,du = \frac{849}{100\cdot 270^2}$. Adding the analogous incremental density savings from Corollary~\ref{cor:regularity-shift} above $u \in \{440, 600, 630, 639, 900, 2{,}048, 4{,}096, 32{,}768\}$ subtracts in total across $[270, \infty)$
+\begin{equation}\label{eq:nine-rung-save}
+  \begin{aligned}
+    \Delta_{\mathrm{reg}} := \frac{849}{100\cdot 270^2} &+ \frac{15}{2\cdot 440^2} + \frac{93}{20\cdot 600^2} + \frac{81}{20\cdot 630^2} + \frac{17}{10\cdot 639^2} \\
+    &+ \frac{39}{20\cdot 900^2} + \frac{27}{20\cdot 2048^2} + \frac{1}{2\cdot 4096^2} + \frac{11}{20\cdot 32768^2} > 0.0001852443,
+  \end{aligned}
+\end{equation}
+lowering the direct $x_0$-Abel ceiling to $B_2 < 2.28364082365 < 2.28364083$.
+
+Finally, substituting the cumulative bound directly at $x_0 = 4\times 10^{18}$ in \eqref{eq:B2-integral} implicitly charges the gap between $\pi_2(x_0) \approx 3.02\times 10^{15}$ and $\frac{8 C x_0}{(\log x_0)(\log x_0 + F_{\max}^*(x_0))} \approx 2.09\times 10^{16}$ at weight $2/x_0$. Delaying the Stieltjes--Abel transition from $x_0$ to $x_1 := 16\times 10^{18}$ across $24$ disjoint blocks $(a_j, a_j + w]$ of width $w := 5\times 10^{17}$ ($a_j = j w$, $8 \le j \le 31$, each satisfying $a_j \ge 4\times 10^{18} > Q(w)$, so Theorem~\ref{thm:pi2-explicit}(1) gives $\pi_2(a_j + w) - \pi_2(a_j) \le 2.6\times 10^{15}$) replaces $-\frac{2\pi_2(x_0)}{x_0}$ by $-\frac{2\pi_2(x_0)}{x_1} + \sum_{j=8}^{31}\bigl(\frac{2}{j w} - \frac{2}{32 w}\bigr)\cdot 2.6\times 10^{15}$ ($\frac{49{,}414{,}033{,}175{,}197}{6{,}942{,}478{,}504{,}500{,}000} \approx 0.0071176354$) while removing $\int_{\log x_0}^{\log x_1} \frac{16 C\,du}{u(u+\widetilde{F}_{\max}(u))} \ge \frac{693{,}147}{10^6}(0.00910 + 0.00884) = 0.01243505718$ from \eqref{eq:main-int-bound} (since $\frac{16 C}{u(u+\widetilde{F}_{\max}(u))}$ exceeds $0.00910$ on $[\log(4\times 10^{18}), \log(8\times 10^{18})]$ and $0.00884$ on $[\log(8\times 10^{18}), \log(16\times 10^{18})]$). Even without \eqref{eq:nine-rung-save}, this gives $B_2 < 2.279642446 < 2.27964245$ (and $B_2 < 2.280020379$ dropping $\pi_2(x_0)$ entirely). Because $\log x_1 < 44.23 < 270$, the block replacement on $[\log x_0, \log x_1]$ and the Fourier-regularity saving $\Delta_{\mathrm{reg}}$ on $[270, \infty)$ act on strictly disjoint domains; subtracting $\Delta_{\mathrm{reg}}$ yields unconditionally $B_2 \le 2.2794572009 < 2.27945721$ (and $B_2 < 2.27983515$ from $B_2(x_0) \le 1.840518$ alone; alternatively, Sorenson and Webster's \cite{SW2020} $B_2(10^{17}) \le 1.83471$ plus six counts of \cite[Table~11]{OeS2015} gives $B_2 < 2.2822058$ without \cite[Lemma~6]{PT2020}). For part (2), exact enumeration of all $196{,}753$ twin-prime pairs $\le 4\times 10^7$ paired with $342$ Corollary~\ref{cor:all-scale-short}(2) sieve blocks up to $4\times 10^{18}$ and \eqref{eq:main-int-bound} proves $1.751324014270250396 < B_2 < 2.865673852$ without any external prime tables.
+\end{proof}
+
+\begin{remark}[Self-Contained Bound Without Companion Inputs]\label{rem:companion-free-brun}
+Although Theorem~\ref{thm:pi2-explicit} incorporates the sharpened enclosures of Proposition~\ref{prop:J0-asymptotic} from \cite{WeeksBT2026,WeeksSubcubic2026,WeeksZeta2026}, their net contribution to $B_2$ is under $1.1\times 10^{-5}$. Specifically, bounding all prime tails above $3{,}001{,}999$ (and $300{,}000$ for $H_6(-2/5)$) solely via the classical Montgomery--Vaughan bound $\pi(x+y)-\pi(x) \le 2y/\log y$ \cite{MV1973} gives $C \in (1.32032358, 1.32032366)$, $2\eta_2^* \ge 8.18143851$, and $H_6(-2/5) < 343.9$, yielding the pure $u^{-2/5}$ shift $F_{\mathrm{MV}}^*(y) = 9.75398 - \frac{5.30078}{\log y} - \frac{50{,}015}{y^{1/5}\log y} - \frac{91.60}{y^{1/2}\log y}$ ($F_{\mathrm{MV}}^*(5\times 10^{17}) > 9.2697$, block count $< 2.59064\times 10^{15} < 2.6\times 10^{15}$). At $\theta_{\mathrm{reg}} = \frac{40{,}000}{110{,}103}$ and $Q \ge 10^{23}$ ($\log y \ge 270$), these same Montgomery--Vaughan enclosures directly certify $W_{2/5}(\theta_{\mathrm{reg}}) < 2.15$, $C_{1,Q}(\theta_{\mathrm{reg}}) > 5.29894 > 5.298$, $C_{0,Q}(\theta_{\mathrm{reg}}) - (\mathcal{R}_1(Q)+\mathcal{R}_2(Q))/A_2^* > -3.404 > -3.5$, the $512$-bin mass floor $2\log Q - 3.662 > 2\log Q - \frac{9}{2}$, and (bootstrapping from the all-origin shift $9.73$ on $\log w \ge 250$) all nine Fourier-regularity shifts of Corollary~\ref{cor:regularity-shift} and density gaps in \eqref{eq:nine-rung-save} at $C \ge 1.32032358$. Pairing $543$-cell chord quadrature ($\le 0.4448297764$) with the unabsorbed $\sqrt{t}$ tail $\frac{4\cdot 0.00846109}{\sqrt{x_1}} < 8.462\times 10^{-12}$ therefore gives $B_2 < 2.279653$ without regularity rungs and $B_2 < 2.279468$ with \eqref{eq:nine-rung-save}, relying exclusively on \cite{MV1973,OeS2015,PT2020,Ramare2026a,Ramare2026} and the arguments of this paper.
+\end{remark}
+
+\begin{table}[!htbp]
+\centering
+\caption{Zero-free-region-independent (GRH-free) upper-bound budget for Brun's constant $B_2$ ($x_0 = 4\times 10^{18}$, $x_1 = 16\times 10^{18}$) vs.\ prior benchmarks.}
+\label{tab:brun-budget}
+\vspace{4pt}
+\begin{tabularx}{\linewidth}{lYr}
+\toprule
+\textbf{Quantity / Benchmark} & \textbf{Description \& Method} & \textbf{Value} \\
+\midrule
+$B_2(4\times 10^{18})$ upper bound & Published finite-prefix sum \cite{OeS2015,PT2020} & $+1.8405180$ \\
+$-2\,\pi_2(x_0)/x_0$ boundary term & Direct Stieltjes--Abel boundary term at $x_0 = 4\times 10^{18}$ & $-0.0015117$ \\
+Main $s=1/u$ chord $[L_0, 10^5]$ & $543$-cell reciprocal-chord sum \eqref{eq:chord-quad} ($4{,}446{,}085{,}489{,}781/10^{13}$) & $+0.4446085$ \\
+Asymptotic tail $[10^5, \infty)$ & Bounded by $16 C_{\mathrm{hi}} / 10^5 - 72 C_{\mathrm{lo}} / 10^{10}$ & $+0.0002113$ \\
+Nine Fourier savings $[e^{270}, \infty)$ & Disjoint regularity saving $-\Delta_{\mathrm{reg}}$ in \eqref{eq:nine-rung-save} & $-0.0001852$ \\
+\midrule
+Direct $x_0$-Abel $9$-rung sum & Sum of the five rows above ($< 2.28364083$, GRH-free) & $2.2836408$ \\
+$24$-block transfer $[x_0, x_1]$ & $+\frac{3}{2}\frac{\pi_2(x_0)}{x_0} + 0.00711764\text{ (blocks)} - 0.01243506\text{ (model floor)}$ & $-0.0041836$ \\
+\midrule
+\textbf{Theorem~\ref{thm:brun-constant}(1)} (combined) & \textbf{GRH-free, Lean-verified ($16\times 10^{18}$ transfer + $9$ rungs, $< 2.27945721$)} & $\mathbf{2.2794572}$ \\
+Remark~\ref{rem:companion-free-brun} (self-contained) & Zero companion inputs ($16\times 10^{18}$ transfer + $9$ rungs, $< 2.279468$) & $2.2794672$ \\
+Theorem~\ref{thm:brun-constant}(1) (no $9$-rung) & $16\times 10^{18}$ transfer alone ($< 2.27964245$; $< 2.2800204$ without $\pi_2(x_0)$) & $2.2796425$ \\
+$10^{17}$ prefix + Table~11 counts & \href{https://arxiv.org/pdf/1807.08777}{Sorenson--Webster (2020)} \cite{SW2020} + $6$ \cite{OeS2015} counts (no \cite[Lem.\ 6]{PT2020}) & $2.2822058$ \\
+Platt--Trudgian (\S 4.3.1 floor) \cite{PT2020} & \emph{Conditional} on Selberg's $\rho=1$ conjecture ($A_7{=}A_8{=}A_9{=}0$) & $2.2854518$ \\
+Platt--Trudgian (Theorem~1) \cite{PT2020} & Prior GRH-free published benchmark (unformalized) & $2.2885130$ \\
+Crandall--Pomerance (2005) \cite{CP2005} & Earlier GRH-free upper bound (unformalized) & $2.3470000$ \\
+\midrule
+Dunn (2026, GRH-dependent) \cite{Dunn2025} & Unformalized Selberg sieve under Dirichlet GRH (Lean-certified \cite{Alpoge2026}) & $2.1594000$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Prime-Deleted Wheel Symmetry and Computational Verification}
+
+\subsection{Proof of \texorpdfstring{Theorem~\ref{thm:primorial-mirror}}{Theorem 1.5} and Twin Jacobsthal Extremals}
+
+Let $S$ be any nonempty finite set of odd primes, so $M_S = \prod_{p \in S} p \ge 3$ is odd and $W_S = 2 M_S \ge 6$. Because $\gcd(M_S, W_S) = M_S > 1$, $M_S \notin \mathcal{T}(W_S)$, while $\gcd(W_S - x, W_S) = \gcd(x, W_S)$ and $1 < x < M_S \iff M_S < W_S - x < W_S - 1$, making $\mathcal{J}_S(x) = W_S - x$ a fixed-point-free bijection between the two halves of $\mathcal{T}(W_S)$ of size $\frac{1}{2}(\varphi(W_S) - 2)$. For twin-admissible pairs, the Chinese Remainder Theorem gives $\phi_2(W_S) = \prod_{p \in S}(p - 2)$ residue classes $r \bmod W_S$ with $\gcd(r(r+2), W_S) = 1$ (cf.\ \cite{HR2014}), an odd integer $\ge 1$. Among $r \in \{0, 1, \dots, W_S - 1\}$:
+\begin{itemize}
+  \item $r = 0$ and $r = W_S - 2$ are even, whereas $r = W_S - 1$ gives $(W_S - 1, W_S + 1) \equiv (-1, +1) \pmod{W_S}$, the unique coprime pair not contained in $(0, W_S)$; every other coprime class has $0 < r < r + 2 < W_S$, so $|\mathcal{A}_2(W_S)| = \phi_2(W_S) - 1$ is always even (even when $3 \notin S$).
+  \item Near $M_S$, the unique integer $r$ with $r < M_S < r + 2$ is $r = M_S - 1$ (even), while $r = M_S - 2$ and $r = M_S$ satisfy $M_S \mid r(r+2)$ and $\gcd(M_S, W_S) = M_S \ge 3$; hence \emph{zero} twin-admissible pairs straddle or touch $M_S$.
+\end{itemize}
+Since $(\mathcal{I}_S(r), \mathcal{I}_S(r)+2) = (W_S - r - 2, W_S - r) \equiv (-r-2, -r) \pmod{W_S}$, $\mathcal{I}_S(r) = r \implies r = M_S - 1$ (impossible), and $r + 2 < M_S \iff \mathcal{I}_S(r) > M_S$, $\mathcal{I}_S$ maps $\mathcal{A}_2(W_S) \cap (0, M_S)$ bijectively onto $\mathcal{A}_2(W_S) \cap (M_S, W_S)$, pairing $(r, r+2)$ with the linked $S$-rough Goldbach sums $r + (W_S - r) = W_S$ and $(r+2) + (W_S - r - 2) = W_S$ (cf.\ \cite{Salazar2026}). This proves part (1).
+
+For part (2), let $q := q_{\min}(W_S)$ be the least odd prime not dividing $W_S$. Every odd prime $p < q$ must lie in $S$, so $M_S \ge M_{\min}(q) := \prod_{3 \le p < q} p$, while the least $W_S$-rough composite is $q^2$. At $q = 13$, $M_{\min}(13) = 3\cdot 5\cdot 7\cdot 11 = 1{,}155 > 169 = 13^2$. If $q < q'$ are consecutive odd primes with $q \ge 13$ and $M_{\min}(q) > q^2$, Bertrand's postulate gives $q' < 2q$, whence $(q')^2 < 4 q^2 < q\, M_{\min}(q) = M_{\min}(q')$. By induction, $M_S \ge M_{\min}(q) > q^2$ for every $W_S$ with $q_{\min}(W_S) \ge 13$. Inspecting the remaining cases $q \in \{3, 5, 7, 11\}$ with $M_S < q^2$ odd and squarefree:
+\begin{itemize}
+  \item $q = 3$ ($3 \nmid M_S < 9$): $M_S \in \{1, 5, 7\}$, giving $W_S = 2$ ($9 > 2$) and $W_S \in \{10, 14\}$ ($M_S < 9 < W_S$).
+  \item $q = 5$ ($3 \mid M_S < 25$, $5 \nmid M_S$): $M_S \in \{3, 21\}$, giving $W_S = 6$ ($25 > 6$) and $W_S = 42$ ($21 < 25 < 42$).
+  \item $q = 7$ ($15 \mid M_S < 49$, $7 \nmid M_S$): $M_S = 15$, giving $W_S = 30$ ($49 > 30$).
+  \item $q = 11$ ($105 \mid M_S < 121$, $11 \nmid M_S$): $M_S = 105$, giving $W_S = 210$ ($105 < 121 < 210$).
+\end{itemize}
+Note $q^2 \neq M_S$ and $q^2 \neq W_S$ since $W_S$ is squarefree. Among these seven wheels, $\mathcal{A}_2(W_S) \cap (0, M_S)$ is empty at $W_S \in \{2, 6\}$, contains the non-prime unit pair $(1, 3)$ at $W_S \in \{10, 14\}$ ($3 \notin S$), has $1/1$ twin primes in both halves at $W_S = 30$, and yields $100\%$ lower-half twin primes with strict upper-half loss exclusively at $W_S = 42$ ($\{(11,13), (17,19)\}$ vs.\ $\{(29,31), (23, 5^2)\}$) and $W_S = 210$ ($7/7$ vs.\ $6/7$, as $(41,43) \leftrightarrow (167, 13^2)$), anchoring Remark~3.5 of \cite{WeeksJacobsthal2026}. In parallel for maximal residue-covering gaps \cite{WeeksTJ2026}: on full primorials $P_n\#$, the maximal gap between consecutive twin-admissible starts across $\mathbb{Z}$ is $h_2^{\mathrm{twin}}(n) = \mathrm{A144311}(n) + 1$ ($2, 6, 12, 30, 42, 66, 108, 150, \dots$; \href{https://oeis.org/A144311}{OEIS~A144311}), whereas passing to prime-deleted wheels $W_S$ ($|S| = n - 1$) lifts the maximal two-residue gap $J_2^{\max}(n)$ strictly above the primorial paired gap beginning at $n = 8$ ($S = \{3,5,7,13,17,23,29\}$ omitting $11, 19$, where $J_2^{\max}(8) = 270 > 258 > h_2^{\mathrm{twin}}(8) = 150$).
+
+\begin{table}[!htbp]
+\centering
+\caption{Exact twin-admissible and twin-prime counts split at $M_S = W_S/2$ for $W_S = 42$ and primorials $P_r\#$ ($3 \le r \le 8$).}
+\label{tab:primorial-mirror}
+\vspace{4pt}
+\begin{tabularx}{\linewidth}{lrrrrrrY}
+\toprule
+Wheel $W_S$ & $q_{\min}$ & $W_S$ & $M_S = W_S/2$ & $q_{\min}^2$ & $\frac{\phi_2-1}{2}$ & $\pi_2^{\mathrm{lo}} : \pi_2^{\mathrm{hi}}$ & Lower Share (\%) \\
+\midrule
+$P_3\#$      & $7$  & $30$          & $15$          & $49$  & $1$        & $3 : 1$             & $75.00\%$ ($1/1$ vs.\ $1/1$) \\
+$P_4\# / 5$  & $5$  & $42$          & $21$          & $25$  & $2$        & $4 : 1$             & $80.00\%$ ($2/2$ vs.\ $1/2$) \\
+$P_4\#$      & $11$ & $210$         & $105$         & $121$ & $7$        & $9 : 6$             & $60.00\%$ ($7/7$ vs.\ $6/7$) \\
+$P_5\#$      & $13$ & $2{,}310$     & $1{,}155$     & $169$ & $67$       & $41 : 28$           & $59.42\%$ \\
+$P_6\#$      & $17$ & $30{,}030$    & $15{,}015$    & $289$ & $742$      & $272 : 196$         & $58.12\%$ \\
+$P_7\#$      & $19$ & $510{,}510$   & $255{,}255$   & $361$ & $11{,}137$ & $2{,}627 : 2{,}009$ & $56.67\%$ \\
+$P_8\#$      & $23$ & $9{,}699{,}690$ & $4{,}849{,}845$ & $529$ & $189{,}337$ & $31{,}626 : 25{,}827$ & $55.05\%$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+For part (3), Table~\ref{tab:primorial-mirror} records the exact counts for $W_S = 42$ and $3 \le r \le 8$ (minimum lower-half share $\frac{31{,}626}{57{,}453} = 55.0467\% > 55\%$ at $P_8\# = 9{,}699{,}690$) and directly verifies \eqref{eq:upper-composite-rate} for $3 \le r \le 8$. For $9 \le r \le 11$ ($M_9 = 111{,}546{,}435$, $M_{10} = 3{,}234{,}846{,}615$, $M_{11} = 100{,}280{,}245{,}065$), Corollary~\ref{cor:all-scale-short}(2) at $Q_0 \in \{4{,}500, 25{,}000, 100{,}000\} < M_r$ bounds the upper-half fraction by $0.578, 0.464, 0.391$, strictly below both $R(p_r)$ and $L(p_r)$ ($0.675, 0.564, 0.442$). For every $r \ge 12$, $M_r \ge M_{12} = 3{,}710{,}369{,}067{,}405 > 5\times 10^{11}$ and $M_r > Q(M_r)$, so Theorem~\ref{thm:pi2-explicit}(1) applies with zero exceptions; since $F_{\max}^*(M_r) > 7.47 > 2\log 2$ and $\log M_r = \vartheta(p_r) - \log 2$, we have $(\log M_r)(\log M_r + F_{\max}^*(M_r)) > \vartheta(p_r)^2$. Simultaneously, $\frac{\phi_2(P_r\#)}{P_r\#} = 2 M(p_r)^2 \prod_{3 \le p \le p_r}\frac{p(p-2)}{(p-1)^2} \ge C M(p_r)^2$ implies $\frac{1}{2}(\phi_2(P_r\#) - 1) \ge C M_r M(p_r)^2(1 - \phi_2(P_r\#)^{-1})$; dividing \eqref{eq:pi2-short-clean} by this lower bound cancels $C M_r$ and proves $< R(p_r)$ across all $r \ge 3$. Next, writing $E_M(x) := -\log M(x) - \gamma_0 - \log\log x$ and $\delta_r := (\phi_2(P_r\#)-1)^{-1}$, we have $R(p_r)/L(p_r) = e^{2 E_M(p_r)}(1 + \delta_r)$. By the adaptive Perron--Mertens estimate of \cite{WeeksZeta2026}, $|E_M(p_r)| \le C_{\mathrm{cub}}(\log p_r)^{-3}$ holds across all $p_r \ge 7$ with $C_{\mathrm{cub}} = 9 C_{\mathrm{sharp}} + 3 < 5.760001\times 10^{109}$ ($C_{\mathrm{sharp}} \le 6.4\times 10^{108}$). If $(\log p_r)^3 \ge 2 C_{\mathrm{cub}}$ ($\log p_r \ge 4.87\times 10^{36}$) then $|2 E_M(p_r)| \le 1$ gives $|R(p_r)/L(p_r) - 1| \le (8 C_{\mathrm{cub}} + 24)(\log p_r)^{-3}$, whereas for $p_r \ge 5$ with $(\log p_r)^3 < 2 C_{\mathrm{cub}}$, direct evaluation gives $0 < R(p_r)/L(p_r) < 3$ and hence $|R(p_r)/L(p_r) - 1| < 2 < (8 C_{\mathrm{cub}} + 24)(\log p_r)^{-3}$ across all $r \ge 3$ (while assuming the $\zeta(s)$ critical-line zero-free half-plane $\operatorname{Re}(s) > 1/2$---cf.\ the Lean-certified verification \cite{Alpoge2026}---upgrades this zero-free-region-independent $(\log p_r)^{-3}$ decay to $O(p_r^{-1/2+\varepsilon}/\log p_r)$). \qed
+
+\begin{remark}[Composite-to-Prime Reflection at $P_5\#$ and the Semiprime Share of Landau's Inequality]\label{rem:parity-landau}
+Once $q_{\min}(W_S)^2 < M_S$ (beginning on full primorials at $P_5\# = 2{,}310$, where $13^2 = 169 < 1{,}155$), the midpoint involution $\mathcal{J}_S(x) = W_S - x$ preserves divisibility only by primes in $S$ and can map lower-half composites to upper-half primes: for instance, $2{,}310 - 13^2 = 2{,}141 \in \mathbb{P}$. Consequently, midpoint reflection alone cannot yield a Prime-Number-Theorem-free proof of Landau's inequality $\pi(2M) - \pi(M) < \pi(M)$ ($M \ge 3$; proved unconditionally without external Chebyshev tables by combining \cite[Theorem~1.2]{WeeksBT2026} with \cite[Theorem~1.6]{WeeksZeta2026}). Indeed, sifting $(1, 2M]$ up to $z = \sqrt{M}$ leaves only primes in $(1, M]$ while leaving primes together with semiprimes and squares $q r \in (M, 2M]$ ($\sqrt{M} < q \le r \le 2M/q$) in $(M, 2M]$; integrating over $q \in (\sqrt{M}, \sqrt{2M}]$ gives $\mathcal{Q}(M) \sim \frac{(4\log 2 - 2)\,M}{(\log M)^2} \approx \frac{0.7726\,M}{(\log M)^2}$, accounting for $2 - (\log 2)^{-1} \approx 55.73\%$ of the $\frac{2\log 2\,M}{(\log M)^2}$ prime excess in $\pi(M) - (\pi(2M) - \pi(M))$, whereas linear sieving at $z = \sqrt{M}$ incurs a parity error of order $O(M/\log M)$.
+\end{remark}
+
+\subsection{Computational Reproducibility and Formal Verification Summary}
+
+{\sloppy Every numerical constant, integral enclosure, and finite table in this paper is independently reproduced from first principles by the standalone Python~3 standard-library script \texttt{verify\_\allowbreak twin\_\allowbreak brun\_\allowbreak parseval\_\allowbreak v44.py} (checking its own abstract syntax tree via \texttt{ast.parse} at startup to enforce zero IEEE-754 floating-point literals or operations and computing exclusively over \texttt{fractions.Fraction} and outward-rounded rational intervals), alongside a multi-overlay formalization in \texttt{Lean~4.19.0} over \texttt{Mathlib} archived at \href{https://doi.org/10.5281/zenodo.24376138}{\texttt{doi:10.5281/zenodo.24376138}}. Appendix~\ref{app:lean-ledger} details the exact split-overlay structure, declaration names, and external or Python-only boundaries.\par}
+
+\appendix
+\section{Lean 4.19.0 Formalization and Reproducibility Ledger}\label{app:lean-ledger}
+
+{\sloppy\emergencystretch=3em
+The standalone rational verification script \texttt{verify\_\allowbreak twin\_\allowbreak brun\_\allowbreak parseval\_\allowbreak v44.py} ($115{,}349$ bytes with trailing newline, SHA-256 \texttt{0ce4\allowbreak 7da2\allowbreak cf46\allowbreak 16ec\allowbreak 81f7\allowbreak a68b\allowbreak 7e8b\allowbreak 64d5\allowbreak f945\allowbreak f0eb\allowbreak 0cc9\allowbreak d7ec\allowbreak f6c6\allowbreak 6c34\allowbreak e4c9\allowbreak 60e3}; $115{,}348$ bytes without trailing newline, SHA-256 \texttt{3c01\allowbreak 4cf3\allowbreak 8080\allowbreak 6a8b\allowbreak dd49\allowbreak 5e05\allowbreak ad15\allowbreak 146a\allowbreak 75fe\allowbreak 057b\allowbreak 85b1\allowbreak a84b\allowbreak 5767\allowbreak edc1\allowbreak 4f9f\allowbreak 0bdc}) verifies all eleven numerical audit suites (Audits~1--11) from first principles in exact rational arithmetic.
+
+Because each archived overlay at \href{https://doi.org/10.5281/zenodo.24376138}{\texttt{doi:\allowbreak 10.5281/\allowbreak zenodo.\allowbreak 24376138}} (\texttt{Lean~4.19.0}, \texttt{Mathlib} commit \texttt{c44e0c8ee63c}) is capped below $100$\,MB, the compiled project modules are distributed across cumulative split overlays. The final coordinator overlay \texttt{Pass119} spans $517$ audited roots across $8{,}044$ transitive modules ($2{,}751$ local \texttt{TwinBrunSieve} modules, $991$ companion donor modules, and $4{,}302$ \texttt{Mathlib}/\allowbreak\texttt{Lean}/\allowbreak\texttt{Std} library modules) and $251{,}398$ reachable constants; an offline \texttt{Lean.\allowbreak readModuleData} graph traversal (\texttt{streaming\_\allowbreak audit.py}, implementing the exact edge rules of \texttt{Lean.\allowbreak CollectAxioms.\allowbreak collect}) verifies zero unresolved references and only the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound} (zero \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, or $L$-function zero-free hypotheses, providing, to our knowledge, the first explicit Lean bounds on $B_2$ alongside the qualitative convergence proof \texttt{brun\_\allowbreak constant\_\allowbreak converges} of \cite{PalomarBrun2026}):
+\begin{itemize}
+  \item \textbf{Final unified coordinator overlay (\texttt{Pass119}, $3$ new compiled modules and $60$ bundled Table~\ref{tab:lean-ledger} source files):} Incrementally compiles \texttt{Brun\allowbreak Sixteen\allowbreak NineRungs119} (proving the premise-free $[4\times 10^{18}, 16\times 10^{18}] + [e^{270},\infty)$ tail bound \texttt{brun\_\allowbreak tail\_\allowbreak sixteen\_\allowbreak nine\_\allowbreak rungs}, the headline ceiling $B_2 < 2.27945721$ in \texttt{brun\_\allowbreak ceiling\_\allowbreak sixteen\_\allowbreak nine\_\allowbreak rungs\_\allowbreak of\_\allowbreak prefix} from the two $x_0 = 4\times 10^{18}$ bounds $B_2(x_0) \le 1.840518$ and $\pi_2(x_0) \ge 3{,}023{,}463{,}123{,}235{,}320$ of \cite{OeS2015} and \cite[Lemmas~5--6]{PT2020}, and $B_2 < 2.27983515$ in \texttt{brun\_\allowbreak from\_\allowbreak finite\_\allowbreak enclosure\_\allowbreak nine\_\allowbreak rungs} from $B_2(x_0)\le 1.840518$ alone), \texttt{BrunPureMV119} (proving Remark~\ref{rem:farey-max}'s \texttt{farey\_\allowbreak profile\_\allowbreak unique\_\allowbreak max} and \texttt{farey\_\allowbreak max\_\allowbreak profile\_\allowbreak admissible}, plus Remark~\ref{rem:companion-free-brun}'s $543$-cell Lebesgue integral \texttt{pure\_\allowbreak mv\_\allowbreak model\_\allowbreak integral} and real-number arithmetic deductions \texttt{brun\_\allowbreak ceiling\_\allowbreak pure\_\allowbreak mv\_\allowbreak of\_\allowbreak analytic\_\allowbreak transfer} and \texttt{brun\_\allowbreak ceiling\_\allowbreak pure\_\allowbreak mv\_\allowbreak nine\_\allowbreak rungs\_\allowbreak of\_\allowbreak analytic\_\allowbreak transfer} for $B, P, N \in \mathbb{R}$ over $3{,}671$ companion-free transitive modules), and \texttt{MasterAudit119} (re-exporting all Table~\ref{tab:lean-ledger} declarations alongside the $60$ \texttt{.lean} files in \texttt{support-\allowbreak sources/}).
+  \item \textbf{Cumulative parent \texttt{.olean} caches (\texttt{Pass82}, \texttt{Pass88}, \texttt{Pass110/\allowbreak 111}, and \texttt{Pass118}):} Supply the pre-compiled parent and leaf \texttt{.olean} objects (including the $351$ rank-row modules of \texttt{Pass110}/\allowbreak\texttt{Pass111}) atop which \texttt{replay.sh} incrementally compiles the three \texttt{Pass119} modules and re-runs the \texttt{ModuleData} dependency audit at \href{https://doi.org/10.5281/zenodo.24376138}{\texttt{doi:\allowbreak 10.5281/\allowbreak zenodo.\allowbreak 24376138}}.
+  \item \textbf{External-table and Python-only boundaries (\texttt{verify\_\allowbreak twin\_\allowbreak brun\_\allowbreak parseval\_\allowbreak v44.py}, Audits~3 and 11):} Theorem~\ref{thm:brun-constant}(1)'s lower bound $1.840503 < B_2$ follows directly in Section~5's proof from $B_2(x_0) \ge 1.840503$ \cite[Lemma~6]{PT2020} plus the twin pair $(x_0 + 132{,}109, x_0 + 132{,}111)$, whereas \texttt{brun\_\allowbreak forty\_\allowbreak million\_\allowbreak enclosure} proves the table-free enclosure $1.751324014270250396 \le B_2 < 2.865673852$ of Theorem~\ref{thm:brun-constant}(2) in Lean. In Remark~\ref{rem:companion-free-brun}, \texttt{BrunPureMV119} proves the $543$-cell integral on \texttt{mvDensity} and real-number $< 2.279653$ / $< 2.279468$ deductions from an explicit transfer inequality (without importing \texttt{brunConstant}), while the derivation of the pure-MV count coefficients and nine regularity shifts from $\pi(x+y)-\pi(x)\le 2y/\log y$ \cite{MV1973}---together with Proposition~\ref{prop:preissmann-mod6}'s numerical interval $[9.458476, 9.458482]$ (Audit~3)---is verified in Python (Audit~11).
+\end{itemize}
+\par}
+
+\begin{table}[!htbp]
+\centering
+\caption{Mapping of main results to verified \texttt{Lean~4.19.0} declarations (\texttt{MasterAudit119}, $517$ roots) and Python checks.}
+\label{tab:lean-ledger}
+\vspace{3pt}
+{\scriptsize\sloppy\emergencystretch=2em\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.06}
+\begin{tabularx}{\linewidth}{lYY}
+\toprule
+\textbf{Paper Result} & \textbf{Verified \texttt{Lean 4.19.0} Declarations (\texttt{TwinBrunSieve})} & \textbf{Audit Scope \& Notes} \\
+\midrule
+Thm.~\ref{thm:parseval-sieve}, Lem.~\ref{lem:local-orth}, Prop.~\ref{prop:farey-pareto}, Rem.~\ref{rem:farey-max}, Lem.~\ref{lem:vaaler-majorant} & \texttt{Certificate95.\allowbreak manuscript\_\allowbreak local\_\allowbreak energy}, \texttt{manuscript\_\allowbreak local\_\allowbreak fourier\_\allowbreak identity}, \texttt{manuscript\_\allowbreak parseval\_\allowbreak tsum}; \texttt{Pass119.\allowbreak farey\_\allowbreak profile\_\allowbreak unique\_\allowbreak max} & Audited in \texttt{Pass119} ($517$ roots; sources in \texttt{support-\allowbreak sources/\allowbreak Manuscript95.lean} \& \texttt{BrunPureMV119.lean}). \\
+Lem.~\ref{lem:g6-kernel}, Prop.~\ref{prop:J0-asymptotic}, Lem.~\ref{lem:abel-linear} & \texttt{Certificate75.\allowbreak abel\_\allowbreak weight\_\allowbreak mass\_\allowbreak upper}; \texttt{Certificate76.\allowbreak actual\_\allowbreak divisor\_\allowbreak error\_\allowbreak all\_\allowbreak positive}; \texttt{DonorQuarter110}; \texttt{MasterCoordinator.\allowbreak v44\_\allowbreak twin\_\allowbreak constant\_\allowbreak enclosure} & Audited in \texttt{Pass119} ($517$ roots; $77$ bundled \texttt{Goldbach.*} quarter-power modules in \texttt{Pass110} of \href{https://doi.org/10.5281/zenodo.24376138}{\texttt{24376138}}) + donors \href{https://doi.org/10.5281/zenodo.24376254}{\texttt{10.5281/zenodo.24376254}} \cite{WeeksZeta2026}, \href{https://doi.org/10.5281/zenodo.24376490}{\texttt{10.5281/zenodo.24376490}} \cite{WeeksBT2026}. \\
+Thm.~\ref{thm:pi2-explicit} & \texttt{Certificate114Counts.\allowbreak v44\_\allowbreak clean\_\allowbreak interval\_\allowbreak sqrt}, \texttt{v44\_\allowbreak pointwise\_\allowbreak rounded}, \texttt{v44\_\allowbreak pointwise\_\allowbreak pure}; \texttt{Certificate117Shift.\allowbreak unified\_\allowbreak shift\_\allowbreak above\_\allowbreak 74725}, \texttt{pointwise\_\allowbreak unified} & Audited in \texttt{Pass119} ($517$ roots); premise-free across $y \ge 5\times 10^{11}$ and $x \ge 4\times 10^{18}$. \\
+Cor.~\ref{cor:regularity-shift} & \texttt{Certificate91.\allowbreak finite\_\allowbreak fourier\_\allowbreak shift\_\allowbreak every\_\allowbreak origin}; \texttt{Certificate92}, \texttt{97}, \texttt{98}, \texttt{99}, \texttt{104}, \texttt{107}, \texttt{109}, \texttt{110}: \texttt{bootstrap\_\allowbreak shift\_\allowbreak every\_\allowbreak origin} & Audited in \texttt{Pass119} ($517$ roots; $10.60 \dots 12.80$ across all $9$ thresholds, all real origins $M \ge 0$). \\
+Props.~\ref{prop:preissmann-mod6}--\ref{prop:mod6-wheel-optimality} & \texttt{Certificate87.\allowbreak manuscript\_\allowbreak equation31}, \texttt{equation31}, \texttt{modulo\_\allowbreak six\_\allowbreak unique\_\allowbreak maximum}; \texttt{TwinSieveWheelOptimality} & Prop.~\ref{prop:mod6-wheel-optimality}(1)--(2) in \texttt{Pass119} + \href{https://doi.org/10.5281/zenodo.24376490}{\texttt{10.5281/zenodo.24376490}} \cite{WeeksBT2026}; Prop.~\ref{prop:preissmann-mod6} interval in Python. \\
+Cor.~\ref{cor:all-scale-short} & \texttt{Certificate78}--\texttt{82}; \texttt{Certificate117Shift.\allowbreak squared\_\allowbreak all\_\allowbreak origins\_\allowbreak 350}; \texttt{Certificate118Halving}; \texttt{Certificate118AllScale.\allowbreak combined\_\allowbreak count} & Audited in \texttt{Pass119} ($517$ roots) + \href{https://doi.org/10.5281/zenodo.24376490}{\texttt{10.5281/zenodo.24376490}} \cite{WeeksBT2026}, \href{https://doi.org/10.5281/zenodo.24376219}{\texttt{10.5281/zenodo.24376219}} \cite{WeeksTJ2026}. \\
+Thm.~\ref{thm:brun-constant}(1)--(2), Rem.~\ref{rem:companion-free-brun} & \texttt{MasterCoordinator.\allowbreak brun\_\allowbreak tail\_\allowbreak sixteen\_\allowbreak nine\_\allowbreak rungs}, \texttt{brun\_\allowbreak ceiling\_\allowbreak sixteen\_\allowbreak nine\_\allowbreak rungs\_\allowbreak of\_\allowbreak prefix}, \texttt{brun\_\allowbreak forty\_\allowbreak million\_\allowbreak enclosure}; \texttt{Pass119.\allowbreak pure\_\allowbreak mv\_\allowbreak model\_\allowbreak integral} & $< 2.27945721$ from $2$ $x_0$ bounds \cite{OeS2015,PT2020}; $1.840503 < B_2$ via \cite[Lem.\ 6]{PT2020} + pair; (2) table-free; pure-MV transfer/rungs in Python. \\
+Thm.~\ref{thm:primorial-mirror} & \texttt{Certificate83.\allowbreak table4\_\allowbreak minimum}, \texttt{equation14\_\allowbreak all\_\allowbreak ranks}; \texttt{Certificate117Mertens.\allowbreak relative\_\allowbreak cubic\_\allowbreak all\_\allowbreak ranks\_\allowbreak v6}, \texttt{mertens\_\allowbreak constant\_\allowbreak v6} & Base \& all-$r \ge 3$ \texttt{v6} Mertens in \texttt{Pass119} + \href{https://doi.org/10.5281/zenodo.24376254}{\texttt{10.5281/zenodo.24376254}} \cite{WeeksZeta2026}; $351$ ranks in \texttt{Pass110/\allowbreak 111}. \\
+\bottomrule
+\end{tabularx}}
+\end{table}
+
+\medskip
+\noindent\textbf{Data and code availability.} The standalone zero-float verification script \texttt{verify\_\allowbreak twin\_\allowbreak brun\_\allowbreak parseval\_\allowbreak v44.py} accompanies the arXiv source package in \texttt{anc/}, and the \texttt{Lean~4.19.0} formalization and sub-$100$\,MB split-archive audit files are archived under CC BY 4.0 on Zenodo at \href{https://doi.org/10.5281/zenodo.24376138}{\texttt{doi:10.5281/zenodo.24376138}}.
+
+\smallskip
+\noindent\textbf{Disclosure of AI assistance.} Portions of the literature cross-checking, outward-rounded Python verification suite, Lean 4 formalization, and \LaTeX{} manuscript preparation were developed with assistance from OpenAI's ChatGPT (\texttt{GPT-6 Astra}), Google's Gemini (\texttt{Carbon}), and Anthropic's Claude (\texttt{Fable 5.2} and \texttt{Opus 5.5}); no AI system is listed as an author, and all mathematical arguments, formulas, and verification scripts were checked by the author, who assumes sole responsibility for the contents of this work.
+
+{\raggedright
+\begin{thebibliography}{99}\setlength{\itemsep}{0.8pt plus 0.4pt minus 0.2pt}
+
+\bibitem{Alpoge2026}
+L.~Alp\"oge, \emph{Remark on a Lean formalization of the Riemann Hypothesis and Generalized Riemann Hypothesis} (\texttt{Lean~v4.33.1}, $175{,}187$ modules, theorem \texttt{LFunction\_\allowbreak eq\_\allowbreak zero\_\allowbreak re}), Nov.\ 20, 2026, \href{https://alpo.ge/remark.pdf}{\texttt{alpo.ge/\allowbreak remark.pdf}}; verification dossiers by A.~V.~Sutherland at \href{https://math.mit.edu/~drew/grh/}{\texttt{math.mit.edu/\allowbreak\textasciitilde drew/\allowbreak grh/}} and the Lean and Mathlib communities at \href{https://leanprover-community.github.io/blog/posts/riemann-hypothesis/}{\texttt{leanprover-\allowbreak community.\allowbreak github.io}}.
+
+\bibitem{Brun1919}
+V.~Brun, \emph{La s\'erie $\frac{1}{5}+\frac{1}{7}+\frac{1}{11}+\frac{1}{13}+\frac{1}{17}+\frac{1}{19}+\frac{1}{29}+\frac{1}{31}+\dots$ o\`u les d\'enominateurs sont ``nombres premiers jumeaux'' est convergente ou finie}, Bull.\ Sci.\ Math.\ \textbf{43} (1919), 100--104, 124--128.
+
+\bibitem{CP2005}
+R.~Crandall and C.~Pomerance, \emph{Prime Numbers: A Computational Perspective}, 2nd ed., Springer, New York, 2005.
+
+\bibitem{Dubbe2024}
+T.~Dubbe, \emph{Explicit bounds for prime $K$-tuplets}, preprint (Sept.\ 2024), \href{https://arxiv.org/pdf/2409.04261}{\texttt{arXiv:2409.04261}}.
+
+\bibitem{Dunn2025}
+L.~Dunn, \emph{Improved upper bound on Brun's constant under GRH}, Bull.\ Aust.\ Math.\ Soc.\ \textbf{113} (2026), 293--303 (published online July 2025), \href{https://www.cambridge.org/core/journals/bulletin-of-the-australian-mathematical-society/article/improved-upper-bound-on-bruns-constant-under-grh/47DDCC2EB96C56B3F009DC9AA173CD72}{\texttt{doi:10.1017/S0004972725100233}}, \href{https://arxiv.org/pdf/2504.15658}{\texttt{arXiv:2504.15658}}.
+
+\bibitem{HR2014}
+F.~B.~Holt and H.~Rudd, \emph{On Polignac's conjecture}, preprint (2014), \href{https://arxiv.org/html/1408.6002v1}{\texttt{arXiv:1408.6002}}.
+
+\bibitem{Huxley1972}
+M.~N.~Huxley, \emph{The Distribution of Prime Numbers: Large Sieves and Zero-Density Theorems}, Oxford Math.\ Monogr., Clarendon Press, Oxford, 1972.
+
+\bibitem{Johnston2026}
+D.~R.~Johnston, \emph{An effective Bombieri--Vinogradov error term for sifting problems}, preprint (Oct.\ 2025; v3, 2026), to appear in Mathematika, \href{https://arxiv.org/abs/2510.10853}{\texttt{arXiv:2510.10853}}.
+
+\bibitem{Klyve2007}
+D.~Klyve, \emph{Explicit Bounds on Twin Primes and Brun's Constant}, Ph.D.\ thesis, Dartmouth College, 2007, \href{https://www.researchgate.net/publication/237065482_Explicit_bounds_on_twin_primes_and_Brun's_Constant}{ResearchGate:237065482}.
+
+\bibitem{Lichtman2025}
+J.~D.~Lichtman, \emph{A modification of the linear sieve, and the count of twin primes}, Algebra Number Theory \textbf{19} (2025), no.~1, 1--46, \href{https://arxiv.org/html/2109.02851v2}{\texttt{arXiv:2109.02851}}.
+
+\bibitem{MV1973}
+H.~L.~Montgomery and R.~C.~Vaughan, \emph{The large sieve}, Mathematika \textbf{20} (1973), 119--134, \href{https://www.cambridge.org/core/journals/mathematika/article/large-sieve/2B0269C6D6662EED351C6C06AA8D62ED}{Cambridge Core}.
+
+\bibitem{MV1974}
+H.~L.~Montgomery and R.~C.~Vaughan, \emph{Hilbert's inequality}, J.\ Lond.\ Math.\ Soc.\ (2) \textbf{8} (1974), 73--82.
+
+\bibitem{OeS2015}
+T.~Oliveira e Silva, S.~Herzog, and S.~Pardi, \emph{Empirical verification of the even Goldbach conjecture and computation of prime gaps up to $4\cdot 10^{18}$} (with companion $\pi_2(x)$ tables up to $4\cdot 10^{18}$), Math.\ Comp.\ \textbf{83} (2014), 2033--2060, \href{https://doi.org/10.1090/S0025-5718-2013-02787-1}{\texttt{doi:10.1090/S0025-5718-2013-02787-1}}.
+
+\bibitem{PalomarBrun2026}
+Palomar Registry, \emph{Brun's theorem: the sum of the reciprocals of the twin primes converges, after Brun 1919} (\texttt{brun\_\allowbreak constant\_\allowbreak converges}, entry \texttt{PALOMAR-2026-10-22-000003}, v1), Oct.\ 22, 2026, \href{https://palomar-registry.org/subject?kind=msc&code=11N36}{\texttt{palomar-\allowbreak registry.org/\allowbreak subject?kind=msc\&code=11N36}}.
+
+\bibitem{Pascadi2025}
+A.~Pascadi, \emph{On the exponents of distribution of primes and smooth numbers}, preprint (May 2025; v2, June 2025), \href{https://arxiv.org/abs/2505.00653}{\texttt{arXiv:2505.00653}}.
+
+\bibitem{PT2020}
+D.~Platt and T.~Trudgian, \emph{Improved bounds on Brun's constant}, in \emph{From Analysis to Visualization: A Celebration of the Life and Legacy of Jonathan M.\ Borwein}, Springer Proc.\ Math.\ Stat.\ \textbf{313} (2020), 395--406, \href{https://arxiv.org/pdf/1803.01925}{\texttt{arXiv:1803.01925}}.
+
+\bibitem{Preissmann1984}
+E.~Preissmann, \emph{Sur une in\'egalit\'e de Montgomery et Vaughan}, Enseign.\ Math.\ (2) \textbf{30} (1984), 95--113.
+
+\bibitem{Ramare2026a}
+O.~Ramar\'e, \emph{The large sieve through Parseval, Large sifted sets are regular}, preprint (Sept.\ 2026), \href{https://arxiv.org/abs/2609.25879}{\texttt{arXiv:2609.25879}}.
+
+\bibitem{Ramare2026}
+O.~Ramar\'e, \emph{The weighted large sieve through Parseval}, preprint (Sept.\ 2026, superseding an earlier May 2026 version at \href{https://arxiv.org/abs/2605.29470}{\texttt{arXiv:2605.29470}}), \href{https://arxiv.org/pdf/2609.25885}{\texttt{arXiv:2609.25885}}.
+
+\bibitem{RV1983}
+H.~Riesel and R.~C.~Vaughan, \emph{On sums of primes}, Ark.\ Mat.\ \textbf{21} (1983), 45--74, \href{https://projecteuclid.org/journals/arkiv-for-matematik/volume-21/issue-1-2/On-sums-of-primes/10.1007/BF02384300.full}{Project Euclid}.
+
+\bibitem{Salazar2026}
+A.~M.~Salazar, \emph{Prime supports and vanishing in restricted coprime representations}, preprint (Nov.\ 2026), \href{https://arxiv.org/html/2611.10059v1}{\texttt{arXiv:2611.10059v1}}.
+
+\bibitem{Siebert1976}
+H.~Siebert, \emph{Montgomery's weighted sieve for dimension two}, Monatsh.\ Math.\ \textbf{82} (1976), 327--336, \href{https://prove2.me/theorems/0b3aa912-642f-4b13-b915-0b43c7e7c385}{Reference record}.
+
+\bibitem{SW2020}
+J.~Sorenson and J.~Webster, \emph{Two algorithms to find primes in patterns}, Math.\ Comp.\ \textbf{89} (2020), 1953--1968, \href{https://arxiv.org/pdf/1807.08777}{\texttt{arXiv:1807.08777}}.
+
+\bibitem{Vaaler1985}
+J.~D.~Vaaler, \emph{Some extremal functions in Fourier analysis}, Bull.\ Amer.\ Math.\ Soc.\ (N.S.) \textbf{12} (1985), 183--216.
+
+\bibitem{WeeksBT2026}
+A.~Weeks, \emph{The Sharp Global Brun--Titchmarsh Constant and Explicit Wheeled Short-Interval Prime Bounds}, companion preprint and \texttt{Lean~4.19.0} archive (\texttt{BrunTitchmarsh}, Pass~49 / v2 at \href{https://doi.org/10.5281/zenodo.24376490}{\texttt{doi:10.5281/zenodo.24376490}}; frozen v1 at \href{https://doi.org/10.5281/zenodo.24285322}{\texttt{doi:10.5281/zenodo.24285322}}), Nov.\ 2026.
+
+\bibitem{WeeksJacobsthal2026}
+A.~Weeks, \emph{Explicit Polynomial Bounds for Jacobsthal's Function}, companion preprint and \texttt{Lean~4.19.0} archive (V2.45; \texttt{JacobsthalFormal}, V248), Nov.\ 2026, \href{https://doi.org/10.5281/zenodo.24376184}{\texttt{doi:10.5281/zenodo.24376184}}.
+
+\bibitem{WeeksSubcubic2026}
+A.~Weeks, \emph{Odd Squarefree Semiprimes Between Consecutive Sub-Cubic Powers and Three-Almost-Primes in Both Oppermann Half-Intervals}, companion preprint and \texttt{Lean~4.19.0} archive (\texttt{Subcubic}, Pass~152 / v2 at \href{https://doi.org/10.5281/zenodo.24376075}{\texttt{doi:10.5281/zenodo.24376075}}; v1 at \href{https://doi.org/10.5281/zenodo.24234122}{\texttt{doi:10.5281/zenodo.24234122}}), Nov.\ 2026.
+
+\bibitem{WeeksTJ2026}
+A.~Weeks, \emph{Explicit Polynomial and Rankin--Selberg Bounds for the Two-Residue and Twin Jacobsthal Functions}, companion preprint and \texttt{Lean~4.19.0} archive (\texttt{TwinJacobsthal}, Pass~121), Nov.\ 2026, \href{https://doi.org/10.5281/zenodo.24376219}{\texttt{doi:10.5281/zenodo.24376219}}.
+
+\bibitem{WeeksZeta2026}
+A.~Weeks, \emph{Euler-Cell Continuation, Reflected Zero Bounds, and Explicit Prime-Distribution Estimates for $\zeta(s)$}, companion preprint and \texttt{Lean~4.19.0} archive (v6; \texttt{EulerCellCore419}), Nov.\ 2026, \href{https://doi.org/10.5281/zenodo.24376254}{\texttt{doi:10.5281/zenodo.24376254}}.
+
+\bibitem{Wrench1961}
+J.~W.~Wrench, Jr., \emph{Evaluation of Artin's constant and the twin-prime constant}, Math.\ Comp.\ \textbf{15} (1961), 396--398.
+
+\bibitem{Wu2004}
+J.~Wu, \emph{Chen's double sieve, Goldbach's conjecture and the twin prime problem}, Acta Arith.\ \textbf{114} (2004), 215--273, \href{https://www.researchgate.net/publication/1766542_Chen's_double_sieve_Goldbach's_conjecture_and_the_twin_prime_problem}{ResearchGate:1766542}.
+
+\end{thebibliography}
+}
+
+\end{document}
