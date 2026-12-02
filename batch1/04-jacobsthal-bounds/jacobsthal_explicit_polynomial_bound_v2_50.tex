@@ -1,0 +1,945 @@
+% !TEX TS-program = pdflatex
+\documentclass[11pt]{article}
+
+\usepackage{iftex}
+\ifPDFTeX\pdfoutput=1\fi
+\ifLuaTeX
+\else
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\fi
+\usepackage{lmodern}
+\usepackage[letterpaper,margin=21mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{microtype}
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=blue!55!black,
+  urlcolor=blue!55!black,
+  bookmarksnumbered=true,
+  bookmarksopen=true,
+  pdftitle={Explicit Polynomial Bounds for Jacobsthal's Function},
+  pdfauthor={Alben Weeks}
+}
+
+\setlength{\parskip}{6pt plus 2pt minus 1pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2.5em}
+
+\pagestyle{fancy}
+\fancyhead{}
+\fancyfoot{}
+\fancyhead[L]{\small\scshape Explicit Polynomial Bounds for Jacobsthal's Function}
+\fancyhead[R]{\small\scshape A.\ Weeks}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{14pt}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Podd}{P_{\mathrm{odd}}}
+\newcommand{\Vodd}{V_{\mathrm{odd}}}
+\newcommand{\Pseven}{P_{\ge 7}}
+\newcommand{\Vseven}{V_{\ge 7}}
+\newcommand{\Dseven}{\mathcal{D}_{\ge 7}^-}
+\newcommand{\Mseven}{M_{\ge 7}}
+\newcommand{\pilt}{\pi_{<}}
+\newcommand{\Nsqf}{N_{\mathrm{odd,sqf}}}
+\newcommand{\radodd}{\operatorname{rad}_{\mathrm{odd}}}
+
+\title{\textbf{Explicit Polynomial Bounds for Jacobsthal's Function}}
+\author{Alben Weeks\\\small\texttt{weeks.alben@gmail.com}}
+\date{November 2026}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+
+\begin{abstract}
+Let $j(m)$ be Jacobsthal's function, the least $G \ge 1$ such that every $G$ consecutive integers contain one coprime to $m$, and set $P_x = \prod_{i=1}^x p_i$, $h(x) = j(P_x)$, and $H(x) = \max_{\omega(m)=x} j(m)$ ($x \ge 1$). Prior asymptotic bounds have ineffective or existential constants, while prior explicit all-$x$ bounds are super-polynomial; we prove the first explicit polynomial bounds for all $m, x \ge 1$ ($x = \omega(m)$ for $m \ge 2$). Combining Bordignon--Johnston--Starichkova linear-sieve bounds above $p_{435} = 3037$, a doubly-periodic wheel shifted sieve, $D/(\log D)^{3/2}$ and tilted $D/(\log D)^{7/4}$ support contractions (up to the $L^1$-barrier $\theta^* = 2$), $n$-th prime transfers, and an 89,515-node proof-DAG ($1 \le x \le 434$), we prove $j(m) \le H(x) \le 2.17 p_x^{41/20}/\sqrt{\log(p_x+1)}$, $4.92 p_x^{101/50}/\sqrt{\log(p_x+1)}$, $8.40 p_x^{201/100}/\sqrt{\log(p_x+1)}$, log-free $0.759 p_x^{41/20}$, $1.03 p_x^{101/50}$, $1.29 p_x^{201/100}$, sharp $2^{-6/5}p_x^{11/5}$, and $1.29 p_x^{2+\psi(p_x)}$ for $\psi(t) = \min\{78/\ell(t)^2, 357/\ell(t)^3, 700 e^{-\sqrt{\ell(t)}/2}\}$ ($\ell(t) = \log\log(t+16)$). For $\omega = \omega(m)$, we prove $j(m) \le 0.74 \omega^{11/5}(\log(\omega+2))^{17/10}$ ($\omega \ge 2$), $2.63 \omega^{41/20}(\log(\omega+2))^{31/20}$, $5.70 \omega^{101/50}(\log(\omega+2))^{38/25}$, $9.24 \omega^{201/100}(\log(\omega+2))^{151/100}$, $73.31 \omega^{201/100}(\log(\omega+2))^{63/50}$, sharp $2 \omega^3$, $2.57 \omega^{5/2}$, $12.96 \omega^{9/4}$, and $20.82 \omega^{11/5}$, yielding explicit $\mathrm{ZF}(\theta)$ (and unconditional RH) $\psi(t)$ bounds, shifted prime-band avoidance, Oppermann $P_2$/$P_3$/$P_4$ bounds, and $2^{\aleph_0}$ rough Mills constants. A companion Lean 4.19.0 assembly formalizes core sieve and support inputs under CanonicalHarmonicCubeBridge (Dusart 2018, Theorem 5.6) and FiniteProofDAG (replayed in Python).
+\end{abstract}
+
+\medskip\noindent
+\textbf{2020 Mathematics Subject Classification:} Primary 11N25; Secondary 11N36, 11Y16, 68V20.\\
+\textbf{Keywords:} Jacobsthal function, primorials, explicit linear sieve, wheel shifted sieve, proof certificates.\\
+\textbf{Archive DOI:} \href{https://doi.org/10.5281/zenodo.24376184}{\texttt{doi:10.5281/zenodo.24376184}}
+
+
+\section{Introduction and Main Results}
+
+For an integer $m \ge 1$, Jacobsthal's function $j(m)$ is the smallest positive integer $G$ such that every $G$ consecutive integers contain at least one integer coprime to $m$. Because $j(m) = j(\operatorname{rad}(m))$, its extremal growth in terms of the number of distinct prime factors $x = \omega(m)$ is governed by the primorial Jacobsthal function and the maximum Jacobsthal function,
+\[
+h(x) \;:=\; j(P_x) \qquad \text{and} \qquad H(x) \;:=\; \sup_{\omega(m) = x} j(m) \qquad (x \ge 1),
+\]
+where $p_1 = 2 < p_2 = 3 < \cdots$ are the primes and $P_x = \prod_{i=1}^x p_i$ (\href{https://oeis.org/A048670}{OEIS A048670} \cite{OEIS}; see \cite{ZM17,Zil19,Wee26}). Because $\{j(m) : m \ge 2,\, \omega(m) = x\} \subset \mathbb{Z}_{\ge 1}$ is nonempty (witnessed by $P_x$) and bounded above---classically by $2^x$ \cite{Kan67}, and self-containedly by Lemmas~\ref{lem:general-red} and~\ref{lem:shifted-sieve} below---the supremum $H(x)$ is finite and attained as an integer maximum, with $h(x) \le H(x)$. In his 1960--1961 series on Euler's totient, Jacobsthal conjectured (1961, Part~IV; see \cite{Erd62,Zil19}) that $H(x) = h(x)$ for all $x$, which would automatically transfer any bound on $h(x)$ to arbitrary moduli $m$. Hajdu and Saradha \cite{HS12} disproved this conjecture at $x = 24$, showing $H(24) = 236 > 234 = h(24)$, and Ziller \cite{Zil19} identified further counterexamples among $24 \le x \le 43$.
+
+Jacobsthal also asked in a letter recorded by Erd\H{o}s \cite[p.~163]{Erd62} whether $H(x) \ll x^2$ (\href{https://www.erdosproblems.com/970}{Erd\H{o}s Problem~\#970}). Asymptotically, Erd\H{o}s \cite{Erd62} proved $H(x) \ll x^{C_0}$ for an unspecified exponent $C_0$, Vaughan \cite{Vau77} combined Iwaniec's Rosser-sieve remainder bound \cite{Iwa71} with trivial tail deletion to obtain $H(x) \ll x^2(\log 2x)^4$, and Iwaniec \cite{Iwa78} paired an elementary shifted-prime sieve comparison identity with auxiliary primes $q_i \equiv -1 \pmod{D}$ from Linnik and Bombieri--Vinogradov to prove $H(x) \le C\,(x\log x)^2$ ($x \ge 2$) with $C$ not evaluated---a theorem recently formalized in Lean~4 in the Palomar Registry (\texttt{PALOMAR-2026-10-22-000021~v1} \cite{PalIwa26}), which likewise proves only an existential, unspecified constant $C$ in $m \le C\,(r\log r)^2$. Most recently, OpenAI's October~6, 2026 release \cite{OAI26} (audited October~23, 2026 in \cite{EPAD26}) answered Jacobsthal's asymptotic question affirmatively by proving $H(x) \le C''\,x^2 / (\log\log 3x)^2$ for all $x \ge 1$ (while the exact order of magnitude of $H(x)$ between primorial lower bounds and $x^2/(\log\log x)^2$ remains undetermined). Crucially, however, OpenAI's written proof invokes the classical Siegel--Walfisz theorem in Section~10, explicitly states of its constants that ``They need not be effective'' \cite{OAI26,EPAD26}, and does not even engage asymptotically in its Section~11.2 deduction until $\log x$ exceeds roughly $120$ to $9{,}500$ ($\log x \gtrsim 9.5\times 10^3$ at threshold $A_0 = 2C_1/c_0$, or $\log x \gtrsim 120$ upon doubling $A_0$ \cite{EPAD26}); even in its companion Lean~4 proof, which replaces Siegel--Walfisz by uniform Landau--Siegel zero exclusion (\cite{EPAD26,Tao26}; cf.\ \cite{Joh26,LZZ26} and Alp\"oge's November~20, 2026 Lean~4 verification of the Riemann Hypothesis and Dirichlet GRH \cite{Alp26}), the formalized theorems assert only an existential constant $C''$. Because ineffective Siegel--Walfisz bounds and existential-$C$ theorems cannot be evaluated at any finite $x$ (or $r$) or substituted into explicit downstream sieves, previously usable explicit bounds across unbounded ranges of $x$---due to Kanold \cite{Kan67} ($2^x$), Stevens \cite{Ste77} ($2x^{2+2e\log x}$), Costello and Watts \cite{CW13} ($2e^{\gamma}x^{5+5\log\log x}$ for $x > 120$; cf.\ \cite{CW15} on $50 \le x \le 10{,}000$), and Paseman \cite{Pas14} ($x^{3+3.81\log\log x}$ for $x > 2$)---remained super-polynomial. Table~\ref{tab:prior-bounds} summarizes the literature alongside our results.
+
+\begin{table}[!htbp]
+\centering
+\caption{Summary of asymptotic and explicit upper bounds on $h(x) = j(P_x)$ and $H(x) = \max_{\omega(m)=x} j(m)$ ($j(1) = 1 \le H(x)$; index bounds in $\omega(m)$ apply to $m \ge 2$, $x = \omega(m) \ge 1$).}
+\label{tab:prior-bounds}
+\small
+\begin{tabularx}{\textwidth}{@{}ll>{\raggedright\arraybackslash}Xl@{}}
+\toprule
+\textbf{Source} & \textbf{Target \& Range} & \textbf{Upper Bound} & \textbf{Constant Status} \\
+\midrule
+Erd\H{o}s (1962) \cite{Erd62} & $H(x)$, $x \ge 1$ & $c_1\, x^{C_0}$ & Unspecified $c_1, C_0$ \\
+Kanold (1967) \cite{Kan67} & $H(x)$, $x \ge 1$ & $2^x$ & Explicit, exponential \\
+Stevens (1977) \cite{Ste77} & $H(x)$, $x \ge 1$ & $2\, x^{2 + 2e\log x}$ & Explicit, quasi-polynomial \\
+Vaughan (1977) \cite{Vau77} & $H(x)$, $x \ge 1$ & $C'\, x^2(\log 2x)^4$ & Not explicitly evaluated \\
+Iwaniec (1978) \cite{Iwa78,PalIwa26} & $H(x)$, $x \ge 2$ & $C\,(x \log x)^2$ & Existential $C$ (Lean~4) \\
+Costello--Watts (2013) \cite{CW13} & $H(x)$, $x > 120$ & $2e^{\gamma}\, x^{5 + 5\log\log x}$ & Explicit, super-polynomial \\
+Paseman (2014) \cite{Pas14} & $H(x)$, $x > 2$ & $x^{3 + 3.81\log\log x}$ & Explicit, super-polynomial \\
+Costello--Watts (2015) \cite{CW15} & $h(x)$, $50 \le x \le 10{,}000$ & $0.27749612254\, x^2 \log x$ & Explicit, finite range \\
+OpenAI (2026) \cite{OAI26,EPAD26} & $H(x)$, $x \ge 1$ & $C''\, x^2 / (\log\log 3x)^2$ & Ineffective $C''$ (Lean~4) \\
+\textbf{Theorem~\ref{thm:main}} & $h(x), H(x)$, $x \ge 1$ & $\frac{2.17\,p_x^{41/20}}{\sqrt{\log(p_x+1)}}$;\; $\frac{4.92\,p_x^{101/50}}{\sqrt{\log(p_x+1)}}$;\; $\frac{8.40\,p_x^{201/100}}{\sqrt{\log(p_x+1)}}$ ($1.29\,p_x^{201/100}$) & \textbf{Effective, all $m, x \ge 1$} \\
+\textbf{Theorem~\ref{thm:theta74}} & $h(x), H(x)$, $x \ge 1$ & $\frac{15.26\,p_x^{41/20}}{(\log(p_x+1))^{3/4}}$;\; $73.31\,x^{201/100}(\log(x+2))^{63/50}$ & \textbf{Effective, all $m, x \ge 1$} \\
+\textbf{Corollary~\ref{cor:mid}} & $h(x), H(x)$, $x \ge 1$ & $2^{-6/5}p_x^{11/5}$ (sharp);\; $0.74\,x^{11/5}(\log(x+2))^{17/10}$ ($x \ge 2$) & \textbf{Effective, all $m, x \ge 1$} \\
+\textbf{Corollary~\ref{cor:pure}} & $h(x), H(x)$, $x \ge 1$ & $2\,\omega(m)^3$ (sharp);\; $2.57\,\omega(m)^{5/2}$;\; $12.96\,\omega(m)^{9/4}$;\; $20.82\,\omega(m)^{11/5}$ & \textbf{Effective, all $m, x \ge 1$} \\
+\textbf{Corollary~\ref{cor:varexp}} & $h(x), H(x)$, $x \ge 1$ & $1.29\,p_x^{2 + \psi(p_x)}$;\; $73.31\,x^{2 + \psi(x)}(\log(x+2))^{5/4+\psi(x)}$ & \textbf{Effective $2{+}o(1)$, $m,x \ge 1$} \\
+\textbf{Corollary~\ref{cor:short-interval}} & $(X, X+Y]$; $(N^2, N(N+1))$ & Shifted band $\frac{295.20\,Y^{2+\psi}}{(\log Y + c_{\mathrm{BT}})^{3/4}}$;\; sqf $P_2$/$P_3$/$P_4$;\; $2^{\aleph_0}$ Mills & \textbf{Zero scan / zero tables} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+In this paper we establish fully explicit, effective polynomial upper bounds valid unconditionally for every integer $m \ge 1$ and every $r = x \ge 1$ (with $j(1) = 1 \le H(x)$ for $\omega(1) = 0$ and $x = \omega(m) \ge 1$ for $m \ge 2$), in log-damped, log-free, and variable-exponent $2 + o(1)$ prime forms as well as reduced-logarithmic and pure-power forms in $\omega(m)$, paired across $1 \le x \le 434$ (extending well beyond the exact primorial frontier $x \le 64$ \cite{OEIS,ZM17} and our constructive CRT lower-bound witnesses $h(65) \ge 1{,}134$ through $h(70) \ge 1{,}274 \dots h(77) \ge 1{,}474$ \cite{Wee26}) with a Lean-verified $89{,}515$-node Schema-2 proof DAG. Three ingredients drive the precision of the bounds:
+\begin{enumerate}
+\item \emph{Doubly-periodic wheel cofactor decomposition and zero-shift shifted-prime transfer (Lemma~\ref{lem:shifted-sieve}).} For any primorial wheel $W_{r_0} = P_{r_0}$, splitting $\operatorname{rad}(m) = W_m Q^\flat R$ with $W_m := \gcd(\operatorname{rad}(m), W_{r_0}) \mid W_{r_0}$ counts wheel-coprime multiples of each divisor $d \mid Q^\flat$ on a single board via the doubly-periodic real-interval discrepancy $R_{W_m}(A/d, G/d)$ (avoiding naive $\varphi(W_{r_0})$ progression splitting), while comparing $Q^\flat$ against $Q_x^{(p_{r_0+1})} := \prod_{r_0+1 \le i \le x} p_i$ via Iwaniec's divisor bijection \cite[Lemma~1]{Iwa78} and deleting at most $r_0 - \omega(W_m)$ primes $> p_x + 1$ with zero $p_{x+r_0}$ index shift on $H(x)$. Across $1 \le r_0 \le 6$, $W_3 = 30$ minimizes the linear-sieve remainder-to-slope prefactor $2\|R_{W_{r_0}}\|_\infty K_{\mathrm{eff},\theta}^{(p_{r_0+1})}$, whereas $W_4 = 210$ and $W_6 = 30{,}030$ eliminate all small-prime support exceptions ($K_{3/2}^{(17)} < \frac{1}{10}$) and sharpen finite/short-interval coverings via $\rho^*(r; 30{,}030)$ (Remark~\ref{rem:wheel-opt}).
+\item \emph{Multi-exponent Rosser--Iwaniec support contractions up to the $\theta^* = 2$ barrier (Lemmas~\ref{lem:support-majorant}--\ref{lem:support-theta32}, Proposition~\ref{prop:barrier}, and Lemma~\ref{lem:support-theta74}).} Peeling the two largest prime factors of the $p \ge 7$ Rosser--Iwaniec support $\Dseven(z, D)$ \cite[Section~2.4, Proposition~13]{BJS25} yields an exact single-function recursion in $s = \frac{\log D}{\log z} > 2$. We prove an exact $L^1(2,\infty)$ conservation law for the continuous two-prime peeling operator $\mathcal{T}_\theta$ at $\theta^* = 2$ (Proposition~\ref{prop:barrier}), showing that $\mathcal{T}_\theta$ strictly contracts $L^1$ mass for $1 \le \theta < 2$ while ruling out any non-zero integrable profile satisfying $\mathcal{T}_\theta g \le \rho\,g$ ($\rho < 1$) for $\theta \ge 2$. Alongside the baseline $\theta = 1$ contraction (Lemma~\ref{lem:support-majorant}), we establish a sharpened $\theta = 3/2$ contraction $\Mseven(z, z^s) \le \frac{17}{100}\,e^{-(s-2)}z^s/(s\log z)^{3/2}$ for $z \ge 241$ ($\le \frac{1}{5}$ across all primes $p \ne 13$) via exact monotonicity of the inner Abel integral $J_{\theta,\alpha}(s; u_1)$ and the prime-harmonic bound of \cite[Lemma~17]{BJS25} (Lemma~\ref{lem:support-theta32}), and push further to a closed-form tilted $\theta = 7/4$ ($\alpha = 9/10$) contraction $\Mseven(z, z^s) \le \frac{5}{4}\,e^{-\frac{9}{10}(s-2)}z^s/(s\log z)^{7/4}$ via a ten-stage strong-induction cascade (Lemma~\ref{lem:support-theta74}), lowering the $\omega(m)$ logarithmic exponent to $s^* - 3/4$ ($63/50 = 1.26$ at $s^* = 201/100$).
+\item \emph{Nine-rung Mertens ladder, per-window explicit $n$-th prime transfers, dynamic pre-sieving, and proof-DAG certification (Lemmas~\ref{lem:mertens-ladder} and~\ref{lem:finite-transfer}, Proposition~\ref{prop:analytic-all}).} Pairing the published Table~1 constants and Mertens ladder of \cite{BJS25,DJ25} with window-synchronized $p_x \mapsto \omega(m)$ transfers via \cite{Axl19,Vis25} (cf.\ \cite{FJ26}), three-tier factored M\"obius pre-sieving via \cite{RS62,DJ25,BFKNW26,FKS23} yielding the sub-exponential $2 + o(1)$ decay envelope $\psi(t)$ in Corollary~\ref{cor:varexp}, and a standalone $89{,}515$-node proof DAG on $1 \le x \le 434$ establishes all fixed- and variable-exponent inequalities---and their short-interval rough almost-prime and Mills-constant consequences (Corollary~\ref{cor:short-interval})---uniformly down to $x = 1$.
+\end{enumerate}
+
+\begin{theorem}[Explicit $\theta = 3/2$ Log-Damped, Log-Free, and Index Bounds]\label{thm:main}
+For every integer $x \ge 1$, every integer $m \ge 1$ with $\omega(m) \le x$ satisfies $j(m) \le H(x)$, and for every $m \ge 2$ with $x = \omega(m) \ge 1$, both $h(x) = j(P_x)$ and $j(m) \le H(x)$ satisfy the unconditional prime-form and index-form bounds
+\begin{alignat}{3}
+h(x) \le H(x) &\le \frac{2.17\,p_x^{41/20}}{\sqrt{\log(p_x + 1)}},\;\; &
+H(x) &\le 0.759\,p_x^{41/20},\;\; &
+j(m) &\le 2.63\,\omega(m)^{41/20}\bigl(\log(\omega(m)+2)\bigr)^{31/20}, \label{eq:main-205} \\
+h(x) \le H(x) &\le \frac{4.92\,p_x^{101/50}}{\sqrt{\log(p_x + 1)}},\;\; &
+H(x) &\le 1.03\,p_x^{101/50},\;\; &
+j(m) &\le 5.70\,\omega(m)^{101/50}\bigl(\log(\omega(m)+2)\bigr)^{38/25}, \label{eq:main-202} \\
+h(x) \le H(x) &\le \frac{8.40\,p_x^{201/100}}{\sqrt{\log(p_x + 1)}},\;\; &
+H(x) &\le 1.29\,p_x^{201/100},\;\; &
+j(m) &\le 9.24\,\omega(m)^{201/100}\bigl(\log(\omega(m)+2)\bigr)^{151/100}. \label{eq:main-201}
+\end{alignat}
+\end{theorem}
+
+\begin{theorem}[Deepened $\theta = 7/4$ Log-Damped and Reduced-Logarithmic Bounds]\label{thm:theta74}
+For every integer $x \ge 1$ and every integer $m \ge 2$ with $\omega(m) = x$, both $h(x) = j(P_x)$ and $j(m) \le H(x)$ satisfy
+\begin{alignat}{2}
+h(x) \le H(x) &\le \frac{15.26\,p_x^{41/20}}{(\log(p_x + 1))^{3/4}},\qquad &
+j(m) &\le 17.50\,\omega(m)^{41/20}\bigl(\log(\omega(m)+2)\bigr)^{13/10}, \label{eq:t74-205} \\
+h(x) \le H(x) &\le \frac{48.66\,p_x^{101/50}}{(\log(p_x + 1))^{3/4}},\qquad &
+j(m) &\le 55.00\,\omega(m)^{101/50}\bigl(\log(\omega(m)+2)\bigr)^{127/100}, \label{eq:t74-202} \\
+h(x) \le H(x) &\le \frac{68.15\,p_x^{201/100}}{(\log(p_x + 1))^{3/4}},\qquad &
+j(m) &\le 73.31\,\omega(m)^{201/100}\bigl(\log(\omega(m)+2)\bigr)^{63/50}. \label{eq:t74-201}
+\end{alignat}
+\end{theorem}
+
+\begin{corollary}[Sharp Moderate-Index Companion Bounds]\label{cor:mid}
+For every integer $x \ge 1$ and every integer $m \ge 2$ with $\omega(m) = x$,
+\begin{equation}\label{eq:mid-220}
+\begin{gathered}
+h(x) \;\le\; H(x) \;\le\; 2^{-6/5}\,p_x^{11/5} \;<\; 0.4353\,p_x^{11/5},
+\qquad
+H(x) \;\le\; \frac{0.62\,p_x^{11/5}}{\sqrt{\log(p_x + 1)}}, \\
+j(m) \;\le\; 1.71\,\omega(m)^{11/5}\bigl(\log(\omega(m)+2)\bigr)^{17/10},
+\end{gathered}
+\end{equation}
+where equality in $H(x) \le 2^{-6/5}\,p_x^{11/5}$ holds at $x = 1$ ($H(1) = 2$), $j(m) \le H(x) \le 0.244\,p_x^{11/5} < \frac{1}{4}\,p_x^{11/5} = 0.250\,p_x^{11/5}$ holds for $\omega(m) = x \ge 7$, and the sub-unit bound $j(m) \le H(x) \le 0.74\,\omega(m)^{11/5}\bigl(\log(\omega(m)+2)\bigr)^{17/10}$ holds whenever $\omega(m) = x \ge 2$.
+\end{corollary}
+
+\begin{corollary}[Sharp Cubic Bound, Pure-Power Hierarchy in $\omega(m)$, and Arbitrary Residues]\label{cor:pure}
+Let $x \ge 1$ be an integer.
+\begin{enumerate}
+\item \emph{(Sharp cubic and fractional pure-power hierarchy)} Every integer $m \ge 2$ with $\omega(m) = x$ satisfies the unconditional log-free pure-power inequalities
+\begin{equation}\label{eq:sharp-cubic}
+j(m) \le H(x) \le 2\,\omega(m)^3,\;\;
+j(m) \le 2.57\,\omega(m)^{5/2},\;\;
+j(m) \le 12.96\,\omega(m)^{9/4},\;\;
+j(m) \le 20.82\,\omega(m)^{11/5},
+\end{equation}
+with equality in $j(m) \le 2\,\omega(m)^3$ at every prime power $m = p^a$ ($\omega(m) = 1$, $j(p^a) = 2$), together with the exponent-$5/2$ prime bounds
+\begin{equation}\label{eq:frac-pure}
+j(m) \;\le\; H(x) \;\le\; \frac{1}{2\sqrt{2}}\, p_x^{5/2} \;<\; 0.3536\, p_x^{5/2},
+\qquad
+H(x) \;\le\; \frac{0.371\,p_x^{5/2}}{\sqrt{\log(p_x + 1)}},
+\end{equation}
+where equality in $H(x) \le \frac{1}{2\sqrt{2}}\,p_x^{5/2}$ holds at $x = 1$, $H(x) \le 0.160\,p_x^{5/2}$ holds for $x \ge 5$, $H(x) \le \frac{1}{8}\,p_x^{5/2} = 0.125\,p_x^{5/2}$ holds for $x \ge 7$ ($\le 0.0637\,p_x^{5/2}$ for $x \ge 435$), $H(x) \le \frac{0.186\,p_x^{5/2}}{\sqrt{\log(p_x+1)}}$ holds for $x \ge 7$, and $j(m) \le H(x) \le 1.66\,\omega(m)^{5/2}(\log(\omega(m)+2))^2$ holds for all $m \ge 2$ ($\le 0.37\,\omega(m)^{5/2}(\log(\omega(m)+2))^2$ for $\omega(m) \ge 2$).
+\item \emph{(Arbitrary single-residue coverings)} For any integer $m \ge 1$ and any integers $(a_q)_{q \mid m}$ indexed by the prime divisors of $m$, every block of $G \ge j(m)$ consecutive integers contains an integer $n$ satisfying $n \not\equiv a_q \pmod{q}$ for every prime $q \mid m$ (and for $1 \le \omega(m) \le x$, every block of $G \ge H(x)$ consecutive integers---bounded explicitly by \eqref{eq:main-205}--\eqref{eq:varexp}---suffices).
+\end{enumerate}
+\end{corollary}
+
+\begin{corollary}[Explicit Multi-Rate Variable-Exponent Quadratic-Limit Bounds]\label{cor:varexp}
+For $t \ge 1$, set $\ell(t) := \log\log(t + 16) > 1$ and define the three-tier iterated-logarithmic decay envelope
+\[ \psi(t) \;:=\; \min\!\left\{\,\frac{78}{\ell(t)^2},\;\; \frac{357}{\ell(t)^3},\;\; 700\,\exp\!\bigl(-\tfrac{1}{2}\sqrt{\ell(t)}\bigr)\,\right\} \;=\; o\bigl(\ell(t)^{-A}\bigr) \quad (\forall\, A > 0). \]
+Then for every integer $x \ge 1$ and every integer $m \ge 2$ with $\omega(m) = x$, both $h(x) = j(P_x)$ and $j(m) \le H(x)$ satisfy
+\begin{equation}\label{eq:varexp}
+\begin{gathered}
+h(x) \;\le\; H(x) \;\le\; \frac{8.40\,p_x^{2 + \psi(p_x)}}{\sqrt{\log(p_x + 1)}},\qquad
+H(x) \;\le\; \frac{68.15\,p_x^{2 + \psi(p_x)}}{(\log(p_x + 1))^{3/4}}, \\
+H(x) \;\le\; 1.29\,p_x^{2 + \psi(p_x)},\qquad
+j(m) \;\le\; 9.24\,\omega(m)^{2 + \psi(\omega(m))}\bigl(\log(\omega(m)+2)\bigr)^{3/2 + \psi(\omega(m))}, \\
+j(m) \;\le\; 73.31\,\omega(m)^{2 + \psi(\omega(m))}\bigl(\log(\omega(m)+2)\bigr)^{5/4 + \psi(\omega(m))}.
+\end{gathered}
+\end{equation}
+Parameterized by any threshold-free zero-free half-plane input $\mathrm{ZF}(\theta)$ ($\zeta(s) \ne 0$ for $\operatorname{Re}(s) > \theta$, $\frac{1}{2} \le \theta < 1$; \texttt{Half\allowbreak Plane\allowbreak Mertens\allowbreak Transfer\allowbreak V239}, \texttt{Half\allowbreak Plane\allowbreak Symmetric\allowbreak Center\allowbreak V239}, and \texttt{Half\allowbreak Plane\allowbreak Theta\allowbreak Half\allowbreak Perron\allowbreak V240} in \cite{WeeZeta26}; cf.\ Alp\"oge's November~20, 2026 Lean~4 verification of $\mathrm{ZF}(1/2)$ and Dirichlet GRH \cite{Alp26}), for every $0 < \eta < 1 - \theta$ with $\delta_0 := \frac{1 - \theta - \eta}{2}$, $\alpha := \frac{\delta_0}{1 + \delta_0} = \frac{1 - \theta - \eta}{3 - \theta - \eta}$, and $|E(y)| \le \frac{C_B(\theta,\eta)}{y^{\delta_0}\log y}$ ($y \ge 2e$), \eqref{eq:varexp} holds for all $x \ge 1$ with the explicit power-saving envelope $\psi_{\mathrm{ZF}(\theta,\eta)}(t) := \frac{C_{\mathrm{ZF}}(\theta,\eta)}{(\log(t + 16))^{\alpha}\,\ell(t)}$, where $C_{\mathrm{ZF}}(\theta,\eta) := \bigl\lceil(1 + \delta_0)\bigl(1 + 171\,C_B(\theta,\eta)\bigr)\bigr\rceil$ at $u_0(z) = (\log z)^{1/(1+\delta_0)}$ under the conservative uniform envelope $\overline{C}_2 = 150$ (Remark~\ref{rem:table1}). In particular, optimizing $u_0(z) = \kappa(\log z)^{1/(1+\delta_0)}$ with \cite{WeeZeta26} gives $\psi_{\mathrm{ZF}(7/8)}(t) \le \min\!\bigl\{\frac{504{,}623}{(\log(t+16))^{21/421}\ell(t)},\, \frac{4{,}887{,}393}{(\log(t+16))^{117/2117}\ell(t)}\bigr\}$ ($\eta = \frac{1}{50}, \frac{1}{125}$, and $679{,}238$ under the \texttt{v6\_bridged} $\eta = \frac{1}{125}$ input); moreover, combining $\mathrm{ZF}(1/2)$ with Alp\"oge's Lean~4 verification of the Riemann Hypothesis \cite{Alp26} yields the unconditional power-saving envelope $\psi_{\mathrm{RH}}(t) := \frac{76{,}853}{(\log(t+16))^{49/249}\ell(t)}$ ($\eta = \frac{1}{100}$).
+\end{corollary}
+
+\begin{corollary}[Short-Interval Rough Almost-Primes, Shifted Prime-Band Avoidance, and Rough Mills Constants]\label{cor:short-interval}
+Write $p_{\min}(n)$ for the least prime factor of $n \ge 2$ and $\Omega(n)$ for its prime-factor multiplicity.
+\begin{enumerate}
+\item \emph{(Coprime roughness and origin-independent shifted prime-band avoidance)} For any integers $m_0 \ge 1$ with $\omega(m_0) \le k$ ($k \ge 0$) and $x \ge 1$, and any $Y \ge 1$, every $(Y, Y + G]$ with $G \ge H(x + k)$ contains $n \ge 2$ satisfying $\gcd(n, m_0) = 1$ and $p_{\min}(n) > p_x$ (with $\Omega(n) \le r - 1$ if $Y + G < p_{x+1}^r$, $r \ge 2$). Moreover, for any real $X \ge 0$ and $Y > 1$, let $M_{X,Y} := \prod_{X < p \le X + Y} p$, define the wheeled Brun--Titchmarsh shift $c_{\mathrm{BT}}(Y) := \frac{5}{2} - \log 5$ on $(1, 50]$, $2.4225$ on $(50, 1.5\times 10^{14})$, $2.435468$ on $[1.5\times 10^{14}, 4\times 10^{14}) \cup (10^{48}, \infty)$, $2.439$ on $[4\times 10^{14}, 10^{16})$, and $2.4399$ on $[10^{16}, 10^{48}]$ via Pass~49 of \cite{Wee26c} and \texttt{V5LongBTExport.\allowbreak far\_low}/\texttt{far\_mid} in \cite{WeeZeta26} (sharpened on $(1, 50]$ to $c_{\mathrm{BT},2}(Y) := \frac{8}{3} - 2\log 2$ for $X \ge 2$, to $c_{\mathrm{BT},3}(Y) := 2 - \log 2$ for $X \ge 3$ via \texttt{V5BTLadder.\allowbreak shifted3\_\allowbreak real}, and to $c_{\mathrm{BT},5}(Y) := 2 - \log 2$ on $(1, 12]$ and $2.315 = \frac{463}{200}$ on $(12, 50]$ for $X \ge 5$, all coinciding with $c_{\mathrm{BT}}(Y)$ for $Y > 50$), and set $K_{\mathrm{BT}}(Y) := \max\bigl(1,\, \bigl\lfloor \frac{2Y}{\log Y + c_{\mathrm{BT}}(Y)}\bigr\rfloor\bigr)$. Writing $\rho^*(r; W_0) := \max_{a \bmod W_0} C_{W_0}(a, r) = U_{W_0}(r)$, define $K_{\mathrm{wheel}}(Y) := \lfloor \lceil Y \rceil / 30{,}030 \rfloor \cdot 5{,}760 + \allowbreak \rho^*(\lceil Y \rceil \bmod 30{,}030;\, 30{,}030)$, $K(Y) := K_{\mathrm{BT}}(Y)$, and $K_{13}(Y) := \max(1, \min\{K_{\mathrm{wheel}}(Y), K_{\mathrm{BT},5}(Y)\})$ (which eliminates the factor-of-$2$ sieve parity loss across $2 \le Y \le 2{,}260$ for $X \ge 13$, achieving effective shift $\ge \frac{16}{3} - 4\log 2 > 2.560744$ on $(13, 2{,}260]$ before crossing $K_{\mathrm{BT}}(Y)$ at $Y = 2{,}974$). Uniformly in $X \ge 0$ (hence for $n \not\equiv a_p \pmod{p}$ across all primes $p \in (X, X + Y]$),
+\begin{equation}\label{eq:shifted-band}
+j(M_{X,Y}) \;\le\; H\bigl(K(Y)\bigr) \;\le\; \min\!\left\{\,\frac{10.88\,Y^{41/20}}{\sqrt{\log Y + c_{\mathrm{BT}}(Y)}},\;\; \frac{295.20\,Y^{2 + \min(1/100,\,\psi(K(Y)))}}{\bigl(\log Y + c_{\mathrm{BT}}(Y)\bigr)^{3/4}}\,\right\}
+\end{equation}
+(along with $j(M_{X,Y}) \le\allowbreak H(K(Y)) \le\allowbreak \frac{37.18\,Y^{201/100}}{\sqrt{\log Y + c_{\mathrm{BT}}(Y)}}$, $H(K(Y)) \allowbreak\le\allowbreak \frac{72.45\,Y^{41/20}}{(\log Y + c_{\mathrm{BT}}(Y))^{3/4}}$, $c_{\mathrm{BT}} \mapsto c_{\mathrm{BT},2}, c_{\mathrm{BT},3}, c_{\mathrm{BT},5}$ across all four bounds for $X \ge 2, 3, 5$, and $j(M_{X,Y}) \le H(K_{13}(Y))$ for $X \ge 13$).
+\item \emph{(Rough squarefree semiprimes, $3$-almost-primes, and $4$-almost-primes in Oppermann half-intervals)} Both $(N^2, N(N+1))$ and $(N(N+1), (N+1)^2)$ contain a $6$-coprime squarefree semiprime ($\Omega(n) \le 2$, $\mu^2(n) = 1$) for all $2 \le N \le 73{,}772$ ($N^2 \le 5.442\times 10^9$; $313$-rough on $[1{,}106, 5{,}536]$ via published $h(64) = 1{,}106$ \cite{OEIS,ZM17}, overlapped by $2{,}286$ integers with $353$-rough $[3{,}251, 6{,}631]$ via $U_h(70) = 3{,}250$ and $547$-rough $[6{,}925, 12{,}792]$ via $U_h(100) = 6{,}924$, ending at $U_h(273) = 62{,}784$, $p_{274} = 1{,}759$), a $6$-coprime $3$-almost-prime ($\Omega(n) \le 3$) for all $2 \le N \le 9{,}223{,}368$ ($N^2 \le 8.507\times 10^{13} > 7\times 10^{13}$ in \cite{SW25}; $313$-rough on $[1{,}106, 97{,}968]$ and $547$-rough on $[6{,}925, 299{,}208]$, ending at $U_h(434) = 175{,}544$, $p_{435} = 3{,}037$), and for every integer $N \ge 2$ an integer $n$ coprime to $6$ with $\Omega(n) \le 4$ and
+\begin{equation}\label{eq:oppermann-p4}
+p_{\min}(n) \;>\; \max\!\left\{\,(N + 1)^{2/5},\;\; \frac{23}{40}\,N^{20/41}(\log N)^{10/41}\,\right\}
+\end{equation}
+(proved via $h(\max(2, \pi(z_N))) \le N - 1$ for all $N \ge 5$ and $\{5, 7, 11, 13, 17, 23\}$ on $2 \le N \le 4$ with zero computer witness scan, reaching $p_{\min}(n) \ge N^{1/(2 + \psi(N))}$ as $N \to \infty$; compare \cite{DJ25,Cam26} and the all-$N \ge 2$ weighted-sieve $P_3$ Oppermann theorem and unconditional $\beta_\sharp = 9/4 = 2.25$ odd-squarefree-$P_2$ theorem of \cite{Wee26b}, matching Chamberland and Straub \cite{CS26} unconditionally for $P_2$).
+\item \emph{(Uncountable rough Mills constants)} For every integer $m_0 \ge 2$, there exist $2^{\aleph_0}$ real constants $A_2, A_3, A_4 \in (m_0, m_0 + 1)$ such that for every integer $k \ge 1$: $n_{2,k} := \lfloor A_2^{2^k} \rfloor$ satisfies $\gcd(n_{2,k}, 6) = 1$, $\Omega(n_{2,k}) \le 4$, and $p_{\min}(n_{2,k}) > (n_{2,k} + 1)^{1/5}$; $n_{3,k} := \lfloor A_3^{3^k} \rfloor$ satisfies $\gcd(n_{3,k}, 6) = 1$, $\Omega(n_{3,k}) \le 3$, and $p_{\min}(n_{3,k}) > (n_{3,k} + 1)^{1/4}$; and $n_{4,k} := \lfloor A_4^{4^k} \rfloor$ is prime or semiprime ($\Omega(n_{4,k}) \le 2$) with $\gcd(n_{4,k}, 6) = 1$ and $p_{\min}(n_{4,k}) > (n_{4,k} + 1)^{1/3}$ (certified via $h(\max(2, \pi((m+1)^{c/r})))$ across all $m \ge 2$ at $c \in \{3, 4\}$ with zero finite exceptions, across all $m \ge 5$ at $c = 2$, and by $\{5,7\}, \{11,13\}, \{17,19\}$ on $2 \le m \le 4$; compare \cite{Els20}, \cite{CS26}, and $A_{9/4}, A_{9/4,\mathrm{odd}}$ in \cite{Wee26b}).
+\end{enumerate}
+\end{corollary}
+
+\paragraph{Where explicit general-modulus bounds enter.}
+In purely asymptotic problems parameterized by $m$ without tracked constants, Iwaniec's estimate $j(m) \ll (\log m)^2$ grows more slowly than any fixed power of $\omega(m)$, whereas ineffective Siegel--Walfisz bounds \cite{OAI26,EPAD26} and existential-$C$ formalizations \cite{Iwa78,PalIwa26} cannot be evaluated at any finite $r = \omega(m)$ or plugged into explicit downstream sieves. Fully effective bounds in $\omega(m)$ and $H(x)$ are required whenever arguments track numerical constants, crossover thresholds, or witness bit-lengths directly: Baldi, Richard, and Ullmo \cite[Section~3.2, eqs.~(3.3) and~(3.13)]{BRU24} bound special-subvariety degrees in arithmetic Manin--Mumford via $j(d)$, citing Kanold and Stevens as the best known explicit bounds (where $2\,\omega(d)^3$, $2.57\,\omega(d)^{5/2}$, $12.96\,\omega(d)^{9/4}$, and $20.82\,\omega(d)^{11/5}$ in \eqref{eq:sharp-cubic} supply immediate drop-in polynomial replacements across different crossover scales); Hajdu and Saradha \cite{HS11} used Stevens's explicit bound in solving Recam\'an's problem and explicit cases of Pomerance's reduced-residue theorem; and Carroll and Elder \cite[Theorems~B and~C]{CE26} bound polynomial witness bit-lengths for existential Presburger arithmetic with $k$-ary greatest common divisors---establishing $\mathsf{NP}$-completeness of epimorphism onto the bicyclic monoid---directly via $H(n)$, where \eqref{eq:main-205}--\eqref{eq:varexp} render the implied witness constant explicit for all $n \ge 1$; and for non-primorial shifted bands $M_{X,Y} = \prod_{X < p \le X + Y} p$ as $X \to \infty$, pairing $H(\omega(M_{X,Y}))$ with wheeled Brun--Titchmarsh bounds \cite{Wee26c} restores $(\log Y + c_{\mathrm{BT}}(Y))^{\theta - 1}$ to the denominator in \eqref{eq:shifted-band}.
+
+\section{Parity Reduction, Prime-Deletion Envelopes, and Wheel Cofactor Sieving}\label{sec:envelopes}
+
+For any squarefree integer $M \ge 1$ (with $\gcd(b, 1) = 1$ for all $b \in \mathbb{Z}$), start $a \in \mathbb{Z}$, and length $n \in \mathbb{Z}_{\ge 0}$, define the coprime count and its translation-invariant extremal envelopes:
+\begin{gather}
+C_M(a, n) \;:=\; \bigl|\{b \in (a, a+n] \cap \mathbb{Z} : \gcd(b, M) = 1\}\bigr|, \label{eq:envelopes} \\
+L_M(n) \;:=\; \min_{a \in \mathbb{Z}} C_M(a, n), \qquad
+U_M(n) \;:=\; \max_{a \in \mathbb{Z}} C_M(a, n). \nonumber
+\end{gather}
+
+\begin{lemma}[Pointwise Parity Identity and Envelope Equivalence]\label{lem:parity}
+Let $Q \ge 1$ be any odd integer and set $k := (Q - 1)/2$. For every $A \in \mathbb{Z}$ and every integer $n \ge 0$,
+\[
+C_{2Q}(A, 2n) \;=\; C_Q\bigl(\lfloor (A+1)/2 \rfloor + k,\, n\bigr),
+\qquad
+L_{2Q}(2n) \;=\; L_Q(n),
+\qquad
+U_{2Q}(2n) \;=\; U_Q(n).
+\]
+In particular, for $n \ge 1$, $L_Q(n) \ge 1$ implies $j(2Q) \le 2n$; taking $Q = Q_x := P_x / 2 = \prod_{2 \le i \le x} p_i$ ($Q_1 = 1$), $L_{Q_x}(n) \ge 1$ implies $h(x) \le 2n$.
+\end{lemma}
+
+\begin{proof}
+Every block $(A, A+2n]$ contains $n$ even integers (none coprime to $2Q$) and $n$ consecutive odd integers $2(a+r)-1$ ($1 \le r \le n$), where $a = \lfloor (A+1)/2 \rfloor$. Since $Q = 2k + 1$ is odd, $\gcd(2, Q) = 1$ and $2(a + k + r) = 2(a+r) - 1 + Q \equiv 2(a+r) - 1 \pmod{Q}$, so $\gcd(2(a+r)-1, 2Q) = \gcd(2(a+r)-1, Q) = \gcd(a+k+r, Q)$ for all $r$, giving $C_{2Q}(A, 2n) = C_Q(a+k, n)$. Conversely, every $b \in \mathbb{Z}$ arises at $A = 2(b - k)$ (compare \cite[Theorem~2.1]{CW15}), yielding $L_{2Q}(2n) = L_Q(n)$ and $U_{2Q}(2n) = U_Q(n)$.
+\end{proof}
+
+\begin{lemma}[Prime-Deletion Identity and Envelope Rules]\label{lem:deletion}
+Let $Q \ge 1$ be squarefree and $n \ge 0$ be an integer.
+\begin{enumerate}
+\item \emph{(Trivial and length-monotone bounds)} $0 \le L_Q(n) \le U_Q(n) \le n$, and $0 \le m \le n$ implies $L_Q(m) \le L_Q(n)$ and $U_Q(m) \le U_Q(n)$.
+\item \emph{(Exact periodicity and sliding balance)} Writing $n = qQ + r$ ($q \ge 0$, $0 \le r < Q$), we have $L_Q(n) = q\varphi(Q) + \min_{0 \le a < Q} C_Q(a, r)$ and $U_Q(n) = q\varphi(Q) + \max_{0 \le a < Q} C_Q(a, r)$, with subtraction-free shift balance $C_Q(a+1, r) + \mathbf{1}_{\gcd(a+1, Q)=1} = C_Q(a, r) + \mathbf{1}_{\gcd(a+r+1, Q)=1}$ for all $a \in \mathbb{Z}$.
+\item \emph{(Divisor monotonicity)} If $D \mid Q$, then $L_D(n) \ge L_Q(n)$ and $U_Q(n) \le U_D(n)$.
+\item \emph{(Prime-deletion recurrence)} If $p \mid Q$ is prime and $D = Q/p$, then for every $a \in \mathbb{Z}$, with $m_p(a, n) := \lfloor (a+n)/p \rfloor - \lfloor a/p \rfloor \in \{\lfloor n/p \rfloor, \lceil n/p \rceil\}$,
+\begin{equation}\label{eq:exact-local}
+C_Q(a, n) + C_D\bigl(\lfloor a/p \rfloor, m_p(a, n)\bigr) \;=\; C_D(a, n),
+\end{equation}
+and consequently $L_Q(n) \ge L_D(n) - U_D(\lceil n/p \rceil)$ and $U_Q(n) \le U_D(n) - L_D(\lfloor n/p \rfloor)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Items (1)--(3) follow from \eqref{eq:envelopes} and $C_Q(a, 1) + C_Q(a+1, r) = C_Q(a, r) + C_Q(a+r, 1)$. For (4), $\gcd(p, D) = 1$ since $Q$ is squarefree, and for every $a, k \in \mathbb{Z}$ we have $a < pk \le a + n \iff \lfloor a/p \rfloor < k \le \lfloor (a+n)/p \rfloor$. Thus $k \mapsto pk$ bijects the $D$-coprime integers in $(\lfloor a/p \rfloor, \lfloor (a+n)/p \rfloor]$ onto the $D$-coprime multiples of $p$ in $(a, a+n]$, giving \eqref{eq:exact-local}; $\lfloor n/p \rfloor \le m_p(a, n) \le \lceil n/p \rceil$ yields the envelope bounds.
+\end{proof}
+
+\begin{lemma}[Uniform Prime-Deletion Reduction from $H(x)$ to $Q_x$]\label{lem:general-red}
+Let $x \ge 1$ and $n \ge 1$ be integers. If
+\begin{equation}\label{eq:tail-criterion}
+L_{Q_x}(n) - \sum_{j=1}^{x} U_{Q_x}\!\left(\left\lceil \frac{n}{p_{x+j}} \right\rceil\right) \;\ge\; 1,
+\end{equation}
+then $j(m) \le 2n$ for every integer $m \ge 1$ with $\omega(m) \le x$; consequently $H(x)$ is finite, attained as a maximum, and satisfies $H(x) = \max_{1 \le \omega(m) \le x} j(m) \le 2n$ (and any real upper bound $j(m) \le B$ uniform over $\omega(m) = x$ implies $H(x) \le B$ without rounding loss, extending to all $1 \le \omega(m) \le x$). Furthermore, $H(x) \le H(y)$ whenever $1 \le x \le y$.
+\end{lemma}
+
+\begin{proof}
+Let $m \ge 1$ satisfy $\omega(m) \le x$, let $\radodd(m) := \prod_{q \mid m,\, q \ge 3} q$, and set $\tilde{Q}(m) := \operatorname{lcm}(\radodd(m), Q_x)$. Since $\operatorname{rad}(m) \mid 2\tilde{Q}(m)$, we have $j(m) \le j(2\tilde{Q}(m))$. Write $\tilde{Q}(m) = Q_x q_1 \cdots q_k$, where $p_x < q_1 < \cdots < q_k$ are the odd prime divisors of $m$ exceeding $p_x$. Because $\omega(\radodd(m)) \le x$, we have $0 \le k \le x$ and $q_j \ge p_{x+j}$. Deleting $q_k, \dots, q_1$ sequentially via Lemma~\ref{lem:deletion}(4) and applying divisor and length monotonicity gives $L_{\tilde{Q}(m)}(n) \ge L_{Q_x}(n) - \sum_{j=1}^{x} U_{Q_x}(\lceil n/p_{x+j} \rceil) \ge 1$, so Lemma~\ref{lem:parity} yields $j(m) \le 2n$ and $H(x) \le 2n$. If $1 \le x \le y$ and $\omega(m) = x$, multiplying $m$ by $y - x$ primes $> m$ produces $m'$ with $\omega(m') = y$ and $m \mid m'$, whence $j(m) \le j(m') \le H(y)$.
+\end{proof}
+
+\begin{lemma}[Odd Squarefree Counting Bound]\label{lem:oddsqf}
+Let $Y \ge 1$ be real and set $\Nsqf(Y) := \sum_{1 \le d \le Y,\, 2 \nmid d} \mu^2(d)$. Then $\Nsqf(Y) \le \frac{4}{9}Y + \frac{8}{9}$ and $\sum_{1 < d \le Y,\, 2 \nmid d} \mu^2(d) < \frac{4}{9}Y$.
+\end{lemma}
+
+\begin{proof}
+Every odd squarefree integer avoids multiples of $2$ and $9$, leaving $8$ residue classes modulo $18$. Writing $\lfloor Y \rfloor = 18q + r$ ($0 \le r \le 17$), the count $g(r)$ of allowed residues in $\{1, \dots, r\}$ maximizes $g(r) - \frac{4}{9}r$ at $r = 7$ ($4 - \frac{28}{9} = \frac{8}{9}$), giving $\Nsqf(Y) \le \frac{4}{9}Y + \frac{8}{9}$, and subtracting $d = 1$ gives $< \frac{4}{9}Y$.
+\end{proof}
+
+Whereas Lemma~\ref{lem:general-red} certifies $H(x)$ in our finite proof DAG ($1 \le x \le 434$), for $x \ge 435$ we combine a doubly-periodic single-board wheel cofactor decomposition across $W_{r_0} = P_{r_0}$ with Iwaniec's shifted-prime divisor-bijection principle \cite[Lemma~1]{Iwa78}.
+
+\begin{lemma}[Shifted-Prime Sieve Monotonicity and Doubly-Periodic Wheel Cofactor Transfer]\label{lem:shifted-sieve}
+Let $r \ge 1$ and $W \ge 1$ be squarefree, let $P = p_1' \cdots p_r'$ and $Q = q_1 \cdots q_r$ be squarefree products of $r$ primes coprime to $W$ satisfying $p_i' \le q_i$ for $1 \le i \le r$, and define the multiplicative divisor bijection $\iota : \{d : d \mid Q\} \to \{n : n \mid P\}$ by $\iota(q_i) := p_i'$. Suppose $\lambda^- : \{n : n \mid P\} \to [-1, 1]$ satisfies $\lambda_1^- = 1$, $\theta_u := \sum_{n \mid u} \lambda_n^- \le 0$ for every $u \mid P$ with $u > 1$, and $G(P, \lambda^-) := \sum_{n \mid P} \frac{\lambda_n^-}{n} > 0$, and set $M(P, \lambda^-) := \sum_{n \mid P} |\lambda_n^-| \ge 2$ (as $\theta_{p_1'} = 1 + \lambda_{p_1'}^- \le 0 \implies |\lambda_{p_1'}^-| = 1$). Then $\tilde{\lambda}_d^- := \lambda_{\iota(d)}^-$ ($d \mid Q$) satisfies
+\begin{equation}\label{eq:shifted-main}
+\sum_{d \mid Q} \frac{\tilde{\lambda}_d^-}{d}
+\;=\; V(Q)\Bigl(1 + \sum_{\substack{U \mid Q \\ U > 1}} \frac{\theta_{\iota(U)}}{\varphi(U)}\Bigr)
+\;\ge\; \frac{V(Q)}{V(P)}\,G(P, \lambda^-)
+\;\ge\; G(P, \lambda^-),
+\end{equation}
+where $V(M) := \prod_{p \mid M}(1 - 1/p)$. Moreover, for real $u \in \mathbb{R}$ and $Y \ge 0$, define the doubly-periodic real-interval discrepancy $R_W(u, Y) := \bigl|(u, u + Y] \cap \mathbb{Z}_{\perp W}\bigr| - \frac{\varphi(W)}{W}Y = C_W(\lfloor u \rfloor, \lfloor u + Y \rfloor - \lfloor u \rfloor) - \frac{\varphi(W)}{W}Y$. Then $R_W(u + W, Y) = R_W(u, Y) = R_W(u, Y + W)$, $F_W(k) := C_W(0, k) - \frac{\varphi(W)}{W}k$ satisfies $\rho_1(W) := \max_{0 \le a, L < W} \bigl|C_W(a, L) - \frac{\varphi(W)}{W}L\bigr| = \max_{0 \le k \le W} F_W(k) - \min_{0 \le k \le W} F_W(k)$, and $\|R_W\|_\infty := \sup_{u \in \mathbb{R},\, Y \ge 0} |R_W(u, Y)| = \rho_1(W) + \frac{\varphi(W)}{W} =: \rho_d(W)$ (with $\|R_{30}\|_\infty = \frac{28}{15}$, $\|R_{210}\|_\infty = \frac{106}{35}$, $\|R_{2310}\|_\infty = \frac{388}{77}$, and $\|R_{30{,}030}\|_\infty = \frac{7102}{1001}$):
+\begin{center}\small
+\setlength{\tabcolsep}{6.5pt}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+$W \mid 30$ & $1$ & $2$ & $3$ & $5$ & $6$ & $10$ & $15$ & $30$ \\
+\midrule
+$\varphi(W)/W$ & $1$ & $1/2$ & $2/3$ & $4/5$ & $1/3$ & $2/5$ & $8/15$ & $4/15$ \\
+$\rho_1(W)$ & $0$ & $1/2$ & $2/3$ & $4/5$ & $1$ & $6/5$ & $4/3$ & $8/5$ \\
+$\|R_W\|_\infty = \rho_d(W)$ & $1$ & $1$ & $4/3$ & $8/5$ & $4/3$ & $8/5$ & $28/15$ & $28/15$ \\
+$\|R_W\|_\infty / (\varphi(W)/W)$ & $1$ & $2$ & $2$ & $2$ & $4$ & $4$ & $7/2$ & $7$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+For every $A \in \mathbb{Z}$ and every integer $G \ge 1$,
+\begin{equation}\label{eq:wheel-LQ}
+C_{WQ}(A, G) \;>\; \frac{\varphi(W)}{W}\,G\,G(P, \lambda^-) - \|R_W\|_\infty\,M(P, \lambda^-).
+\end{equation}
+Consequently, for any primorial wheel $W_{r_0} = P_{r_0}$ ($r_0 \ge 1$) and integer $x > r_0$, set $z := p_x + 1$, $Q_x^{(p_{r_0+1})} := \prod_{r_0 + 1 \le i \le x} p_i$, and $\Lambda_{r_0}(w) := \max_{W \mid W_{r_0},\, \omega(W) = w} \frac{\|R_W\|_\infty}{\varphi(W)/W}$ ($0 \le w \le r_0$; across the $16$ divisors of $210$ and $64$ divisors of $30{,}030$, $\Lambda_4 = (1, 2, 4, 8, \frac{53}{4})$ and $\Lambda_6 = (1, 2, 4, \frac{41}{5}, \frac{82}{5}, \frac{97}{4}, \frac{3551}{96})$). If $G(Q_x^{(p_{r_0+1})}, \lambda^-) \ge G^\sharp > r_0 z^{-1}$ and $M(Q_x^{(p_{r_0+1})}, \lambda^-) \le M^\sharp$, then with zero index loss $h(x) \le \bigl\lceil \Lambda_{r_0}(r_0)\,M^\sharp / G^\sharp \bigr\rceil$, and with zero $p_{x + r_0}$ index shift every $m \ge 2$ with $\omega(m) = x$ satisfies $j(m) \le \max_{0 \le w \le r_0} \bigl\lceil \frac{\Lambda_{r_0}(w)(M^\sharp + r_0 - w)}{G^\sharp - (r_0 - w)z^{-1}} \bigr\rceil$; in particular, at $r_0 = 3$ ($W_3 = 30$, $Q_x^{(7)} := \prod_{4 \le i \le x} p_i$, $G_7 > 3z^{-1}$),
+\begin{equation}\label{eq:wheel-split-H}
+j(m) \;\le\; \max\!\left\{\,\left\lceil \frac{7\,M_7}{G_7} \right\rceil,\;\; \left\lceil \frac{4\,(M_7 + 3)}{G_7 - 3z^{-1}} \right\rceil\,\right\}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Because $\iota$ is a divisibility isomorphism, $\sum_{d \mid U} \tilde{\lambda}_d^- = \theta_{\iota(U)} \le \mathbf{1}_{U=1}$ for all $U \mid Q$. By M\"obius inversion on squarefree $P$, $\lambda_n^- = \sum_{u \mid n} \mu(n/u)\theta_u$, whence
+\[
+\sum_{n \mid P} \frac{\lambda_n^-}{n}
+\;=\; \sum_{u \mid P} \frac{\theta_u}{u} \sum_{k \mid (P/u)} \frac{\mu(k)}{k}
+\;=\; \sum_{u \mid P} \frac{\theta_u}{u}\,\frac{V(P)}{\prod_{p \mid u}(1 - 1/p)}
+\;=\; V(P)\Bigl(1 + \sum_{\substack{u \mid P \\ u > 1}} \frac{\theta_u}{\varphi(u)}\Bigr),
+\]
+and the same identity holds on $Q$ with $\theta_{\iota(U)}$. For each $U \mid Q$ with $U > 1$, $p_i' \le q_i$ gives $0 < \varphi(\iota(U)) \le \varphi(U)$, and since $\theta_{\iota(U)} \le 0$ we obtain $\frac{\theta_{\iota(U)}}{\varphi(U)} \ge \frac{\theta_{\iota(U)}}{\varphi(\iota(U))}$; as $G(P, \lambda^-) > 0$ and $V(Q) \ge V(P) > 0$, summing over $U \mid Q$, $U > 1$ yields \eqref{eq:shifted-main}.
+
+Next, every half-open $(u, u + W]$ contains exactly $W$ consecutive integers and hence $\varphi(W)$ integers coprime to $W$, so $R_W(u, Y)$ has period $W$ in both $u$ and $Y$. Writing $u = a + \alpha$ and $u + Y = b + \beta$ ($a = \lfloor u \rfloor$, $b = \lfloor u + Y \rfloor$, $\alpha, \beta \in [0, 1)$) gives $C_W(a, b - a) - \frac{\varphi(W)}{W}(b - a) = F_W(b) - F_W(a)$ and $R_W(u, Y) = F_W(b) - F_W(a) - \frac{\varphi(W)}{W}(\beta - \alpha)$; varying $\beta - \alpha \in (-1, 1)$ at the extrema of $F_W$ yields $\rho_1(W) = \max F_W - \min F_W$ and $\|R_W\|_\infty = \rho_1(W) + \frac{\varphi(W)}{W} = \rho_d(W)$ in $O(W)$ integer operations (confirming the table and $W \mid 30{,}030$ in \path{verify_all.py}). For $A \in \mathbb{Z}$, $G \ge 1$, and $d \mid Q$, $\gcd(d, W) = 1$ bijects $W$-coprime cofactors $k \in (\lfloor A/d \rfloor, \lfloor (A+G)/d \rfloor]$ onto $\{b \in (A, A+G] : \gcd(b, W) = 1,\, d \mid b\}$, with $L_d := \lfloor (A+G)/d \rfloor - \lfloor A/d \rfloor$ satisfying $|L_d - G/d| \le 1 - 1/d$. Thus $r_W(A, G; d) := R_W(A/d, G/d) = C_W(\lfloor A/d \rfloor, L_d) - \frac{\varphi(W)}{W}\frac{G}{d}$ satisfies $|r_W(A, G; 1)| \le \rho_1(W) < \|R_W\|_\infty$ and, for $d > 1$,
+\[
+|r_W(A, G; d)|
+\;\le\; \rho_1(W) + \frac{\varphi(W)}{W}\Bigl(1 - \frac{1}{d}\Bigr)
+\;=\; \|R_W\|_\infty - \frac{\varphi(W)}{W d}
+\;<\; \|R_W\|_\infty.
+\]
+Summing $\mathbf{1}_{\gcd(b, Q)=1} \ge \sum_{d \mid \gcd(b, Q)} \tilde{\lambda}_d^-$ over $\{b \in (A, A+G] : \gcd(b, W) = 1\}$ and applying \eqref{eq:shifted-main} and $\tilde{\lambda}_1^- = 1$ yields
+\[
+C_{WQ}(A, G)
+\;\ge\; \sum_{d \mid Q} \tilde{\lambda}_d^- C_W\bigl(\lfloor A/d \rfloor, L_d\bigr)
+\;>\; \frac{\varphi(W)}{W}\,G\,G(P, \lambda^-) - \|R_W\|_\infty\,M(P, \lambda^-),
+\]
+proving \eqref{eq:wheel-LQ}. Finally, for $\omega(m) = x > r_0$, set $W_m := \gcd(\operatorname{rad}(m), W_{r_0}) \mid W_{r_0}$ and $w := \omega(W_m) \in \{0, \dots, r_0\}$, and write $\operatorname{rad}(m)/W_m = q_1 \cdots q_{x - w}$ ($p_{r_0 + 1} \le q_1 < \cdots < q_{x - w}$, so $q_j \ge p_{r_0 + j}$). Splitting $Q^\flat := q_1 \cdots q_{x - r_0}$ (dominating $Q_x^{(p_{r_0+1})}$ with zero index shift) and $R := \prod_{j = x - r_0 + 1}^{x - w} q_j$ leaves $r_0 - w$ primes $q_j \ge p_{x+1} > z$. Deleting each $q_j \mid R$ via Lemma~\ref{lem:deletion}(4) subtracts at most $C_{W_m}(\lfloor A/q_j \rfloor, L_{q_j}) < \frac{\varphi(W_m)}{W_m}\frac{G}{z} + \|R_{W_m}\|_\infty$, so \eqref{eq:wheel-LQ} yields $C_{\operatorname{rad}(m)}(A, G) > \frac{\varphi(W_m)}{W_m}\bigl(G(G^\sharp - (r_0 - w)z^{-1}) - \Lambda_{r_0}(w)(M^\sharp + r_0 - w)\bigr) \ge 0$, specializing at $r_0 = 3$ ($\Lambda_3(w) \le 4$ for $w \le 2$, $\Lambda_3(3) = 7$) to \eqref{eq:wheel-split-H}.
+\end{proof}
+
+\section{Analytic Proofs in the Regime \texorpdfstring{$x \ge 435$}{x >= 435}}\label{sec:analytic}
+
+Throughout this section let $x \ge 435$, so $p_x \ge p_{435} = 3{,}037$ ($p_{434} = 3{,}023$). For real $z > 7$, write $\Podd(z) := \prod_{3 \le p < z} p$, $\Vodd(z) := \prod_{3 \le p < z}(1 - 1/p)$, $\Pseven(z) := \prod_{7 \le p < z} p$, and $\Vseven(z) := \prod_{7 \le p < z}(1 - 1/p) = \frac{15}{8}\,\Vodd(z)$; at $z = p_x + 1 \ge 3{,}038$, we have $\Pseven(z) = Q_x^{(7)}$.
+
+\subsection{Nine-Rung Mertens Ratio Ladder and Rosser--Iwaniec Linear Sieve}
+
+\begin{lemma}[Extended Mertens Ratio Step Ladder]\label{lem:mertens-ladder}
+For every real $z \ge z_k$ ($1 \le k \le 9$) and every $1 < u < z$,
+\begin{equation}\label{eq:mertens-step}
+\prod_{\substack{u \le p < z \\ p \ge 7}} \left(1 - \frac{1}{p}\right)^{-1}
+\;\le\;
+\prod_{\substack{u \le p < z \\ p \ge 3}} \left(1 - \frac{1}{p}\right)^{-1}
+\;<\; (1 + \varepsilon_k)\,\frac{\log z}{\log u},
+\end{equation}
+at each of the nine threshold pairs $(z_k, \varepsilon_k)$ and corresponding cutoff primes $t_k \ge z_k - 1$:
+\begin{center}\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}cccccccccc@{}}
+\toprule
+$k$ & $1$ & $2$ & $3$ & $4$ & $5$ & $6$ & $7$ & $8$ & $9$ \\
+\midrule
+$z_k$ & $3{,}024$ & $4{,}328$ & $7{,}058$ & $10{,}392$ & $117{,}415$ & $839{,}729$ & $3 \times 10^6$ & $10^{14}$ & $10^{20}$ \\
+$\varepsilon_k$ & $1.97{\times}10^{-3}$ & $1/600$ & $1/800$ & $10^{-3}$ & $5{\times}10^{-4}$ & $1.6{\times}10^{-4}$ & $7.8{\times}10^{-5}$ & $2.53{\times}10^{-5}$ & $8.8{\times}10^{-6}$ \\
+$t_k$ & $3{,}037$ & $4{,}327$ & $7{,}057$ & $10{,}391$ & $117{,}427$ & $839{,}731$ & $3{,}000{,}017$ & $10^{14}$ & $10^{20}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{lemma}
+
+\begin{proof}
+Each factor $(1 - 1/p)^{-1}$ exceeds $1$, giving the first inequality in \eqref{eq:mertens-step}. As $1 < u < 3$ reduces to $u = 3$ and empty prime intervals satisfy $1 < (1+\varepsilon_k)\frac{\log z}{\log u}$, assume $[u, z)$ contains an odd prime and write $I(y) := \prod_{2 \le p \le y}(1 - 1/p)^{-1}$.
+\begin{enumerate}
+\item \emph{Finite continuum $3{,}024 \le z \le 36{,}288$.} Across the $3{,}850$ prime cells below $36{,}288$ ($p_{3{,}850} = 36{,}277 < 36{,}288 < p_{3{,}851} = 36{,}293$), outward-rounded 80-digit interval evaluation of the cell maxima $I(p_i)\max_{2 \le j \le i}\frac{\log p_j}{I(p_{j-1})\log\max(z_k, p_i)}$ in \path{audit_analytic_constants.py} gives suprema $\le 1.0019672$ ($z \ge 3{,}024$), $\le 1.0016167$ ($z \ge 4{,}328$), $\le 1.0011912$ ($z \ge 7{,}058$), and $\le 1.0009853$ ($z \ge 10{,}392$).
+\item \emph{Intermediate range $36{,}288 \le z \le 4 \times 10^9$.} By Dudek and Johnston \cite[Lemma~A.1, eq.~(A.1)]{DJ25}, $e^{\gamma}\log y < I(y) < e^{\gamma}\log y\,\bigl(1 + \frac{2}{\sqrt{y}\log y}\bigr)$ for all $2 \le y \le 4 \times 10^9$. Taking $y \to u^-$ gives $\prod_{p < u}(1-1/p)^{-1} \ge e^{\gamma}\log u$, while $\frac{2}{\sqrt{z}\log z}$ decreases strictly and evaluates below $10^{-3}$, $5\times 10^{-4}$, $1.6\times 10^{-4}$, and $7.743\times 10^{-5} < 7.8\times 10^{-5}$ at $z = 36{,}288$, $117{,}415$, $839{,}729$, and $3 \times 10^6$.
+\item \emph{Asymptotic range $z > 4 \times 10^9 > e^{22}$.} For $3 \le u \le 4 \times 10^9$, eq.~(A.1) of \cite{DJ25} still gives $I(u^-) \ge e^{\gamma}\log u$. For $u > 4 \times 10^9$, Bordignon, Johnston, and Starichkova \cite[Lemma~17 in \texttt{arXiv:2207.09452v6}]{BJS25} (cf.\ the explicit Riemann--Guinand Mertens tables of \cite{BFKNW26}) give $\sum_{p < u} \frac{1}{p} \ge \log\log u + B_1 - \frac{2.964\times 10^{-6}}{\log u}$; combined with $B_1 = \gamma - \sum_p\bigl(\log(1-1/p)^{-1} - 1/p\bigr)$ \cite[eq.~(2.12)]{RS62} and $\sum_{p \ge u}\bigl(\log(1-1/p)^{-1} - 1/p\bigr) \le \sum_{n \ge \lceil u \rceil}\bigl(\frac{1}{2(n-1)} - \frac{1}{2n}\bigr) = \frac{1}{2(\lceil u \rceil - 1)} \le \frac{1}{2(u-1)} < \frac{1}{2(u-2)}$, we obtain $\log I(u^-) \ge \log\log u + \gamma - \eta_u$ with $\eta_u := \frac{2.964\times 10^{-6}}{\log(4\times 10^9)} + \frac{1}{2(4\times 10^9 - 1)} < \frac{2.964\times 10^{-6}}{\log(4\times 10^9)} + \frac{1}{2(4\times 10^9 - 2)} < 1.342 \times 10^{-7}$. Meanwhile, \cite[Lemma~A.1, eq.~(A.2)]{DJ25} gives $I(z) < e^{\gamma}\log z\,\bigl(1 + \frac{0.841}{\log^3 z}\bigr)$, whence $\prod_{u \le p < z,\, p \ge 3}(1-1/p)^{-1} = \frac{I(z^-)}{I(u^-)} \le \frac{I(z)}{I(u^-)} < \bigl(1 + \frac{0.841}{\log^3 z}\bigr)e^{\eta_u}\frac{\log z}{\log u}$, whose prefactor evaluates to $\le 1 + 7.795\times 10^{-5}$ for $z > 4\times 10^9$, $\le 1 + 2.524\times 10^{-5}$ for $z \ge 10^{14}$, and $\le 1 + 8.746\times 10^{-6}$ for $z \ge 10^{20}$. \qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{lemma}[Rosser--Iwaniec Lower-Sieve Main Term on $\Pseven(z)$]\label{lem:stage1}
+For real $z > 7$ and $D = z^s$ with $s \in (2, 3]$, define the $\beta = 2$ modulo-$30$ wheel Rosser--Iwaniec support
+\[
+\Dseven(z, D) \;:=\; \bigl\{\,d = q_1 \cdots q_u \mid \Pseven(z) \;:\; z > q_1 > \cdots > q_u \ge 7,\;\; q_1 \cdots q_{2\ell - 1} q_{2\ell}^3 < D \;\;\forall\, 1 \le \ell \le \lfloor u/2 \rfloor\,\bigr\},
+\]
+and set $\lambda_d^- := \mu(d)\,\mathbf{1}_{d \in \Dseven(z, D)}$ for $d \mid \Pseven(z)$ and $\Mseven(z, D) := |\Dseven(z, D)|$. Then $\lambda_1^- = 1$, $\sum_{d \mid n} \lambda_d^- \le \mathbf{1}_{n = 1}$ for all $n \mid \Pseven(z)$, $M(\Pseven(z), \lambda^-) = \Mseven(z, D)$, and for any $z \ge z_k$ ($1 \le k \le 9$) and $\overline{C}_2 \ge C_2(\varepsilon_k)$ with $\sigma_k(s) := \frac{2e^{\gamma}}{s}\log(s - 1) - \varepsilon_k\overline{C}_2 e^{2-s} > 0$,
+\begin{equation}\label{eq:stage1}
+G\bigl(\Pseven(z), \lambda^-\bigr) \;\ge\; \Vseven(z)\,\sigma_k(s) \;=\; \frac{15}{8}\,\Vodd(z)\,\sigma_k(s),
+\qquad
+\Vodd(z) \;>\; \frac{2e^{-\gamma}}{\log z}\left(1 - \frac{1}{2\log^2 z}\right).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The fundamental combinatorial sieve inequality $\sum_{d \mid n} \lambda_d^- \le \mathbf{1}_{n = 1}$ on $\Dseven(z, D)$ is classical \cite[Chapter~6]{HR74} (see \cite[Section~2.4]{BJS25}). Applying \cite[Theorem~2.1 and Section~2.4, Proposition~13 in \texttt{arXiv:2207.09452v6}]{BJS25} (cf.\ \cite[Lemma~2.2, eq.~(2.4)]{DJ25}, where each layer sum $T_n(D, z)$ telescopes the innermost prime $p_n \ge y_n$ first and bounds $\Vseven(y_n)/\Vseven(z)$ directly against the single fixed parent cutoff $z \ge z_k$ via Lemma~\ref{lem:mertens-ladder} with $Q = 1$, without re-normalizing at smaller child cutoffs $q_1 < z_k$) to $g_m(d) = 1/d$ over $\mathcal{P}_7 = \{p \text{ prime} : p \ge 7\}$ yields $G(\Pseven(z), \lambda^-) \ge \Vseven(z)\bigl(f(s) - \varepsilon_k C_2(\varepsilon_k)e^2 h_{\mathrm{sieve}}(s)\bigr) \ge \Vseven(z)\,\sigma_k(s) = \frac{15}{8}\Vodd(z)\,\sigma_k(s)$, since $f(s) = \frac{2e^{\gamma}}{s}\log(s-1)$ and $e^2 h_{\mathrm{sieve}}(s) = e^{2-s}$ for $s \in (2, 3]$; Rosser and Schoenfeld \cite[Theorem~7]{RS62} supply the lower bound on $\Vodd(z) \ge 2\prod_{2 \le p \le z}(1 - 1/p)$ for $z \ge 285$.
+\end{proof}
+
+\begin{remark}[First-Party Sieve Constants and Split-Window Envelope at $z = 4.6\times 10^7$]\label{rem:table1}
+Evaluating the $499$ recursion constants of \cite[Table~2]{BJS25} ($2 \le n \le 500$) in pure 128-bit integer quadrature (using the conservative rational value $c_{33} = \frac{70}{100}$ at $n = 33$, where $(f_{33}(1)/2)^{1/32} \approx 0.69008$) together with Lemma~9's endpoint factor $\gamma_{s_0} = e^{s_0 - 9/5}$ and our fixed-parent second- and third-layer Rosser--Iwaniec remainder-ratio seeds $\tau_2 := \sup_{s \ge 2} T_2/(e^{2-s}\varepsilon)$ and $\tau_3 := \sup_{s \ge 3} T_3/(e^{2-s}\varepsilon)$ certifies the exact rational first-party caps $\overline{C}_{2,k} = \bigl(\frac{1{,}931{,}973}{25{,}000},\allowbreak \frac{9{,}458{,}237}{125{,}000},\allowbreak \frac{73{,}556{,}441}{10^6},\allowbreak \frac{14{,}469{,}213}{200{,}000},\allowbreak \frac{7{,}004{,}049}{10^5},\allowbreak \frac{34{,}277{,}253}{500{,}000},\allowbreak \frac{34{,}102{,}731}{500{,}000},\allowbreak \frac{13{,}596{,}601}{200{,}000},\allowbreak \frac{67{,}913{,}647}{10^6}\bigr) = (77.278920,\allowbreak 75.665896,\allowbreak 73.556441,\allowbreak 72.346065,\allowbreak 70.040490,\allowbreak 68.554506,\allowbreak 68.205462,\allowbreak 67.983005,\allowbreak 67.913647)$ across the nine rungs of Lemma~\ref{lem:mertens-ladder} (plus $C_1 \le 70.866091$ and $C_2 \le 69.071748$ at $\varepsilon = 7/25{,}000$ for \cite{Wee26b}, lowered to $C_2(7/25{,}000) \le 69$ across all $D$ once Rosser stopping truncates $T_{2m}(D, z) = 0$ at $q_{2m-1}\cdots q_3 q_2^3 \ge D$), paired with $\gamma \in (0.577215664901523,\allowbreak 0.577215664901538)$ (\texttt{SiblingExports47.\allowbreak export\_\allowbreak euler\_\allowbreak gamma\_\allowbreak bounds47} \cite{Wee26c}) and $B_1 \in [0.261497205362,\allowbreak 0.261497214631]$ with prime-harmonic tail $< 1.957185\times 10^{-8}$ above $10^8$ (\texttt{v6} of \cite{WeeZeta26}). In Edition~V2.50, every schedule window crossing $z = 4.6\times 10^7$ is explicitly split at $p_x = 45{,}999{,}999$ ($z = p_x + 1 = 4.6\times 10^7$): Theorems~\ref{thm:main}--\ref{thm:theta74}, Corollaries~\ref{cor:mid}--\ref{cor:short-interval}, and Tables~\ref{tab:schedules}--\ref{tab:schedules-74} use the certified first-party per-rung caps $\overline{C}_{2,k} \in [68.21, 77.28]$ on windows lying inside $z \le 4.6\times 10^7$ and adopt the conservative uniform envelope $\overline{C}_2 \le 150$ (dominating \cite[Table~1]{BJS25} across all smaller-$\varepsilon$ rungs $\varepsilon_k \le 7.8\times 10^{-5}$) on every window with $z \ge 4.6\times 10^7$, together with the sharp uniform cap $K_{\mathrm{eff},7/4}^{(7)} \le 5/4$ verified in \texttt{TiltedStage74CubeBridgeV248.lean} (separately, our Lean~4.19.0 Lock~B formalization certifies the fixed-$\varepsilon$ row $(\varepsilon = \frac{7}{25{,}000}, C_2 = 150)$ for all $D, z$ via \texttt{BJSPrimeSevenNearRow}), preserving every polynomial and logarithmic exponent identically.
+\end{remark}
+
+\subsection{Support Contractions at \texorpdfstring{$\theta \in \{1, 3/2, 7/4\}$}{theta in {1, 3/2, 7/4}} and the \texorpdfstring{$\theta^* = 2$}{theta* = 2} Barrier}
+
+For real $z \ge 11$, $s > 2$, $D = z^s$, $\theta \in [1, 2)$, and tilt $\alpha \in (0, 1]$, define $\pilt(z) := \bigl|\{p \text{ prime} : p < z\}\bigr|$ and the tilted level profiles
+\[
+w_{\theta,\alpha}(z, s) \;:=\; e^{-\alpha(s - 2)}\,\frac{z^s}{(s\log z)^\theta} \;=\; e^{-\alpha(s - 2)}\,\frac{D}{(\log D)^\theta},
+\qquad
+w_\theta(z, s) \;:=\; w_{\theta, 1}(z, s).
+\]
+Since $\frac{\partial}{\partial s}\log w_{\theta,\alpha}(z, s) = \log z - \alpha - \frac{\theta}{s} > \log 11 - 1 - 1 > 0.39$, $w_{\theta,\alpha}(z, s)$ increases strictly in $s > 2$. For fixed $0 < u_2 < u_1 < 1$ ($u_i = \frac{\log q_i}{\log z}$) and $s > u_1 + 3u_2$, the normalized child ratio
+\[
+\kappa_{\theta,\alpha}(s; u_1, u_2)
+\;:=\; q_1 q_2\,\frac{w_{\theta,\alpha}\bigl(q_2, \frac{s - u_1 - u_2}{u_2}\bigr)}{w_{\theta,\alpha}(z, s)}
+\;=\; \left(\frac{s}{s - u_1 - u_2}\right)^{\!\theta} \exp\!\left(\alpha\Bigl(s + 1 - \frac{s - u_1}{u_2}\Bigr)\right)
+\]
+increases strictly in both $u_1$ and $u_2$ and satisfies $\frac{\partial}{\partial s}\log \kappa_{\theta,\alpha}(s; u_1, u_2) = -\frac{\theta(u_1 + u_2)}{s(s - u_1 - u_2)} - \alpha\,\frac{1 - u_2}{u_2} < 0$. Consequently, once $s \ge 4$, every prime pair $11 \le q_2 < q_1 < z$ satisfies $u_1 + 3u_2 < 4 \le s$, so $\mathcal{K}_{\theta,\alpha}(z, z^s) := \sum_{11 \le q_2 < q_1 < z,\, q_1 q_2^3 < z^s} \frac{\kappa_{\theta,\alpha}(s; u_1, u_2)}{q_1 q_2}$ is nonincreasing on $[4, \infty)$ (vanishing for $z \le 13$ and decreasing strictly for $z > 13$):
+\begin{equation}\label{eq:tail-antitone}
+\sup_{s > 2} \mathcal{K}_{\theta,\alpha}(z, z^s) \;=\; \sup_{2 < s \le 4} \mathcal{K}_{\theta,\alpha}(z, z^s) \qquad (\theta \in [1, 2),\; \alpha \in (0, 1],\; z \ge 11).
+\end{equation}
+
+Next, let $E(y) := \sum_{2 \le p \le y} \frac{1}{p} - \log\log y - B_1$. By Rosser and Schoenfeld \cite[Theorems~5 and~20, eqs.~(3.19)--(3.20)]{RS62}, $E(y) > 0$ for all $y \in [2, 10^8]$, $E(y) > -\delta_{\mathrm{RS}}$ for all $y \ge 2$ where $\delta_{\mathrm{RS}} := 0.001475$, and $E(y) < \eta_+(y) := \frac{c(y)}{\log^2 y}$ for all $y > 1$ with $c(y) = 1$ on $(1, 286)$ and $c(y) = \frac{1}{2}$ on $[286, \infty)$. Moreover, for $y > 10^8$, Lemma~17 of \cite{BJS25} gives $\sum_{2 \le p \le y} \frac{1}{p} \ge \log\log y + B_1 - \frac{2.964\times 10^{-6}}{\log y} \ge \log\log y + B_1 - \frac{2.964\times 10^{-6}}{8\log 10}$, whence $E(y) > -\delta_{\mathrm{BJS}}$ across all $y \ge 2$ with $\delta_{\mathrm{BJS}} := 1.61 \times 10^{-7} > \frac{2.964\times 10^{-6}}{8\log 10}$ (further tightened below $1.957185\times 10^{-8}$ via $B_1 \in [0.261497205362, 0.261497214631]$ in \cite{WeeZeta26}). For $3 \le a < b$ and any nondecreasing right-continuous $f \ge 0$ on $[a, b]$ ($df \ge 0$), Riemann--Stieltjes integration by parts against $\log\log t + E(t)$ yields
+\[
+\sum_{a < p \le b} \frac{f(p)}{p}
+\;=\; \int_a^b \frac{f(t)}{t\log t}\,dt + f(b)E(b) - f(a)E(a) - \int_{a^+}^b E(t^-)\,df(t)
+\;\le\; \int_a^b \frac{f(t)}{t\log t}\,dt + \eta_\delta(b)\,f(b),
+\]
+where $\eta_\delta(y) := \eta_+(y) + \delta$ uses $\delta = 0$ on bounded ranges $b \le 10^8$ and $\delta = \delta_{\mathrm{BJS}}$ (or $\delta_{\mathrm{RS}}$ in Lemma~\ref{lem:support-majorant}) on unbounded rays $[z_0, \infty)$, since $-E(a), -E(t^-) \le \delta$ telescopes $\delta f(a) + \delta(f(b) - f(a)) = \delta f(b)$ even across upward jumps of $f$ (and similarly $\sum_{a < p \le b}\frac{h(p)}{p} \le \int_a^b \frac{h(t)}{t\log t}\,dt + \eta_\delta(a)h(a)$ for nonincreasing $h \ge 0$). Also, when $c \in [0, 1]$ satisfies $c^2 \le (1 - c)a$ ($a > 0$), $\frac{d}{dt}\bigl(-\frac{e^{-t}}{t + c}\bigr) \ge \frac{e^{-t}}{t}$ on $[a, \infty)$ gives $\int_a^\infty \frac{e^{-t}}{t}\,dt \le \frac{e^{-a}}{a + c}$ ($c = \frac{183}{250}$ for $a \ge 2$).
+
+\begin{lemma}[Baseline $\theta = 1$ Contracting Majorant for $\Mseven(z, D)$]\label{lem:support-majorant}
+For every real $z \ge 11$ and $D = z^s$ with $s > 2$:
+\begin{enumerate}
+\item $\Mseven(z, D) = \pilt(z) - 2 + \sum_{7 \le q_2 < q_1 < z,\, q_1 q_2^3 < D} \Mseven(q_2, \frac{D}{q_1 q_2})$, and peeling $q_2 = 7$ ($\Mseven(7, D') = 1$) gives
+\begin{equation}\label{eq:M-rec}
+\begin{aligned}
+\Mseven(z, D) &\;=\; \pilt(z) - 2 + \bigl|\{7 < q_1 < z : 343\,q_1 < D\}\bigr| + \sum_{\substack{11 \le q_2 < q_1 < z \\ q_1 q_2^3 < D}} \Mseven\!\left(q_2,\; \frac{D}{q_1 q_2}\right) \\
+&\;\le\; 2\,\pilt(z) - 6 + \sum_{\substack{11 \le q_2 < q_1 < z \\ q_1 q_2^3 < D}} \Mseven\!\left(q_2,\; \frac{D}{q_1 q_2}\right).
+\end{aligned}
+\end{equation}
+\item $\Mseven(p, p^s) \le 0.0910633\,w_1(p, s)$ for every prime $p \ge 11$, $\Mseven(z, z^s) \le 0.09\,w_1(z, s)$ for every real $z \ge 47$, and $\Mseven(z, z^s) \le 0.08845697\,w_1(z, s)$ for every real $z \ge 1{,}009$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(1) follows by partitioning $d \in \Dseven(z, D)$ into $\omega(d) \le 1$ ($\pilt(z) - 2$ elements), $q_2 = 7$ ($\le \pilt(z) - 4$ elements), and $q_2 \ge 11$. For~(2), exact subset thresholds ($11 \le p \le 43$; maximum $\frac{6\log 13}{169} < 0.0910633$ at $p = 13$) and interval induction on \eqref{eq:M-rec} cover $11 \le p \le 1{,}009$ and real $z \in [47, 1{,}009]$. For $z \ge 1{,}009$ ($\log z > \ell := \frac{69}{10}$), the $210$-wheel gives $\pilt(z) \le \frac{48}{210}z + 48$ and $\frac{2\pilt(z) - 6}{w_1(z, 2)} \le 0.0065$, while two Abel steps with $\delta = \delta_{\mathrm{RS}}$, shift $c = \frac{183}{250}$, and \eqref{eq:tail-antitone} bound $\mathcal{K}_1(z, z^s)$ on $(2, 4]$ by an explicit envelope $Q(s)$ verified in \path{audit_analytic_constants.py} (and kernel-checked in Lean across $204$ cells) to satisfy $\sup_{2 < s \le 4} Q(s) \le \frac{9}{10}$, giving $0.0065 + 0.0910633 \cdot \frac{9}{10} = 0.08845697 < 0.09$.
+\end{proof}
+
+To sharpen Lemma~\ref{lem:support-majorant} to $\theta \in \{3/2, 7/4\}$, fix $s \in (2, 4]$ and set $b(u_1) := \min\bigl(u_1, \frac{s - u_1}{3}\bigr)$ for $u_1 \in (0, 1]$. Inner Abel summation in $q_2 \le z^{b(u_1)}$ bounds $\sum_{11 \le q_2 \le z^{b(u_1)}} \frac{\kappa_{\theta,\alpha}(s; u_1, u_2)}{q_2} \le J_{\theta,\alpha}(s; u_1) + \eta_\delta(z^{b(u_1)})\,\kappa_{\theta,\alpha}(s; u_1, b(u_1))$, where $J_{\theta,\alpha}(s; u_1) := \int_0^{b(u_1)} \kappa_{\theta,\alpha}(s; u_1, u_2)\frac{du_2}{u_2}$. Crucially, $J_{\theta,\alpha}(s; u_1)$ increases strictly on \emph{all} of $(0, 1]$: on $(0, s/4]$ both $b(u_1) = u_1$ and the integrand increase strictly with $u_1$, while on $[s/4, 1]$ ($b(u_1) = \frac{s - u_1}{3}$) substituting $w = \frac{s - u_1}{u_2} - 1 \in [2, \infty)$ ($u_2 = \frac{s - u_1}{w+1}$, $\frac{du_2}{u_2} = -\frac{dw}{w+1}$) yields the exact factorization
+\begin{equation}\label{eq:J-mono}
+J_{\theta,\alpha}(s; u_1) \;=\; \mu_{\theta,\alpha}\,e^{\alpha(s - 2)}\left(\frac{s}{s - u_1}\right)^{\!\theta} \qquad \bigl(s/4 \le u_1 \le 1\bigr),
+\qquad
+\mu_{\theta,\alpha} \;:=\; \int_2^\infty \frac{e^{-\alpha(w - 2)}(w + 1)^{\theta - 1}}{w^\theta}\,dw,
+\end{equation}
+which continues to increase strictly on $[s/4, 1]$. Hence outer Abel summation of $J_{\theta,\alpha}(s; u_1)/q_1$ incurs only the single upper endpoint $B_J(z_0, s; \theta, \alpha) := \eta_\delta(z_0)\,\mu_{\theta,\alpha}\,e^{\alpha(s-2)}\bigl(\frac{s}{s - 1}\bigr)^\theta$ alongside $I_{\theta,\alpha}(s) := \int_0^1 \frac{J_{\theta,\alpha}(s; u_1)}{u_1}\,du_1$. For the inner boundary sum: on $u_1 \in (0, s/4]$, replacing $\eta_\delta(z^{u_1})$ by the smooth strictly increasing majorant $\widetilde{f}_{2a}(u_1) := \bigl(\frac{1}{(u_1\log z)^2} + \delta\bigr)\kappa_{\theta,\alpha}(s; u_1, u_1)$ ($\frac{d}{du_1}\log\bigl(u_1^{-2}\kappa_{\theta,\alpha}(s; u_1, u_1)\bigr) = \frac{\alpha s - 2u_1}{u_1^2} + \frac{2\theta}{s - 2u_1} > 0$ for $\alpha \ge \frac{1}{2}$) and splitting $t = \frac{s}{u_1}$ across $[4, 5]$, $[5, 7]$, and $[7, \infty)$ gives $P_{2a}$; on $u_1 \in (s/4, u_{1,\max}]$ with $u_{1,\max} := \min\bigl(1, s - \frac{3\log 11}{\log z}\bigr) \le 1$ ($s < 4$), $f_{2b}(u_1) := \eta_\delta\bigl(z^{(s-u_1)/3}\bigr)\bigl(\frac{3s}{2(s-u_1)}\bigr)^\theta e^{\alpha(s-2)}$ is nondecreasing (with a single upward jump as $z^{(s-u_1)/3}$ crosses $286$, dominated by its right-continuous limit $f_{2b}(u_1^+)$) with $\frac{s}{s - u_{1,\max}} \le \frac{s}{s - 1}$, giving $P_{2b}$ via $y = \frac{s - u_1}{s} \in [1 - 1/s, 3/4]$. Thus for $z \ge z_0$ ($\delta = \delta_{\mathrm{BJS}}$ on unbounded rays $[z_0, \infty)$ and $\delta = 0$ on bounded windows $[z_a, z_b] \subset [2, 10^8]$, with $L_0 = \log z_0$):
+\begin{equation}\label{eq:K-theta-master}
+\overline{\mathcal{K}}_{\theta,\alpha}(z_0, s) \;:=\; I_{\theta,\alpha}(s) + B_J(z_0, s; \theta, \alpha) + P_{2a}(z_0, s; \theta, \alpha) + P_{2b}(z_0, s; \theta, \alpha).
+\end{equation}
+
+\begin{lemma}[Upgraded $\theta = 3/2$ Contracting Majorant for $\Mseven(z, D)$]\label{lem:support-theta32}
+For real $z \ge 11$ and $s > 2$, set $K_{3/2}^{(7)} := \frac{1}{5} = 0.200$, $K_{3/2}^{(7),\sharp} := \frac{17}{100} = 0.170$, and $\mathcal{E}_{3/2} := \{11, 13, 17, 19, 23\}$. Then:
+\begin{enumerate}
+\item $\Mseven(13, 13^s) \le K_{13}^{(3/2)}\,w_{3/2}(13, s)$ with $K_{13}^{(3/2)} < 0.206252 < \frac{21}{100}$, every prime $p \ge 11$ ($p \ne 13$) satisfies $\Mseven(p, p^s) \le \frac{1}{5}\,w_{3/2}(p, s)$, and---separating $\mathcal{E}_{3/2}$ (with $K_{11}^{(3/2)} \le 0.173595$, $K_{17}^{(3/2)} \le 0.186693$, $K_{19}^{(3/2)} \le 0.197931$, and $K_{23}^{(3/2)} \le 0.178115$)---every prime $p \ge 29$ and every real $z \ge 241$ across all $s > 2$ satisfy $\Mseven(p, p^s) \le \frac{17}{100}\,w_{3/2}(p, s)$ and $\Mseven(z, z^s) \le \frac{17}{100}\,w_{3/2}(z, s)$.
+\item For every real $z \ge z_0 \ge 12{,}168$ ($= 23^3 + 1$) and every $s \in (2, 4]$, $\Mseven(z, z^s) \le K_{\mathrm{eff}, 3/2}^{(7)}(z_0, s)\,w_{3/2}(z, s)$, where
+\begin{equation}\label{eq:K32-bar}
+\begin{aligned}
+K_{\mathrm{eff}, 3/2}^{(7)}(z_0, s) \;:=\; \min\Biggl\{\,\frac{17}{100},\;\; &\frac{7.0997\sqrt{\log z_0}}{z_0} + \frac{17}{100}\,\overline{\mathcal{K}}_{3/2, 1}(z_0, s) \\[-2pt]
+&\;+ \sum_{q \in \mathcal{E}_{3/2}} \Bigl(K_q^{(3/2)} - \frac{17}{100}\Bigr)R_q^{(3/2)}(z_0, s)\,\Biggr\},
+\end{aligned}
+\end{equation}
+where for each $q \in \mathcal{E}_{3/2}$, $u_q := \frac{\log q}{\log z_0} < \frac{1}{3}$ and
+\[
+R_q^{(3/2)}(z_0, s) \;:=\; \frac{1}{q}\Bigl[\frac{1/2 - u_q}{u_q}\,\kappa_{3/2,1}\bigl(s; \tfrac{1}{2}, u_q\bigr) + \bigl(2u_q + \eta_{\delta_{\mathrm{BJS}}}(z_0)\bigr)\,\kappa_{3/2,1}(s; 1, u_q)\Bigr].
+\]
+Moreover, on any compact range $z \in [z_a, z_b]$ at fixed $s_k \in (2, 3]$, $\Mseven(z, z^{s_k})/w_{3/2}(z, s_k)$ is bounded directly via \eqref{eq:M-rec} by partitioning $[z_a, z_b]$ into sub-windows $[a, b]$ and summing $K_{q_2}^{(3/2)}/(q_1 q_2)$ times $\kappa_{3/2,1}(s_k; \frac{\log q_1}{L}, \frac{\log q_2}{L})$ at $L = \max\bigl(\log a, \frac{\log(q_1 q_2^3)}{s_k}\bigr)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+By \cite[eq.~(3.6)]{RS62}, $\frac{2\pilt(z) - 6}{w_{3/2}(z, s)} < \frac{4\sqrt{2}\cdot 1.25506\sqrt{\log z}}{z} < \frac{7.0997\sqrt{\log z}}{z}$. In \path{audit_analytic_constants.py}, exact subset thresholds ($11 \le p \le 43$; unique peak $K_{13}^{(3/2)} \le 0.20625180$, $\max_{p \in \mathcal{E}_{3/2}\setminus\{13\}} K_p^{(3/2)} \le 0.197931 < \frac{1}{5}$ at $p = 19$, and $\max_{29 \le p \le 43} K_p^{(3/2)} \le 0.149834 < \frac{17}{100}$ at $p = 31$) and exact-$q_2 = 7$ interval induction on \eqref{eq:M-rec} certify $K_p^{(3/2)} \le 0.138909 < \frac{17}{100}$ for $47 \le p \le 241$, $\le 0.164527 < \frac{1}{5}$ across $35$ real blocks on $[241, 6{,}450]$, and $\le 0.166442 < \frac{17}{100}$ across $37$ real blocks covering $[241, 8{,}400]$. At $\theta = 3/2, \alpha = 1$, substituting $(u_2, u_1) = (\frac{s}{t}, \frac{sv}{t})$, $w = t - 1 - v \in [2, \infty)$, and $1 \le v \le \frac{w+1}{s-1}$ in $I_{3/2, 1}(s)$ yields $I_{3/2, 1}(s) = e^{s-2}(\mu_0\Psi_{\mathrm{up}}(s) + \kappa_0)$ with $\Psi_{\mathrm{up}}(s) = 2\sqrt{\frac{s}{s-1}} - 2\log(\sqrt{s} + \sqrt{s-1})$, $\mu_0 = \mu_{3/2, 1} \in [\frac{422{,}410}{10^6}, \frac{427{,}310}{10^6}]$, and $\kappa_0 = \int_2^\infty \frac{2e^{2-w}}{w^{3/2}}(\sqrt{w+1}\log(\sqrt{w+2}+\sqrt{w+1}) - \sqrt{w+2})\,dw \le \frac{236{,}657}{10^6}$ (certified by $2{,}000$ monotone Riemann bins on $[2, 18]$ plus analytic tail), while $P_{2b}$ uses the exact primitives $\phi_{3/2}(y) = \log\frac{1+\sqrt{y}}{1-\sqrt{y}} - \frac{2}{\sqrt{y}}$ and $\phi_{7/2}(y) = \phi_{3/2}(y) - \frac{2}{3y^{3/2}} - \frac{2}{5y^{5/2}}$ on $[1 - 1/s, 3/4]$; splitting each $q \in \mathcal{E}_{3/2}$ excess at $u_1 = 1/2$ gives $R_q^{(3/2)}(z_0, s)$ (strictly decreasing for $z \ge z_0 \ge 12{,}168 > q^3$). With the single $q = 13$ exception against $\frac{1}{5}$, $200$ rational $s$-cells on $[6{,}450, 8{,}400]$, $[8{,}400, 10{,}600]$, and $[10{,}600, 13{,}001]$ ($\delta = 0$) certify $\le 0.196266, 0.194343, 0.192855 < \frac{1}{5}$ and $280$ cells on $[13{,}001, \infty)$ ($\delta = \delta_{\mathrm{BJS}}$, $\sup_{2 < s \le 4}\overline{\mathcal{K}}_{3/2, 1}(13{,}001, s) \le 0.943200$) certify $\le 0.190328 < \frac{1}{5}$; with $\mathcal{E}_{3/2}$ against $\frac{17}{100}$, the same grids certify $\le 0.169134, 0.167294 < \frac{17}{100}$ on $[8{,}400, 10{,}600]$ and $[10{,}600, 13{,}001]$ and $\le 0.168808 < \frac{17}{100}$ on $[13{,}001, \infty)$.
+\end{proof}
+
+\begin{proposition}[Exact $L^1(2, \infty)$ Conservation Barrier at $\theta^* = 2$]\label{prop:barrier}
+For $\theta \ge 1$ and measurable $g : (2, \infty) \to [0, \infty]$, define the continuous two-prime Rosser--Iwaniec peeling operator
+\begin{equation}\label{eq:T-theta}
+(\mathcal{T}_\theta g)(s) \;:=\; \int_{\max(2,\, s - 2)}^\infty \frac{g(w)}{w^\theta} \int_1^{\frac{w + 1}{s - 1}} \frac{(w + 1 + v)^{\theta - 1}}{v}\,dv\,dw \qquad (s > 2).
+\end{equation}
+Then for every $g \in L^1_+(2, \infty)$ with $\|g\|_1 := \int_2^\infty g(w)\,dw > 0$:
+\[
+\|\mathcal{T}_\theta g\|_1 < \|g\|_1 \;\; (1 \le \theta < 2),
+\qquad
+\|\mathcal{T}_2 g\|_1 = \|g\|_1,
+\qquad
+\|\mathcal{T}_\theta g\|_1 > \|g\|_1 \;\; (\theta > 2).
+\]
+In particular, for $\theta \ge 2$, no non-zero integrable profile $g \in L^1_+(2, \infty)$ satisfies $\mathcal{T}_\theta g \le \rho\,g$ on $(2, \infty)$ for any $\rho < 1$ (nor even $\mathcal{T}_\theta g \le g$ when $\theta > 2$).
+\end{proposition}
+
+\begin{proof}
+Substituting $w = \frac{s - u_1 - u_2}{u_2} > 2$ and $v = \frac{u_1}{u_2} \in (1, \frac{w+1}{s-1})$ ($\frac{du_1\,du_2}{u_1 u_2} = \frac{dv\,dw}{v(w+1+v)}$, $\frac{s}{s-u_1-u_2} = \frac{w+1+v}{w}$) identifies \eqref{eq:T-theta} with the asymptotic limit of the two-prime child sum for $g(s)z^s/(s\log z)^\theta$. Applying Tonelli's theorem to $\int_2^\infty (\mathcal{T}_\theta g)(s)\,ds$, for fixed $w > 2$ the region $\{(s, v) : s > 2,\, 1 < v < \frac{w+1}{s-1}\}$ is $\{(s, v) : 1 < v < w + 1,\, 2 < s < 1 + \frac{w+1}{v}\}$, so integrating $s$ first gives
+\[
+\int_2^\infty (\mathcal{T}_\theta g)(s)\,ds
+\;=\; \int_2^\infty \frac{g(w)}{w^\theta} \int_1^{w+1} \frac{(w + 1 + v)^{\theta - 1}}{v}\left(\frac{w + 1}{v} - 1\right)dv\,dw.
+\]
+At $\theta = 2$, the inner integrand simplifies to $\frac{(w+1)^2 - v^2}{v^2} = \frac{(w+1)^2}{v^2} - 1$, whose exact integral over $v \in [1, w+1]$ is $\bigl[-\frac{(w+1)^2}{v} - v\bigr]_1^{w+1} = (w+1)^2 + 1 - 2(w+1) = w^2$, giving $\frac{w^2}{w^2} = 1$ identically for all $w > 2$ and hence $\|\mathcal{T}_2 g\|_{L^1} = \|g\|_{L^1}$. Since $w + 1 + v > w + 2$ on $(1, w+1)$, factoring $(w + 1 + v)^{\theta - 1} = (w + 1 + v)(w + 1 + v)^{\theta - 2}$ strictly exceeds $(w+1+v)(w+2)^{\theta - 2}$ when $\theta > 2$ and is strictly less than $(w+1+v)(w+2)^{\theta - 2}$ when $1 \le \theta < 2$, multiplying $g(w)$ by $>(1 + \frac{2}{w})^{\theta - 2} > 1$ for $\theta > 2$ and by $<(\frac{w}{w+2})^{2 - \theta} < 1$ for $1 \le \theta < 2$.
+\end{proof}
+
+Heuristically, as $\theta \uparrow 2$, delay-differential sieve profiles on $(2, \infty)$ exhibit super-exponential $e^{-s\log s}$-scale decay akin to Dickman's and Buchstab's functions (cf.\ Weingartner's explicit Lambert-$W$ bounds \cite{Wei26}); at $\theta = \frac{7}{4} < 2$, however, a linear tilt $\alpha = \frac{9}{10}$ still suffices, preserving elementary algebraic primitives while contracting uniformly above $2 \times 10^7$.
+
+\begin{lemma}[Tilted $\theta = 7/4$ Contracting Majorant for $\Mseven(z, D)$]\label{lem:support-theta74}
+Let $\theta = \frac{7}{4}$ and $\alpha = \frac{9}{10}$, so $w_{7/4, 9/10}(z, s) = e^{-\frac{9}{10}(s - 2)}\frac{z^s}{(s\log z)^{7/4}}$. Then:
+\begin{enumerate}
+\item For every prime $p \ge 11$ and every real $z \ge 241$ across all $s > 2$, $\Mseven(p, p^s) \le \frac{5}{4}\,w_{7/4, 9/10}(p, s)$ and $\Mseven(z, z^s) \le \frac{5}{4}\,w_{7/4, 9/10}(z, s)$, with stage bounds $K_{\mathrm{stage}}^{(7/4)}(z_b) \le 0.3363$, $0.7283$, $0.9267$, $1.0234$, $1.0315$, and $1.0366$ across $z \in [241, z_b]$ at $z_b = 6{,}450$, $37{,}000$, $185{,}000$, $2.2{\times}10^6$, $4{\times}10^6$, and $2{\times}10^7$.
+\item For every real $z \ge z_0 \ge 1{,}009$ and every $s \in (2, 4]$, $\Mseven(z, z^s) \le K_{\mathrm{eff}, 7/4}^{(7)}(z_0, s)\,w_{7/4, 9/10}(z, s)$, where
+\begin{equation}\label{eq:K74-bar}
+K_{\mathrm{eff}, 7/4}^{(7)}(z_0, s) \;:=\; \min\!\left\{\,\frac{5}{4},\;\; \frac{8.4434\,(\log z_0)^{3/4}}{z_0} + \frac{5}{4}\,\overline{\mathcal{K}}_{7/4, 9/10}(z_0, s)\,\right\},
+\end{equation}
+and bounded sub-windows $[z_a, z_b]$ refine $K_{\mathrm{eff}, 7/4}^{(7)}$ via the stage bounds of~(1) or direct prime-pair summation as in Lemma~\ref{lem:support-theta32}(2).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+By \cite[eq.~(3.6)]{RS62}, $\frac{2\pilt(z) - 6}{w_{7/4, 9/10}(z, s)} < \frac{2\cdot 1.25506\cdot 2^{7/4}(\log z)^{3/4}}{z} < \frac{8.4434\,(\log z)^{3/4}}{z}$ (decreasing for $z > e^{3/4}$). Exact subset thresholds ($11 \le p \le 43$; peak $0.310403$ at $p = 13$) and $35$ real blocks on $[241, 6{,}450]$ certify $\le 0.336209$. At $\theta = 7/4$, substituting $u = (A + v)^{1/4}$ ($A = w + 1$, $r(s) := \bigl(\frac{s}{s-1}\bigr)^{1/4} > 1$) evaluates $\int \frac{(A+v)^{3/4}}{v}\,dv = \frac{4}{3}(A+v)^{3/4} + A^{3/4}\bigl(\log\frac{(A+v)^{1/4}-A^{1/4}}{(A+v)^{1/4}+A^{1/4}} + 2\arctan\bigl(\frac{A+v}{A}\bigr)^{1/4}\bigr)$ in closed form, factorizing $I_{7/4, 9/10}(s)$ into
+\[
+I_{7/4, 9/10}(s) \;=\; e^{\frac{9}{10}(s - 2)}\bigl(\mu_{7/4}\,\Psi_{7/4}(s) + \kappa_{7/4}\bigr),
+\qquad
+\Psi_{7/4}(s) \;:=\; \frac{4}{3}\,r(s)^3 + \log\frac{r(s) - 1}{r(s) + 1} + 2\arctan r(s),
+\]
+where $\mu_{7/4} = \mu_{7/4, 9/10}$ and $\kappa_{7/4} := \int_2^\infty \frac{e^{-\frac{9}{10}(w-2)}}{w^{7/4}}\,\Phi_{7/4}(w)\,dw$ with $\Phi_{7/4}(w) := (w+1)^{3/4}\bigl(\log\frac{r_0(w)+1}{r_0(w)-1} - 2\arctan r_0(w)\bigr) - \frac{4}{3}(w+2)^{3/4} > 0$ ($r_0(w) = (\frac{w+2}{w+1})^{1/4}$). Using $r_0'(w) = -\frac{r_0(w)}{4(w+1)(w+2)}$, direct differentiation yields $(w+1)\Phi_{7/4}'(w) - \frac{3}{4}\Phi_{7/4}(w) = (w+1)^{7/4}\bigl(\frac{-2r_0'}{r_0^2 - 1} - \frac{2r_0'}{r_0^2 + 1}\bigr) - \frac{w+1}{(w+2)^{1/4}} + (w+2)^{3/4} = (w+1)^{7/4}\frac{-4r_0^2 r_0'}{r_0^4 - 1} - \frac{w+1}{(w+2)^{1/4}} + (w+2)^{3/4} = (w+2)^{3/4} > 0$, so $\Phi_{7/4}'(w) > 0$ on $[2, \infty)$. Applying directional endpoint quadrature ($e^{-\frac{9}{10}(w-2)}w^{-7/4}$ decreasing, $\Phi_{7/4}(w)$ increasing) across $10{,}000$ bins on $[2, 24]$ plus analytic tail certifies $\mu_{7/4} \in \bigl[\frac{496{,}765}{10^6}, \frac{498{,}257}{10^6}\bigr]$ and $\kappa_{7/4} \le \frac{143{,}928}{10^6}$, while $P_{2b}$ uses the exact primitives $\psi_{7/4}(y) = \log\frac{1+y^{1/4}}{1-y^{1/4}} + 2\arctan(y^{1/4}) - \frac{4}{3y^{3/4}}$ and $\psi_{15/4}(y) = \psi_{7/4}(y) - \frac{4}{7y^{7/4}} - \frac{4}{11y^{11/4}}$ on $[1 - 1/s, 3/4]$. Next, across ten strong-induction stages $[z_a, z_b] \subset [6{,}450, 2 \times 10^7] \subset [2, 10^8]$ ($\delta = 0$), choosing $s_{\mathrm{cut}} \in [3.50, 3.85]$ with $z_b^{s_{\mathrm{cut}}} \le z_a^4$ forces every child $q_2$ for $s \in (2, s_{\mathrm{cut}}]$ to satisfy $q_2 < z^{s/4} \le z_b^{s_{\mathrm{cut}}/4} \le z_a$ (inheriting the prior stage cap $K_{\mathrm{prev}}$), while $\sup_{s_{\mathrm{cut}} \le s \le 4}\overline{\mathcal{K}}_{7/4, 9/10} < 1$ closes $s \in [s_{\mathrm{cut}}, 4]$ by fixed-point contraction, stepping $K_{\mathrm{stage}}^{(7/4)}$ to $1.036519$ at $2 \times 10^7$. Finally, on $[2 \times 10^7, \infty)$ ($\delta = \delta_{\mathrm{BJS}}$), $480$ rational $s$-cells in 80-digit interval arithmetic certify $\sup_{2 < s \le 4}\overline{\mathcal{K}}_{7/4, 9/10}(2{\times}10^7, s) \le 0.99787659 < 1$ and closure $\le 1.29734924 < \frac{5}{4}$.
+\end{proof}
+
+\begin{remark}[Doubly-Periodic Wheel Hierarchy $W_3 \dots W_6$, $K_\theta^{(17)}$ Support Thinning, and Two-Residue Contrasts]\label{rem:wheel-opt}
+When sieving an interval for almost-primes in a \emph{single} reduced residue class $b \equiv r_0 \pmod{W}$, splitting into $\varphi(W)$ progressions multiplies the remainder sum by $\varphi(W)$, so 1D pre-wheeling stops at $W = 2$ (cf.\ \cite{Cam26}). Here, by contrast, \eqref{eq:wheel-LQ} retains \emph{all} $\varphi(W)$ reduced progressions modulo $W$ on a single board via the doubly-periodic discrepancy $R_W(A/d, G/d)$, keeping $\frac{\varphi(W_r)}{W_r}V_{\ge p_{r+1}}(z) = \frac{1}{2}\Vodd(z)$ invariant while trading $\|R_{W_r}\|_\infty$ against support thinning $M_{\ge p_{r+1}}(z, D)$. Advancing $p_{\min} : 7 \to 11 \to 17$ ($W_0 \in \{30, 210, 30{,}030\}$) eliminates all five small-prime $\theta = 3/2$ exceptions above $\frac{17}{100}$ already at $W_4 = 210$ ($\max_{p \ge 13} K_{3/2}^{(11)}(p) \le 0.158345$ at $p = 19$) and pushes $\max_{p \ge 19} K_{3/2}^{(17)}(p) \le 0.093647 < \frac{1}{10}$ and $\max_{p \ge 19} K_{7/4}^{(17)}(p) \le 0.151600 < \frac{4}{25}$ at $W_6 = 30{,}030$ (peaking at $p = 31$), cutting exact support size at $(z, s) = (3{,}038, \frac{227}{100})$ by $54.50\%$ ($34{,}169 \to 23{,}814 \to 19{,}191 \to 15{,}547$) and raising the peeled depth-$4$ Rosser stopping floor $4.22\times$ from $17 \cdot 13^3 = 37{,}349$ to $23 \cdot 19^3 = 157{,}757$ with zero index loss on $h(x)$ ($x \ge 6$) and zero $p_{x+3}$ shift on $H(x)$. Simultaneously, because $\|R_{W_r}\|_\infty = (\frac{28}{15}, \frac{106}{35}, \frac{388}{77}, \frac{7102}{1001})$ grows with cluster discrepancy ($\rho_1(W_r) \ge \frac{\varphi(W_r)}{W_r}(h(r)-1)$), the exact product $2\|R_{W_r}\|_\infty M_{\ge p_{r+1}}/w_{3/2}$ at $(3{,}038, \frac{227}{100})$ attains its minimum $0.1613$ at $W_3 = 30$ versus $0.1824$ ($W_4 = 210$), $0.2446$ ($W_5 = 2{,}310$), and $0.2790$ ($W_6 = 30{,}030$) (and $0.2683$ vs.\ $0.3144, 0.3965, 0.4140$ under $K_{\mathrm{eff},1}$). Structurally, Theorem~1.5(1)--(2) of \cite{WeeBrun26} explains why $W_3 = 30$ marks the symmetry boundary: $\{2, 6, 30\}$ are the unique primorials whose reduced residue sets admit gap-preserving palindromic involutions, and $\{10, 14, 42, 210\}$ are the unique prime-deleted primorial divisors with that property; in 1D \emph{upper} Selberg $\Lambda^2$ sieving \cite[Lemma~4.3(1) and Remark~4.5]{Wee26c}, $\Upsilon/J \asymp (\log D)^{-1}$ damps $\|R_{W_r}\|_\infty$ and shifts the optimum to $W_6 = 30{,}030$, whereas in 2D twin sieving dual-paradigm wheel merit peaks uniquely at $W_2 = 6$ ($F_2(M) \le \frac{121}{81}$ and Beurling--Selberg energy $E(\ell) \le \ell + 0.8988$ across all $\ell \ge 0$ in \cite{WeeBrun26}). In the companion two-residue Jacobsthal problem \cite{WeeTwin26}, primorial optimality breaks down already at $r = 7$ ($C_2^{\ge 5}(7) = 62$, over $3\times$ earlier than $r = 24$ for $H(24) = 236 > 234 = h(24)$ in \cite{HS12}). Likewise, Friedlander--Iwaniec $\Lambda^-\Lambda^2$ lower sieves \cite{Cam26} require $s > 5$ and $D\log^4 z$ remainders, whereas Rosser--Iwaniec reaches $s \to 2^+$ with $O(D/(\log D)^{7/4})$.
+\end{remark}
+
+\subsection{Unified Multi-Range Schedules and Variable-Exponent Closure for \texorpdfstring{$x \ge 435$}{x >= 435}}
+
+\begin{proposition}[Unified Fixed- and Variable-Exponent Analytic Bounds for $x \ge 435$]\label{prop:analytic-all}
+Inequalities \eqref{eq:main-205}--\eqref{eq:varexp} hold for every integer $x \ge 435$ and every integer $m \ge 2$ with $\omega(m) = x$.
+\end{proposition}
+
+\begin{proof}
+Evaluating $n = 10{,}000$ in $n \mapsto \sum_{k=1}^n \frac{1}{k} - \log n - \frac{1}{2n}$ gives $\gamma > 0.577215664$, sharpened in \texttt{SiblingExports47.\allowbreak export\_\allowbreak euler\_\allowbreak gamma\_\allowbreak bounds47} \cite{Wee26c} to $\gamma > \underline{\gamma} := 0.577215664901523$, and $2e^{-\gamma}\sigma_k(s) = \frac{4}{s}\log(s - 1) - 2\varepsilon_k\overline{C}_{2,k}e^{2-s-\gamma}$ increases strictly in $\gamma$. On any range $p_x \in [t_k, t_{k+1})$ ($t_k \ge z_k - 1$) with $s_k \in (2, 5/2]$ and $(\theta, \alpha) \in \bigl\{(3/2, 1),\, (7/4, 9/10)\bigr\}$, combining Lemmas~\ref{lem:shifted-sieve}, \ref{lem:stage1}, and~\ref{lem:support-theta32}(2) or~\ref{lem:support-theta74}(2) at $z = p_x + 1$ with $M_7 = K_{\mathrm{eff},\theta}^{(7)}\,w_{\theta,\alpha}(p_x+1, s_k)$ and $G_7 = \frac{15}{8}\,\frac{2e^{-\underline{\gamma}}\sigma_k(s_k)}{\log(p_x+1)}\bigl(1 - \frac{1}{2\log^2(p_x+1)}\bigr)$ cancels $\log(p_x + 1)$ while leaving $(\log(p_x + 1))^{\theta - 1}$ in the denominator, yielding $h(x) \le H(x) \le \Psi_{\theta, k}(p_x, s_k)\,\frac{p_x^{s_k}}{(\log(p_x + 1))^{\theta - 1}}$ and $H(x) \le \frac{\Psi_{\theta, k}(p_x, s_k)}{(\log(p_x + 1))^{\theta - 1}}\,p_x^{s_k}$, where with $A_k^{(\theta)}(t, s_k) := \frac{K_{\mathrm{eff},\theta}^{(7)}\,e^{-\alpha(s_k - 2)}(1 + 1/t)^{s_k}}{s_k^{\theta - 1}\,D_k(t, s_k)}$,
+\begin{equation}\label{eq:psi-unified}
+\Psi_{\theta, k}(t, s_k) \;:=\; \frac{(\log(t+1))^{\theta - 1}}{t^{s_k}} + \max\!\left\{\,\frac{56}{15}\,A_k^{(\theta)}(t, s_k),\;\;\frac{\frac{32}{15}\,A_k^{(\theta)}(t, s_k) + \frac{32\,(\log(t+1))^{\theta - 1}}{5\,t^{s_k}v_k(t, s_k)}}{1 - \frac{8}{5\,(t + 1)\,v_k(t, s_k)}}\,\right\},
+\end{equation}
+$D_k(t, s_k) := s_k\cdot 2e^{-\underline{\gamma}}\sigma_k(s_k)\bigl(1 - \frac{1}{2\log^2(t+1)}\bigr)$, and $v_k(t, s_k) := \frac{D_k(t, s_k)}{s_k\log(t+1)}$. Since $\frac{d}{dt}\log\frac{(\log(t+1))^{\theta - 1}}{t^{s_k}} = \frac{\theta - 1}{(t+1)\log(t+1)} - \frac{s_k}{t} < 0$ and $(t+1)/\log(t+1), D_k(t, s_k)$ increase strictly on $[3{,}037, \infty)$, both $\Psi_{\theta, k}(t, s_k)$ and $\Psi_{\theta, k}(t, s_k)/(\log(t+1))^{\theta - 1}$ decrease strictly in $t \ge t_k$. Stepping $s_k \ge s^*$ across $[t_k, t_{k+1})$ via $t_{k+1}^{s_k - s^*}$ with our certified first-party constants $\overline{C}_{2,k} \in \{77.278920, \dots, 67.913647\}$ (Remark~\ref{rem:table1}) per Tables~\ref{tab:schedules} and~\ref{tab:schedules-74} certifies $C_{\mathrm{log}}^{(s^*)} \le (2.1633, 4.9199, 8.3994, 0.6115, 0.1803)$ and $C^{(s^*)} \le (0.7582, 1.0283, 1.2800, 0.2160, 0.0637)$ at $\theta = 3/2$ across $s^* = (41/20, 101/50, 201/100, 11/5, 5/2)$, and $C_{7/4}^{(s^*)} \le (15.2567, 48.6572, 68.1452)$ at $\theta = 7/4$ across $s^* = (41/20, 101/50, 201/100)$.
+
+For $\omega(m)$-index and pure-power transfers on each window $p_x \in [t_k, t_{k+1})$, we bound the combined ratio $R_{\theta, s^*}(x) := \frac{p_x^{s^*}/(\log(p_x+1))^{\theta - 1}}{x^{s^*}(\log(x+2))^{s^* - \theta + 1}}$ directly on the corresponding index interval $x \in [x_{\mathrm{lo},k}, x_{\mathrm{hi},k}]$ (where $x_{\mathrm{lo},k} = \pi(t_k) > \frac{t_k}{\log t_k - 1/2}$ and, when $t_{k+1} < \infty$, $x_{\mathrm{hi},k} < \frac{t_{k+1}}{\log t_{k+1} - 3/2}$ by \cite[Theorem~2]{RS62}). For $435 \le x \le 11{,}080$ ($3{,}037 \le p_x < 117{,}427$), outward-rounded evaluation over the exact primes in \path{audit_analytic_constants.py} bounds $R_{\theta, s^*}(x)$ directly. For $x \ge 11{,}081 > 3{,}468$, set $y := \log x$ and $w := \log y$. On one hand, Axler \cite[Corollary~3.5]{Axl19} gives $p_x < x\,L_{\mathrm{Ax}}(y)$ with $L_{\mathrm{Ax}}(y) := y + w - 1 + \frac{w - 2}{y} - \frac{w^2 - 6w}{2y^2}$; on the other, Visser \cite[eq.~(4.92) and Table~4]{Vis25} (cf.\ \cite{FJ26}) gives $\operatorname{Li}(p_x) < x\bigl(1 + \varepsilon_{\mathrm{V}}(y)\bigr)$ with $\varepsilon_{\mathrm{V}}(y) := \min\bigl\{0.2795(y+w)^{1/4}e^{-0.3936\sqrt{y+w}},\, 9.2211(y+w)^{3/2}e^{-0.8476\sqrt{y+w}}\bigr\}$. Since $\frac{d}{du}\bigl(\operatorname{Li}(u) - \underline{\operatorname{Li}}_3(u)\bigr) = \frac{24}{\log^5 u} > 0$ for $\underline{\operatorname{Li}}_3(u) := \frac{u}{\log u}\bigl(1 + \frac{1}{\log u} + \frac{2}{\log^2 u} + \frac{6}{\log^3 u}\bigr)$ and midpoint convexity of $\frac{1}{\log t}$ certifies $\operatorname{Li}(3{,}037) > 447.37 > 442.32 > \underline{\operatorname{Li}}_3(3{,}037)$, while $u \mapsto u\bigl(1 + \frac{1}{u} + \frac{2}{u^2} + \frac{6}{u^3}\bigr)^{-1}$ increases strictly and $\log p_x < L_+(y) := y + \log(y + w)$ \cite{RS62}, we also have $p_x < x\,L_{\mathrm{Vis}}(y)$ with $L_{\mathrm{Vis}}(y) := \frac{(1 + \varepsilon_{\mathrm{V}}(y))L_+(y)}{1 + L_+(y)^{-1} + 2L_+(y)^{-2} + 6L_+(y)^{-3}}$. Setting $L(y) := \min\bigl(L_{\mathrm{Ax}}(y),\, L_{\mathrm{Vis}}(y)\bigr)$, strict monotonicity of $u \mapsto \frac{u^{s^*}}{(\log(u+1))^{\theta - 1}}$ on $[2, \infty)$ together with $\log(xL(y) + 1) > y + \log L(y)$, $\log(x + 2) > y$, and $s^* - \theta + 1 > 0$ yields $R_{\theta, s^*}(x) < \frac{L(y)^{s^*}}{y^{s^* - \theta + 1}(y + \log L(y))^{\theta - 1}}$. Monotone cell enclosures on $y \in [\log x_{\mathrm{lo},k}, 100]$ together with $L_{\mathrm{Ax}}(y) < y + \log y$ for $y \ge 100$ (giving $R_{\theta, s^*}(x) < \bigl(1 + \frac{\log y}{y}\bigr)^{s^* - \theta + 1} \le \bigl(1 + \frac{\log 100}{100}\bigr)^{s^* - \theta + 1}$) certify $\theta = 3/2$ index constants $\le (2.6267, 5.6871, 9.2305, 0.7381, 0.2351)$ and $\theta = 7/4$ index constants $\le (17.4943, 54.9909, 73.2878)$ across all $x \ge 435$. Maximizing $C_{\mathrm{log},k}^{(s^*)} R_{3/2, s^*}(x)\frac{(\log(x+2))^{s^* - 1/2}}{x^{\beta - s^*}}$ per window ($s^* = 11/5$ for $\beta \in \{3, 5/2\}$ and $s^* = 41/20$ for $\beta \in \{9/4, 11/5\}$) certifies $H(x)/x^3 \le 0.1231 < 2$, $H(x)/x^{5/2} \le 2.5657 < 2.57$, $H(x)/x^{9/4} \le 12.9595 < 12.96$, and $H(x)/x^{11/5} \le 20.8128 < 20.82$ on $x \ge 435$. (At $\theta = 1$, Lemma~\ref{lem:support-majorant}(2) yields the baseline constants $2.432$, $5.100$, $8.880$, $0.693$, and $9.45\,\omega(m)^{5/2}$.)
+
+Finally, to prove Corollary~\ref{cor:varexp}, note $\ell(t) = \log\log(t + 16) > 1.04 > 1$ ($t \ge 1$) and check each component $\psi_2(t) := \frac{78}{\ell(t)^2}$, $\psi_3(t) := \frac{357}{\ell(t)^3}$, and $\psi_{\mathrm{exp}}(t) := 700\,e^{-\frac{1}{2}\sqrt{\ell(t)}}$. Whenever $\psi_j(p_x) \ge \frac{1}{100}$ (resp.\ $\psi_j(x) \ge \frac{1}{100}$), $p_x \ge 2$ and $\log(x+2) \ge \log 3 > 1$ reduce \eqref{eq:varexp} directly to Theorems~\ref{thm:main}--\ref{thm:theta74} at $s^* = 201/100$. When $\psi_j(p_x) < \frac{1}{100}$, set $z := p_x + 1 > 4.6\times 10^7$, $L := \log\log z$, and factor $\Pseven(z) = P_1 P_2$ at cutoff $u_0(z)$ with $\Lambda_{qd}^- := \mu(q)\,\mu(d)\,\mathbf{1}_{d \in \mathcal{D}_{\ge u_0}^-(z, z^s)}$ ($q \mid P_1$, $d \mid P_2$), so $M(\Pseven(z), \Lambda^-) \le 2^{\pilt(u_0) - 3}\Mseven(z, z^s)$, and write $\tilde{u} := \max(u, u_0)$ for $1 < u < z$ under the conservative uniform envelope $\overline{C}_2 = 150$ (Remark~\ref{rem:table1}; $\varepsilon < 5\times 10^{-4}$): (i)~for $\psi_2$, $L > \sqrt{7{,}800} - 0.017 > 88.30$ and $u_0 := \frac{\log z}{L^3} > e^{74} > 286$; combining \cite[Theorem~7]{RS62} with \cite[eq.~(A.2)]{DJ25} gives $\varepsilon(z, u_0) < 1.12 \times 10^{-4}$, and $s = 2 + \frac{77}{L^2}$ yields $2e^{-\underline{\gamma}}\sigma(s) > \frac{6.01}{L^2}$ and $\log(2^{\pilt(u_0)}) < \frac{0.00014\log z}{L^2}$; (ii)~for $\psi_3$, $L > 35{,}700^{1/3} - 0.001 > 32.926$ and $u_0 := \frac{\log z}{L^3} > 5.58 \times 10^9 > 24{,}284$; applying \cite[Theorem~2(ii)]{BFKNW26} ($\bigl|\sum_{p \le y} 1/p - \log\log y - B_1\bigr| \le \frac{0.99944}{\log^3 y}$ for $y \ge 24{,}284$) yields $\frac{\log u_0}{L} > 0.681$ and $\varepsilon(z, u_0) < 1.17 \times 10^{-4}$, while $s = 2 + \frac{356}{L^3}$ gives $2e^{-\underline{\gamma}}\sigma(s) > \frac{4.94}{L^3}$ and $\log(2^{\pilt(u_0)}) < \frac{0.039\log z}{L^3}$; (iii)~for $\psi_{\mathrm{exp}}$, $L > (2\log 70{,}000)^2 - 0.011 > 497.84$ ($\sqrt{L} > 22.312$) and $u_0 := (\log z)\,e^{-\sqrt{L}}$; integrating $1/t$ against $\pi(t) = \operatorname{Li}(t) + \Delta_\pi(t)$ via \cite[Corollary~22]{FKS23} ($c_\pi = 9.2211$, $a_\pi = 0.8476$) yields $\varepsilon(z, u_0) < 1.17 \times 10^{-4}$, while $s = 2 + 699\,e^{-\frac{1}{2}\sqrt{L}}$ gives $2e^{-\underline{\gamma}}\sigma(s) > 13.17\,e^{-\frac{1}{2}\sqrt{L}}$ and $\log(2^{\pilt(u_0)}) < 3 \times 10^{-8}\,e^{-\frac{1}{2}\sqrt{L}}\log z$. In all three cases, $2^{\pilt(u_0)-3} z^s / (\sigma(s)\,p_x^{2 + \psi_j(p_x)}) < 10^{-100}$ (and $\psi_j(x) < \frac{1}{100}$ transfers via $\ell(p_x) > \ell(x)$). Under $\mathrm{ZF}(\theta)$ ($\frac{1}{2} \le \theta < 1$, $0 < \eta < 1 - \theta$, $\delta_0 = \frac{1-\theta-\eta}{2} \le \frac{1}{4}$, $\alpha = \frac{\delta_0}{1+\delta_0} \le \frac{1}{5}$), \texttt{Half\allowbreak Plane\allowbreak Mertens\allowbreak Transfer\allowbreak V239} and \texttt{Half\allowbreak Plane\allowbreak Theta\allowbreak Half\allowbreak Perron\allowbreak V240} \cite{WeeZeta26} give $|E(y)| \le \frac{C_B(\theta,\eta)}{y^{\delta_0}\log y}$ for all $y \ge 2e$. Whenever $\psi_{\mathrm{ZF}(\theta,\eta)}(p_x) < \frac{1}{100}$ ($C_{\mathrm{ZF}} \ge 172$), $(\log z)^\alpha L > 17{,}000$ ($z > \exp(10^{15})$); setting $u_0(z) := \kappa(\log z)^{1/(1+\delta_0)}$ ($\kappa \ge 1$, so $u_0 > 10^{12} \gg 2e$ and $\log u_0 \ge \frac{L}{1+\delta_0}$) gives $\log(2^{\pilt(u_0)}) < 0.86995(1+\delta_0)\kappa\frac{\log z}{(\log z)^\alpha L}$ and $|E(z) - E(u)| + \frac{3}{2(u_0-1)} \le \frac{2.0001(1+\delta_0)C_B\kappa^{-\delta_0}}{(\log z)^\alpha L}$ ($\varepsilon(z, u_0) < 2.5\times 10^{-4} < 5\times 10^{-4}$). Since $2\overline{C}_2 e^{-\underline{\gamma}}\cdot 2.0004 / 1.98009 < 170.17 < 171$ at $\overline{C}_2 = 150$, taking $\kappa = 1$ yields $C_{\mathrm{ZF}}(\theta,\eta) = \lceil(1+\delta_0)(1 + 171\,C_B)\rceil$, while minimizing $(1+\delta_0)(0.86995\,\kappa + 171\,C_B\,\kappa^{-\delta_0})$ yields $504{,}623$ ($\theta = \frac{7}{8}, \eta = \frac{1}{50}, C_B^{\mathrm{sym}} \le 4{,}556$), $4{,}887{,}393$ ($\theta = \frac{7}{8}, \eta = \frac{1}{125}, C_B^{\mathrm{sym}} \le 53{,}277$), $679{,}238$ (\texttt{v6\_bridged} $\theta = \frac{7}{8}, \eta = \frac{1}{125}, C_B \le 6{,}597$), and---unconditionally via Alp\"oge's Lean~4 verification of RH ($\mathrm{ZF}(1/2)$) \cite{Alp26}---$76{,}853$ ($\theta = \frac{1}{2}, \eta = \frac{1}{100}, C_B \le 3{,}005$).
+\end{proof}
+
+\begin{table}[!htbp]
+\centering
+\caption{Outward-rounded 80-digit \texttt{Decimal} audit of the $\theta = 3/2$ modulo-$30$ wheel schedules ($z = p_x + 1$, $\underline{\gamma} = 0.577215664901523$, split at $p_x = 45{,}999{,}999$ with certified per-rung caps $\overline{C}_{2,k}$ on $z \le 4.6{\times}10^7$ and $\overline{C}_2 = 150$ on $z \ge 4.6{\times}10^7$; Remark~\ref{rem:table1}). Methods for $K_{\mathrm{eff},3/2}^{(7)}$: $^{\mathrm{d}}$direct prime-pair sum in Lemma~\ref{lem:support-theta32}(2); $^{\mathrm{c}}$closed form \eqref{eq:K32-bar} at $z_0 = t_k + 1$ with $\delta = \delta_{\mathrm{BJS}}$; $^{\mathrm{u}}$uniform bound $17/100$.}
+\label{tab:schedules}
+\vspace{2pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lllrrll@{}}
+\toprule
+\textbf{Target $s^*$} & \textbf{Range $[t_k, t_{k+1})$} & \textbf{$(s_k,\; \varepsilon_k,\; \overline{C}_{2,k})$} & $\mathbf{K_{\mathrm{eff},3/2}^{(7)} \le}$ & \textbf{$2e^{-\gamma}\sigma_k \ge$} & \textbf{Window $C_{\mathrm{log}}^{(s^*)} \le$} & \textbf{Window $C^{(s^*)} \le$} \\
+\midrule
+$201/100$, & $[3{,}037,\, 4{,}327)$ & $(227/100,\; 1.97{\times}10^{-3},\; 77.27892)$ & $0.117686^{\mathrm{d}}$ & $0.290673$ & $3.0009$;\; $2.7599$;\; $2.1469$ & $1.0597$;\; $0.9746$;\; \textbf{0.7582} \\
+$101/50$, & $[4{,}327,\, 7{,}057)$ & $(223/100,\; 1/600,\; 75.66590)$ & $0.116275^{\mathrm{d}}$ & $0.258811$ & $2.8333$;\; $2.5930$;\; $1.9877$ & $0.9792$;\; $0.8962$;\; $0.6870$ \\
+\& $41/20$ & $[7{,}057,\, 10{,}391)$ & $(11/5,\; 1/800,\; 73.55644)$ & $0.114879^{\mathrm{d}}$ & $0.246961$ & $2.5427$;\; $2.3181$;\; $1.7564$ & $0.8542$;\; $0.7787$;\; $0.5901$ \\
+(shared & $[10{,}391,\, 36{,}293)$ & $(217/100,\; 10^{-3},\; 72.34607)$ & $0.114356^{\mathrm{d}}$ & $0.220869$ & $2.7537$;\; $2.4792$;\; $1.8094$ & $0.9055$;\; $0.8153$;\; $0.5950$ \\
+prefix; & $[36{,}293,\, 117{,}427)$ & $(54/25,\; 10^{-3},\; 72.34607)$ & $0.117126^{\mathrm{d}}$ & $0.205624$ & $3.3035$;\; $2.9395$;\; $2.0710$ & $1.0195$;\; $0.9072$;\; $0.6392$ \\
+cols.\ 6--7 & $[117{,}427,\, 839{,}731)$ & $(211/100,\; 5{\times}10^{-4},\; 70.04049)$ & $0.141678^{\mathrm{c}}$ & $0.162610$ & $3.7332$;\; $3.2571$;\; \textbf{2.1633} & $1.0927$;\; $0.9533$;\; $0.6332$ \\
+list & $[839{,}731,\, 45{,}999{,}999)$ ($41/20$) & $(41/20,\; 1.6{\times}10^{-4},\; 68.55451)$ & $0.132934^{\mathrm{c}}$ & $0.083484$ & --- ;\; --- ;\; $1.9318$ & --- ;\; --- ;\; $0.5231$ \\
+$201/100$; & $[45{,}999{,}999,\, \infty)$ ($41/20$) & $(41/20,\; 7.8{\times}10^{-5},\; 150)$ & $0.124598^{\mathrm{c}}$ & $0.082702$ & --- ;\; --- ;\; $1.8258$ & --- ;\; --- ;\; $0.4347$ \\
+$101/50$; & $[839{,}731,\, 3{,}000{,}017)$ & $(52/25,\; 1.6{\times}10^{-4},\; 68.55451)$ & $0.132494^{\mathrm{c}}$ & $0.136631$ & $3.1730$;\; $2.7334$;\; --- & $0.8592$;\; $0.7401$;\; --- \\
+$41/20$) & $[3{,}000{,}017,\, 45{,}999{,}999)$ & $(41/20 \mid 203/100,\; 7.8{\times}10^{-5},\; 68.20546)$ & $0.129077^{\mathrm{c}}$ & $0.052446$ & $3.5354$;\; $3.6861$;\; --- & $0.9155$;\; $0.9545$;\; --- \\
+ & $[45{,}999{,}999,\, 10^{10})$ & $(41/20 \mid 203/100,\; 7.8{\times}10^{-5},\; 150)$ & $0.124598^{\mathrm{c}}$ & $0.045494$ & $4.5861$;\; $4.3194$;\; --- & $1.0918$;\; \textbf{1.0283};\; --- \\
+ & $[10^{10},\, 10^{14})$ & $(51/25 \mid 1013/500,\; 7.8{\times}10^{-5},\; 150)$ & $0.121812^{\mathrm{c}}$ & $0.037875$ & $6.1419$;\; \textbf{4.9199};\; --- & \textbf{1.2800};\; $1.0253$;\; --- \\
+ & $[10^{14},\, 10^{20})$ & $(101/50 \mid 253/125,\; 2.53{\times}10^{-5},\; 150)$ & $0.119834^{\mathrm{c}}$ & $0.035036$ & $6.9096$;\; $4.2719$;\; --- & $1.2170$;\; $0.7524$;\; --- \\
+ & $[10^{20},\, \infty)$ & $(201/100 \mid 101/50,\; 8.8{\times}10^{-6},\; 150)$ & $0.118845^{\mathrm{c}}$ & $0.018334$ & \textbf{8.3994};\; $4.0127$;\; --- & $1.2378$;\; $0.5914$;\; --- \\
+\midrule
+$11/5$ & $[3{,}037,\, 4{,}327)$ & $(227/100,\; 1.97{\times}10^{-3},\; 77.27892)$ & $0.117686^{\mathrm{d}}$ & $0.290673$ & \textbf{0.6115} & \textbf{0.2160} \\
+(6 ranges) & $[4{,}327,\, 7{,}057)$ & $(223/100,\; 1/600,\; 75.66590)$ & $0.116275^{\mathrm{d}}$ & $0.258811$ & $0.5261$ & $0.1819$ \\
+ & $[7{,}057,\, 10{,}391)$ & $(11/5,\; 1/800,\; 73.55644)$ & $0.114879^{\mathrm{d}}$ & $0.246961$ & $0.4387$ & $0.1474$ \\
+ & $[10{,}391,\, 36{,}293)$ & $(11/5,\; 10^{-3},\; 72.34607)$ & $0.115978^{\mathrm{d}}$ & $0.264981$ & $0.4125$ & $0.1357$ \\
+ & $[36{,}293,\, 45{,}999{,}999)$ & $(11/5,\; 10^{-3},\; 72.34607)$ & $0.148818^{\mathrm{c}}$ & $0.264981$ & $0.5285$ & $0.1632$ \\
+ & $[45{,}999{,}999,\, \infty)$ & $(11/5,\; 7.8{\times}10^{-5},\; 150)$ & $0.126665^{\mathrm{c}}$ & $0.320737$ & $0.3706$ & $0.0883$ \\
+\midrule
+$5/2$ & $[3{,}037,\, 45{,}999{,}999)$ & $(5/2,\; 1.97{\times}10^{-3},\; 77.27892)$ & $0.170000^{\mathrm{u}}$ & $0.545056$ & \textbf{0.1803} & \textbf{0.0637} \\
+(2 ranges) & $[45{,}999{,}999,\, \infty)$ & $(5/2,\; 7.8{\times}10^{-5},\; 150)$ & $0.132918^{\mathrm{c}}$ & $0.640775$ & $0.1191$ & $0.0284$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Outward-rounded 80-digit \texttt{Decimal} audit of the tilted $\theta = 7/4$ ($\alpha = 9/10$) schedules certifying Theorem~\ref{thm:theta74} (split at $p_x = 45{,}999{,}999$ with certified per-rung caps $\overline{C}_{2,k}$ on $z \le 4.6{\times}10^7$ and $\overline{C}_2 = 150$ on $z \ge 4.6{\times}10^7$; Remark~\ref{rem:table1}). Methods for $K_{\mathrm{eff},7/4}^{(7)}$: $^{\mathrm{d}}$direct prime-pair sum; $^{\mathrm{s}}$strong-induction stage cap in Lemma~\ref{lem:support-theta74}(1); $^{\mathrm{c}}$closed form \eqref{eq:K74-bar} with $\delta = \delta_{\mathrm{BJS}}$; $^{\mathrm{u}}$uniform cap $5/4$.}
+\label{tab:schedules-74}
+\vspace{2pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lllrl@{}}
+\toprule
+\textbf{Target $s^*$} & \textbf{Range $[t_k, t_{k+1})$} & \textbf{$(s_k,\; \varepsilon_k,\; \overline{C}_{2,k})$} & $\mathbf{K_{\mathrm{eff},7/4}^{(7)} \le}$ & \textbf{Window $C_{7/4}^{(s^*)} \le$ ($201/100$;\; $101/50$;\; $41/20$)} \\
+\midrule
+$201/100$, & $[3{,}037,\, 10{,}391)$ (max of first $3$ rows) & $(227/100 \to 11/5)$ & $0.236573^{\mathrm{d}}$ & $5.0450$;\; $4.6398$;\; $3.6093$ \\
+$101/50$, & $[10{,}391,\, 36{,}293)$ & $(217/100,\; 10^{-3},\; 72.34607)$ & $0.728213^{\mathrm{s}}$ & $14.6953$;\; $13.2306$;\; $9.6557$ \\
+\& $41/20$ & $[36{,}293,\, 117{,}427)$ & $(54/25,\; 10^{-3},\; 72.34607)$ & $0.926671^{\mathrm{s}}$ & $21.9069$;\; $19.4932$;\; $13.7338$ \\
+ & $[117{,}427,\, 839{,}731)$ & $(211/100,\; 5{\times}10^{-4},\; 70.04049)$ & $1.023358^{\mathrm{s}}$ & $22.6207$;\; $19.7362$;\; $13.1081$ \\
+ & $[839{,}731,\, 45{,}999{,}999)$ ($41/20$) & $(41/20,\; 1.6{\times}10^{-4},\; 68.55451)$ & $1.250000^{\mathrm{u}}$ & --- ;\; --- ;\; \textbf{15.2567} \\
+ & $[45{,}999{,}999,\, \infty)$ ($41/20$) & $(41/20,\; 7.8{\times}10^{-5},\; 150)$ & $1.192088^{\mathrm{c}}$ & --- ;\; --- ;\; $14.6714$ \\
+ & $[839{,}731,\, 3{,}000{,}017)$ & $(52/25,\; 1.6{\times}10^{-4},\; 68.55451)$ & $1.031466^{\mathrm{s}}$ & $20.7343$;\; $17.8615$;\; --- \\
+ & $[3{,}000{,}017,\, 45{,}999{,}999)$ ($101/50$) & $(101/50,\; 7.8{\times}10^{-5},\; 68.20546)$ & $1.234717^{\mathrm{c}}$ & --- ;\; $39.7436$;\; --- \\
+ & $[45{,}999{,}999,\, \infty)$ ($101/50$) & $(101/50,\; 7.8{\times}10^{-5},\; 150)$ & $1.194180^{\mathrm{c}}$ & --- ;\; \textbf{48.6572};\; --- \\
+ & $[3{,}000{,}017,\, 45{,}999{,}999)$ ($201/100$) & $(41/20,\; 7.8{\times}10^{-5},\; 68.20546)$ & $1.227312^{\mathrm{c}}$ & $28.2826$;\; --- ;\; --- \\
+ & $[45{,}999{,}999,\, 10^{10})$ ($201/100$) & $(41/20,\; 7.8{\times}10^{-5},\; 150)$ & $1.192088^{\mathrm{c}}$ & $36.8528$;\; --- ;\; --- \\
+ & $[10^{10},\, 10^{14})$ & $(51/25,\; 7.8{\times}10^{-5},\; 150)$ & $1.169470^{\mathrm{c}}$ & $49.5371$;\; --- ;\; --- \\
+ & $[10^{14},\, 10^{20})$ & $(101/50,\; 2.53{\times}10^{-5},\; 150)$ & $1.153950^{\mathrm{c}}$ & $55.9495$;\; --- ;\; --- \\
+ & $[10^{20},\, \infty)$ ($201/100$) & $(201/100,\; 8.8{\times}10^{-6},\; 150)$ & $1.145508^{\mathrm{c}}$ & \textbf{68.1452};\; --- ;\; --- \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{remark}[Contrast with Ineffective and Existential Bounds Below $s = 2$, Landau--Siegel Zeros, and GRH]\label{rem:iwaniec}
+Because the unshifted linear-sieve lower function $f(s) = \frac{2e^{\gamma}}{s}\log(s - 1)$ vanishes at $s = 2$, any unshifted linear sieve up to $z = p_x + 1$ has exponent $s > 2$ in $p_x$ (reaching $2 + \psi(p_x)$ with $O(e^{-\frac{1}{2}\sqrt{\ell(p_x)}})$ decay in Corollary~\ref{cor:varexp}, while Lemmas~\ref{lem:support-theta32} and~\ref{lem:support-theta74} reduce the $\log\omega(m)$ exponent to $s - 1/2$ and $s - 3/4$). Iwaniec \cite{Iwa78} bypassed $s = 2$ asymptotically by applying Lemma~\ref{lem:shifted-sieve} twice with auxiliary primes $q_i \equiv -1 \pmod{D}$ from Linnik and Bombieri--Vinogradov to obtain $H(x) \le C\,(x\log x)^2$ ($x \ge 2$), and the October~22, 2026 Palomar Registry Lean~4 formalization of \cite{Iwa71,Iwa78} (\texttt{PALOMAR-2026-10-22-000021~v1} \cite{PalIwa26}) certifies $m \le C\,(r\log r)^2$ with an existential, unspecified constant $C$. OpenAI's October~6, 2026 proof of $H(x) \le C''\,x^2/(\log\log 3x)^2$ \cite{OAI26,EPAD26} crosses $s = 2$ via an alternating prime-tuple reference tree, inverse lattice/larger-sieve alignment, and marked renewal stopping, but its written Section~10 invokes classical Siegel--Walfisz (``They need not be effective'' \cite{OAI26,EPAD26}), its Section~11.2 main-term margin ($o(1) \asymp 2\log\log\log x / \log\log x$) does not engage asymptotically until $\log x \gtrsim 9.5\times 10^3$ at $A_0 = 2C_1/c_0$ (or $\log x \gtrsim 120$ at $2A_0$ \cite{EPAD26}), and its companion Lean~4 proof---which replaces Siegel--Walfisz by uniform Landau--Siegel zero exclusion (\cite{EPAD26,Tao26})---leaves $C''$ existential. Even with Johnston's effective Bombieri--Vinogradov inclusion--exclusion \cite[Theorems~1.6 and~1.7]{Joh26}, computational Landau--Siegel checks \cite[Theorem~1.1]{LZZ26}, uniform Landau--Siegel exclusion \cite{EPAD26,Tao26}, or Alp\"oge's November~20, 2026 Lean~4 verification of RH and Dirichlet GRH \cite{Alp26}, extracting concrete all-$x$ inequalities requires explicit character-sum, Perron, Mertens, and renewal constants and otherwise incurs $\exp(\exp(\cdot))$-scale or $\log x \gtrsim 120\text{--}9{,}500$ analytic thresholds; by contrast, pairing Lemma~\ref{lem:shifted-sieve} directly with our modulo-$30$ wheel cofactor decomposition and the $89{,}515$-node Schema-2 DAG ($1 \le x \le 434$) yields fully explicit bounds for every $m \ge 1$ and $x \ge 1$ with an analytic splice already at $x = 435$ ($p_{435} = 3{,}037$).
+\end{remark}
+
+\section{Arithmetic Proof-DAG Certification for \texorpdfstring{$1 \le x \le 434$}{1 <= x <= 434}}\label{sec:cert}
+
+For primorials $h(x)$ alone, exact values for $1 \le x \le 64$ ($h(64) = 1{,}106$) are published in \cite{OEIS,ZM17}, explicit $(\text{prime}, \text{residue})$ CRT coverings in \cite{Wee26} (extended through \texttt{H74.zip}--\texttt{H77.zip}) establish the $14$ independently checkable constructive lower bounds $h(65) \ge 1{,}134$, $h(66) \ge 1{,}160$, $h(67) \ge 1{,}192$, $h(68) \ge 1{,}216$, $h(69) \ge 1{,}248$, $h(70) \ge 1{,}274$, $h(71) \ge 1{,}298$, $h(74) \ge 1{,}386$, $h(75) \ge 1{,}418$, $h(76) \ge 1{,}444$, $h(77) \ge 1{,}474$, $h(100) \ge 2{,}054$ (sharpening $h(100) \ge 1{,}524$), $h(150) \ge 3{,}558$, and $h(200) \ge 5{,}172$ (the first $13$ kernel-verified via \texttt{decide +kernel} on \texttt{Lean~4.19.0} in \texttt{Constructive\allowbreak CRT\allowbreak Lower\allowbreak Bounds\allowbreak V248}, joined by the standalone CRT witness for $h(77) \ge 1{,}474$), and upper bounds across $50 \le x \le 434$ are computed by Costello and Watts \cite{CW15}; however, \cite{CW15,Wee26} treat only primorials $h(x)$, whereas $H(x) = h(x)$ fails at $x = 24$ \cite{HS12,Zil19}. To provide a fast, self-contained verification covering \emph{both} $h(x)$ and $H(x)$ across $1 \le x \le 434$ without external solver code, we package the unified Schema-2 directed acyclic proof graph \path{certificates/upper_bounds_1_to_434.json}.
+
+The standalone checker \path{check_certificate.py} (Python~3 standard library only) verifies all $89{,}515$ proof nodes ($1{,}189$ exact-period assertions over base wheel $3 \cdot 5 \cdot 7 \cdot 11 = 1{,}155$) in a single topological pass using seven sound rules from Lemmas~\ref{lem:deletion} and~\ref{lem:general-red}: \texttt{trivial}, \texttt{exact\_period}, \texttt{monotonic}, \texttt{divisor\_monotone}, \texttt{delete\_prime}, \texttt{tail\_deletion} (\eqref{eq:tail-criterion}), and \texttt{omega\_monotone} (independent of the Lean formalization, which parameterizes the finite range via the explicit hypothesis \texttt{FiniteProofDAG}). Moreover, tabulating the exact modulo-$30{,}030$ sub-window covering capacities $\rho^*(r; 30{,}030) = U_{30{,}030}(r)$ ($\rho^*(r; W_0) + \rho_*(W_0 - r; W_0) = \varphi(W_0)$) cuts the uncovered survivor capacity at the $x = 434$ splice ($U_h(434) = 175{,}544$, already $44.8\%$ below \cite{CW15}'s $318{,}078$) by an additional $28.07\%$ relative to modulo-$30$ ($U_{30}(175{,}544) = 46{,}813 \to U_{30{,}030}(175{,}544) = 33{,}675$; asymptotic wheel-density drop $1 - \frac{192/1001}{4/15} = \frac{281}{1001} = 28.0719\%$). The next lemma deduces all finite-regime inequalities from exact integer checks without transcendental evaluation.
+
+\begin{lemma}[Transcendental-Free Transfer for Certified Tables]\label{lem:finite-transfer}
+Let $1 \le x \le 434$, and suppose certified integers $U_h \ge h(x)$ and $U_H \ge H(x)$ satisfy
+\begin{equation}\label{eq:int-envelopes}
+2\,U_h \le p_x^2, \quad 9\,U_H \le 10\,p_x^2, \quad U_h \le 2x^2, \quad U_H \le 6x^2, \quad U_H \le 4x^3,
+\end{equation}
+together with $U_H \le 2x^3$ for $x \ge 2$, $U_H \le 4x^2$ for $6 \le x \le 13$, and for $x \ge 5$ ($U_H(5) = 64$): $5\,U_H \le 4\,p_x^2$, $(1000\,U_H)^{20} \le 759^{20} p_x^{41}$, $64\,U_H^5 \le p_x^{11}$, $U_H^2 \le 4x^5$, $U_H^5 \le 32x^{11}$, $625\,U_H^2 \le 16\,p_x^5$, $9(p_x+1)U_H^4 \le 256p_x^8$, $729(p_x+1)^3 U_H^8 \le 4096\cdot 3^8 p_x^{16}$, $9^5(p_x+1)^5 (100U_H)^{20} \le 16^5\cdot 62^{20} p_x^{44}$, and $9(p_x+1)(1000U_H)^4 \le 16\cdot 371^4 p_x^{10}$, and for $x \ge 7$: $64\,U_H^2 \le p_x^5$, $(1000\,U_H)^5 \le 244^5 p_x^{11} < 250^5 p_x^{11}$, and $9(p_x+1)(1000U_H)^4 \le 16\cdot 186^4 p_x^{10}$. Then:
+\begin{enumerate}
+\item $H(1) = 2$, $H(2) = 4$, $H(3) \le 8$, and $H(4) \le 16$.
+\item Across all $1 \le x \le 434$, $h(x) \le \frac{1}{2}p_x^{s^*}$ and $H(x) \le \frac{4}{5}p_x^{s^*} = 0.800\,p_x^{s^*}$ for all $s^* \ge 2$, $H(x) \le 0.759\,p_x^{41/20}$, $H(x) \le 2^{-6/5}p_x^{11/5} < 0.4353\,p_x^{11/5}$ (with equality at $x = 1$, and $H(x) \le 0.244\,p_x^{11/5} < \frac{1}{4}p_x^{11/5} = 0.250\,p_x^{11/5}$ for $7 \le x \le 434$), $H(x) \le \frac{2\,p_x^{s^*}}{\sqrt{\log(p_x+1)}}$ and $H(x) \le \frac{3\,p_x^{s^*}}{(\log(p_x+1))^{3/4}}$ for all $s^* \ge 2$, $H(x) \le \frac{0.62\,p_x^{11/5}}{\sqrt{\log(p_x+1)}}$, and $H(x) \le \frac{0.371\,p_x^{5/2}}{\sqrt{\log(p_x+1)}}$ ($\le \frac{0.186\,p_x^{5/2}}{\sqrt{\log(p_x+1)}}$ for $7 \le x \le 434$).
+\item Across all $1 \le x \le 434$, $H(x) \le 2x^3$, $H(x) \le 2x^{5/2} < 2.57\,x^{5/2}$, $H(x) \le 2x^{11/5} < 20.82\,x^{11/5}$, and $H(x) \le 2x^{9/4} < 12.96\,x^{9/4}$ (with $H(1) = 2$), as well as $H(x) \le \frac{1}{2\sqrt{2}}\,p_x^{5/2} < 0.3536\,p_x^{5/2}$, $H(x) \le 0.160\,p_x^{5/2}$ ($x \ge 5$), and $H(x) \le \frac{1}{8}p_x^{5/2} = 0.125\,p_x^{5/2}$ ($x \ge 7$).
+\item For every $s^* \ge 2$, $H(x) < \frac{3}{2}\,x^{s^*}\bigl(\log(x+2)\bigr)^{s^* - 1/2}$ on $2 \le x \le 434$ and $H(x) < 6\,x^{s^*}\bigl(\log(x+2)\bigr)^{s^* - 3/4}$ on $1 \le x \le 434$; moreover, $H(x) < 0.74\,x^{11/5}\bigl(\log(x+2)\bigr)^{17/10}$ and $H(x) < 0.37\,x^{5/2}\bigl(\log(x+2)\bigr)^2$ on $2 \le x \le 434$, while at $x = 1$, $H(1) = 2 < 1.74\,(\log 3)^{s^* - 1/2}$ ($s^* \ge 2$), $H(1) < 1.71\,(\log 3)^{17/10}$, and $H(1) < 1.66\,(\log 3)^2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (1), among $2$ consecutive integers at most one is divisible by a prime $p \ge 2$, so $H(1) = 2$. For $x \in \{2, 3, 4\}$ and $\omega(m) = x$: if $2 \mid m$, Lemma~\ref{lem:parity} gives $j(m) \le 2H(x-1)$; if $2 \nmid m$, the $x$ odd prime factors satisfy $q_i \ge p_{i+1}$, so in a block of $B_x \in \{4, 6, 12\}$ consecutive integers they divide at most $\sum_{i=1}^x \lceil B_x / p_{i+1} \rceil \in \{3, 5, 11\} < B_x$ integers, giving $H(2) = 4$, $H(3) \le 8$, and $H(4) \le 16$. For (2), $2H(x) \le p_x^2 < 2\cdot 0.759\,p_x^{41/20}$ and $64H(x)^5 \le p_x^{11}$ hold on $1 \le x \le 4$ by (1), $5U_H \le 4p_x^2$, $(1000U_H)^{20} \le 759^{20} p_x^{41}$, and $64U_H^5 \le p_x^{11}$ hold on $5 \le x \le 434$, and $(1000U_H)^5 \le 244^5 p_x^{11} < 250^5 p_x^{11}$ holds on $7 \le x \le 434$. Since $e > \frac{8}{3}$ and $\log(\sqrt{y}/e) \le \frac{\sqrt{y}}{e} - 1$, we have $\log y < \frac{3}{4}\sqrt{y}$, $(\log(p_x + 1))^2 < \frac{9}{16}(p_x + 1)$, and $(\log(p_x+1))^6 < \frac{729}{4096}(p_x+1)^3$. Combining these with the certified integer envelopes $9^5(p_x+1)^5(100U_H)^{20} \le 16^5\cdot 62^{20}p_x^{44}$ ($x \ge 5$) and $9(p_x+1)(1000U_H)^4 \le 16\cdot 186^4 p_x^{10}$ ($x \ge 7$), and with $\log 3 < \frac{11}{10}$ ($\log 8 < \frac{11}{5}$; $11\cdot 200^2 < 62^2 \cdot 10\cdot 2^{22/5}$) on $1 \le x \le 4$, yields all bounds in~(2). Item~(3) combines $H(1) = 2$ and $H(x) \le x^2$ ($2 \le x \le 4$) with $U_H \le 2x^3$, $U_H^2 \le 4x^5 = 2^2 x^5$, $U_H^5 \le 32x^{11} = 2^5 x^{11}$, $8H(x)^2 \le p_x^5$ ($1 \le x \le 4$), $625U_H^2 \le 16p_x^5$ ($x \ge 5$), and $64U_H^2 \le p_x^5$ ($x \ge 7$). For (4), $e < \frac{49}{18} \implies e^2 < 8 \implies \log 8 > 2$, $\log 4 > \frac{4}{3}$, and $\log 16 > \frac{8}{3}$, while $\log 7 > \frac{7}{4}$ and $\log 3 > \frac{7379}{6720} > 1$. Since $U_H \le 6x^2$ and $\log(x+2) > 1$, $H(x) < 6x^{s^*}(\log(x+2))^{s^*-3/4}$ holds for all $1 \le x \le 434$. On $2 \le x \le 434$, $H(x) \le x^2$ ($2 \le x \le 4$, giving $\frac{H(x)}{x^{5/2}(\log(x+2))^2} \le \frac{1}{\sqrt{2}\,(\log 4)^2} < \frac{9}{16\sqrt{2}} < 0.40$ and at $x = 2$, $\log 4 > \frac{69}{50}$ gives $\frac{1}{\sqrt{2}\,(\log 4)^2} < \frac{2500}{4761\sqrt{2}} < 0.372$ while $\log 4 = 2\log 2 > \frac{1386}{1000}$ gives $\frac{10^6}{1386^2\sqrt{2}} < 0.369 < 0.37$), $U_H \le 2x^{5/2}$ on $5 \le x \le 434$ ($\log(x+2) \ge \log 7 > \frac{7}{4}$ for $x = 5$, where $\frac{64}{5^{5/2}(7/4)^2} < 0.375$ and $\log 7 > \frac{194}{100}$ gives $\frac{64}{5^{5/2}(1.94)^2} < 0.304 < 0.37$, while for $x \ge 6$, $\log(x+2) \ge \log 8 > \frac{207}{100}$ gives $\frac{2}{(\log 8)^2} < \frac{20000}{42849} < 0.467$ and $U_H \le 4x^2$ on $6 \le x \le 13$, $U_H \le 6x^2$ on $14 \le x \le 434$ give $\frac{U_H}{x^{5/2}(\log(x+2))^2} \le \max\bigl(\frac{4}{\sqrt{6}\,(2.07)^2},\, \frac{6}{\sqrt{14}\,(8/3)^2}\bigr) < \max(0.381, 0.226)$ with $U_H(6) = 90 \implies \frac{90}{6^{5/2}(2.07)^2} < 0.239 < 0.37$ and $\frac{4}{\sqrt{7}\,(2.07)^2} < 0.353 < 0.37$ for $7 \le x \le 13$), $U_H(5) = 64 < 0.74\cdot 5^{11/5}(1.94)^{17/10} < 0.74\cdot 5^{11/5}(\log 7)^{17/10}$ ($U_H(6) = 90 < 0.74\cdot 6^{11/5}(2.07)^{17/10}$), $U_H \le 4x^2$ on $7 \le x \le 13$ ($\log 9 > \frac{219}{100} \implies 0.74\,x^{1/5}(\log 9)^{17/10} > 0.74\cdot \frac{7}{5}\cdot 3.87 > 4$), and $U_H \le 6x^2$ on $14 \le x \le 434$ ($0.74\,x^{1/5}(\log 16)^{17/10} > 0.74\cdot \frac{5}{3}\cdot 5.65 > 6$) yield $H(x) < \frac{3}{2}x^{s^*}(\log(x+2))^{s^*-1/2}$, $H(x) < 0.74\,x^{11/5}(\log(x+2))^{17/10}$, and $H(x) < 0.37\,x^{5/2}(\log(x+2))^2$ across $2 \le x \le 434$; at $x = 1$, $174^2 \cdot 7379^3 > 200^2 \cdot 6720^3$, $171^{10}\cdot 7379^{17} > 200^{10}\cdot 6720^{17}$, and $166\cdot 7379^2 > 200\cdot 6720^2$ complete the proof.
+\end{proof}
+
+\begin{proof}[Proof of Theorems~\ref{thm:main}--\ref{thm:theta74} and Corollaries~\ref{cor:mid}--\ref{cor:short-interval}]
+Proposition~\ref{prop:analytic-all} establishes \eqref{eq:main-205}--\eqref{eq:varexp} for $x \ge 435$, and \path{check_certificate.py} together with Lemma~\ref{lem:finite-transfer} (and $\psi(t) > \frac{1}{100}$ for $1 \le t \le 3{,}023$ in Corollary~\ref{cor:varexp}) establishes them for $1 \le x \le 434$, since all stated constants in \eqref{eq:main-205}--\eqref{eq:varexp} dominate the uniform envelopes of Lemma~\ref{lem:finite-transfer} (Table~\ref{tab:finite-milestones}). For Corollary~\ref{cor:pure}(2), given $m \ge 1$ and $(a_q)_{q \mid m}$, the Chinese Remainder Theorem furnishes $t \in \mathbb{Z}$ with $t \equiv a_q \pmod{q}$ for all prime divisors $q \mid m$ (cf.\ \cite[Lemma~2.1]{HS12}), so $(A - t, A - t + G]$ contains $n - t$ coprime to $m$ whenever $G \ge j(m)$. For Corollary~\ref{cor:short-interval}(1), $M := \operatorname{rad}(m_0)P_x$ has $\omega(M) \le x + k$ and $j(M) \le H(x + k) \in \mathbb{Z}$, so $\lfloor Y + G \rfloor - \lfloor Y \rfloor \ge \lfloor G \rfloor \ge H(x+k) \ge j(M)$ yields $n \in (Y, Y+G] \cap \mathbb{Z}_{\ge 2}$ with $\gcd(n, M) = 1$, i.e., $\gcd(n, m_0) = 1$ and $p_{\min}(n) \ge p_{x+1} > p_x$ (and $Y + G < p_{x+1}^r \implies p_{\min}(n)^r > n \implies \Omega(n) \le r - 1$). For $M_{X,Y}$, Pass~49 of \cite{Wee26c} and \texttt{V5LongBTExport}/\texttt{V5BTLadder} of \cite{WeeZeta26} give $\omega(M_{X,Y}) = \pi(X+Y) - \pi(X) \le K_{\mathrm{BT}}(Y) = K(Y)$ across all $X \ge 0$ (and with $c_{\mathrm{BT},2}, c_{\mathrm{BT},3}, c_{\mathrm{BT},5}$ for $X \ge 2, 3, 5$), while for $X \ge 13$ coprimality to $30{,}030$ gives $\omega(M_{X,Y}) \le K_{13}(Y) \le K(Y)$ (with $U_{30{,}030}(\lceil Y\rceil) \le \lfloor \frac{2Y}{\log Y + 16/3 - 4\log 2}\rfloor$ across $(13, 2{,}260]$, attaining equality $\frac{32}{16/3} = 6 = U_{30{,}030}(17)$ in the $Y \downarrow 16$ limit while $U_{30{,}030}(16) = 5$), whence $j(M_{X,Y}) \le H(K(Y))$ by Lemma~\ref{lem:general-red}. Across all shifted variants on $(1, 7)$, $K \le 2$ ($H \le 4$) on $(1, 2]$ and $K \le 4$ ($H \le 16$) on $(2, 7)$, where the right-hand sides of \eqref{eq:shifted-band} exceed $9.5 > 4$ and $31.8 > 16$; for $Y \ge 7$, $\log Y + c \ge \log 7 + \frac{5}{2} - \log 5 > 2.836$ gives $K + 2 < Y$, so multiplying $(2.6267, 9.2305, 17.4943, 73.2878)$ by $2^{s^*}$ yields $(10.8772, 37.1789, 72.4449, 295.1902) < (10.88, 37.18, 72.45, 295.20)$. For~(2), $(N^2, N(N+1))$ and $(N(N+1), (N+1)^2)$ contain $N - 1$ and $N$ integers and no pure square $q^2$ ($N < q < N + 1$). Whenever $k \ge 2$ ($6 \mid P_k$) and $N \ge U_h(k)$ (including even $N = h(k)$, since $N^2, N(N+1)$ are even so Lemma~\ref{lem:parity} gives $C_{P_k}(N^2, N - 1) = L_{Q_k}(h(k)/2) \ge 1$, e.g.\ $3 \mid 1{,}107$ at $N = h(64) = 1{,}106$), both halves contain $n$ coprime to $P_k$ ($p_{\min}(n) \ge p_{k+1}$), which is squarefree $P_2$ when $(N+1)^2 \le p_{k+1}^3$ ($N \le \lfloor p_{k+1}^{3/2}\rfloor - 1$) and $P_3$ when $(N+1)^2 \le p_{k+1}^4$ ($N \le p_{k+1}^2 - 1$); chaining $\{5, 7\}, \{11, 13\}$ ($N = 2, 3$) with published $h(1\dots 64)$ ($h(64) = 1{,}106$, $p_{65} = 313$ \cite{OEIS,ZM17}) and certified $U_h(2 \dots 273)$ ($U_h(70) = 3{,}250 \le 5{,}535$, $U_h(100) = 6{,}924$, $U_h(273) = 62{,}784$, $p_{274} = 1{,}759$) covers $2 \le N \le 73{,}772$ for squarefree $P_2$, and chaining through $U_h(434) = 175{,}544$ ($p_{435} = 3{,}037$) covers $2 \le N \le 9{,}223{,}368$ for $P_3$. For \eqref{eq:oppermann-p4}, $\{5, 7, 11, 13, 17, 23\}$ close $2 \le N \le 4$; for $N \ge 5$, set $z_N := \max\bigl\{(N+1)^{2/5},\, \frac{23}{40}N^{20/41}(\log N)^{10/41}\bigr\}$ and $x := \max(2, \pi(z_N))$ ($6 \mid P_x$), where $h(2) = 4 \le N - 1$, $\max_{3 \le x \le 434} \frac{U_h(x)}{N_{\min}(x)-1} = \frac{6}{43} < 1$, and for $x \ge 435$ ($z_N \ge 3{,}037 \implies N \ge 10{,}646{,}184$), $\frac{10}{41}\log\log N + \log\frac{23}{40} > 0.12 > 0$ gives $\log(z_N + 1) > \frac{20}{41}\log N$ and $h(x) \le \frac{2.17\,z_N^{41/20}}{\sqrt{\log(z_N+1)}} < 0.9993\,(N - 1) < N - 1$ by \eqref{eq:main-205}. Finally, for~(3) with $(c, r) \in \{(2, 5), (3, 4), (4, 3)\}$, setting $x := \max(2, \pi((m+1)^{c/r}))$ ($6 \mid P_x$) satisfies $h(x) \le U_h(x) \le \lfloor L_c(m)/2 \rfloor$ across all $m \ge 2$ at $c \in \{3, 4\}$ ($h(2) = 4 \le 8 = \lfloor L_3(2)/2 \rfloor$ and $0.759(m+1)^{41c/(20r)} < 0.282\,\lfloor L_c(m)/2\rfloor$ for $x \ge 435$) and across all $m \ge 5$ at $c = 2$ ($h(2) = 4 \le m - 1$), while $\{5,7\} \subset (4, 8)$, $\{11,13\} \subset (9, 15)$, and $\{17,19\} \subset (16, 24)$ close $2 \le m \le 4$ at $c = 2$, furnishing two $6$-coprime witnesses $n \in (m^c, (m+1)^c - 1)$ with $p_{\min}(n) > (n + 1)^{1/r}$ ($\Omega(n) \le r - 1$). Starting from $n_0 := m_0$, binary choices $n_k \in (n_{k-1}^c, (n_{k-1}+1)^c - 1)$ generate $2^{\aleph_0}$ nested compact intervals $I_k := [n_k^{c^{-k}}, (n_k+1)^{c^{-k}}] \subset \operatorname{int}(I_{k-1}) \subset (m_0, m_0+1)$ whose unique intersection points $A_c$ satisfy $\lfloor A_c^{c^k} \rfloor = n_k$ for all $k \ge 1$ (distinct binary sequences diverge at a first index $k$, giving distinct integer floors $\lfloor A_c^{c^k} \rfloor$).
+\end{proof}
+
+\begin{table}[!htbp]
+\centering
+\caption{Representative standalone proof-DAG upper bounds $U_h(x) \ge h(x)$ and $U_H(x) \ge H(x)$ on $1 \le x \le 434$ (base wheel $\{3,5,7,11\}$, leaf period $1{,}155$; compare published $h(64) = 1{,}106$ \cite{OEIS,ZM17} and constructive CRT lower bounds $h(65)\ge 1{,}134 \dots h(77)\ge 1{,}474$ (including $h(70)\ge 1{,}274 \dots h(77)\ge 1{,}474$), $h(100)\ge 2{,}054$, $h(150)\ge 3{,}558$, $h(200)\ge 5{,}172$ in \cite{Wee26}; at $x = 434$, $U_H(434)\sqrt{\log(p_{434}+1)}/p_{434}^{41/20} = 0.175509 \ll 2.17$).}
+\label{tab:finite-milestones}
+\small
+\setlength{\tabcolsep}{7pt}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$x$ & $p_x$ & \textbf{Cert.\ $U_h(x)$} & $\dfrac{U_h(x)}{p_x^{41/20}}$ & \textbf{Cert.\ $U_H(x)$} & $\dfrac{U_H(x)}{p_x^{41/20}}$ \\
+\midrule
+$1$ & $2$ & $2$ & $0.482968$ & $4$ ($H(1)=2$) & $0.965936$ ($0.482968$) \\
+$6$ & $13$ & $22$ & $0.114576$ & $90$ & $0.468720$ \\
+$10$ & $29$ & $58$ & $0.058496$ & $240$ & $0.242054$ \\
+$24$ & $89$ & $324$ & $0.032381$ & $1{,}498$ & $0.149711$ \\
+$50$ & $229$ & $1{,}668$ & $0.024317$ & $6{,}924$ & $0.100941$ \\
+$70$ & $349$ & $3{,}250$ & $0.019911$ & $14{,}234$ & $0.087204$ \\
+$100$ & $541$ & $6{,}924$ & $0.017159$ & $31{,}372$ & $0.077743$ \\
+$200$ & $1{,}223$ & $31{,}372$ & $0.014666$ & $146{,}640$ & $0.068552$ \\
+$300$ & $1{,}987$ & $76{,}934$ & $0.013562$ & $367{,}638$ & $0.064810$ \\
+$434$ & $3{,}023$ & $175{,}544$ & $0.012999$ & $837{,}594$ & $0.062022$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Verification archive, trust boundary, and Lean~4 formalization scope.}
+Three distinct verification layers accompany this paper:
+\begin{enumerate}
+\item \emph{Standalone zero-float Python verification (complete across all $x \ge 1$).} The ancillary verification suite (\path{check_certificate.py}, \path{audit_analytic_constants.py}, \path{verify_all.py}, \path{certificates/upper_bounds_1_to_434.json}, and \path{SHA256SUMS.txt}, bundled in the \texttt{anc/} directory of the arXiv source) uses only the Python~3 standard library, zero IEEE-754 floating-point operations in any proof step, trapped ambient \texttt{Decimal} inexactness (\texttt{getcontext().traps[Inexact] = True}) so every rounding step executes inside explicit \texttt{ROUND\_FLOOR}/\texttt{ROUND\_CEILING} contexts, and read-only default execution so \path{SHA256SUMS.txt} remains valid before and after running \texttt{python3 verify\_all.py} (${\approx}\,250\text{--}310\,\mathrm{s}$ single-core runtime; $< 1\,\mathrm{s}$ for the $89{,}515$-node DAG replay).
+\item \emph{Classical and modern analytic literature inputs.} For $x \ge 435$, the analytic closure invokes only the explicit Mertens, Chebyshev, and prime-counting bounds of Rosser and Schoenfeld \cite[Theorems~2, 5, 7, and~20; eqs.~(3.6), (3.12)--(3.13)]{RS62}, Axler \cite[Corollary~3.5]{Axl19}, Fiori, Kadiri, and Swidinsky \cite[Corollary~22]{FKS23}, Visser \cite[eq.~(4.92) and Table~4]{Vis25}, Dudek and Johnston \cite[Lemma~A.1]{DJ25}, Broadbent, Fiori, Kadiri, Ng, and Wilk \cite[Theorem~2(ii)]{BFKNW26}, and Bordignon, Johnston, and Starichkova \cite[Theorem~2.1, Proposition~13, Lemma~17, and Table~1]{BJS25} (discharged independently in Remark~\ref{rem:table1} via our $c_{33} = 70/100$ Table~2/Table~1 audit, \texttt{EulerCell\allowbreak Core419} \cite{WeeZeta26}, and \texttt{Lean~4.19.0}-verified \texttt{primeCounting\_\allowbreak 24225\_\allowbreak all\_lengths} and \texttt{LiftedWheel\allowbreak 30030\allowbreak Bound47.lean} of \cite{Wee26c} in \eqref{eq:shifted-band}).
+\item \emph{Companion Lean~4.19.0 formalization (\texttt{V248} Round~32 \texttt{MasterManuscriptCompleteV248} assembly).} Retiring the historical \texttt{Lean~4.15.0} split completely, the unified \texttt{Lean~4.19.0} (\texttt{mathlib4} \texttt{c44e0c8ee63c}) archive preserves $3{,}836$ frozen baseline source and object paths with zero \texttt{sorry}, \texttt{native\_decide}, or custom axioms (using only \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}): \texttt{MIGRATION\_\allowbreak COMPLETE\allowbreak 315} migrates all $2{,}920/2{,}920$ Pass~152 modules onto \texttt{Lean~4.19.0} (\texttt{Jacobsthal\allowbreak Lean.\allowbreak Kernel\allowbreak Audit} across $1{,}782$ declarations, $0.577215664 < \allowbreak \gamma < \allowbreak 0.577463$, explicit $\log p_x$-weighted bounds on $1 \le x \le 2{,}544$, all $588$ \texttt{Tilted*} modules covering $11 \le p \le 509$, real $43 \le z \le 509$, all four improper moment brackets, $400$-cell $\theta = 3/2$ contraction for $z \ge 2^{18}$, $\theta = 7/4$ contraction for $z \ge 2^{26}$, and \texttt{Shifted\allowbreak Prime\allowbreak Band\allowbreak Bridge\allowbreak V238}), joined by \texttt{V247}'s $856$ \texttt{Jacobsthal\allowbreak Formal} modules (\texttt{Uniform\allowbreak Bound\allowbreak Existence\allowbreak V238}, Proposition~\ref{prop:barrier}'s exact $\theta^* = 2$ $L^1(2,\infty)$ barrier, \texttt{BJSRows\allowbreak Through\allowbreak 1403000\allowbreak V246} across $D \le 1{,}403{,}000$, \texttt{BJSPaper\allowbreak Two\allowbreak Schedule\allowbreak V247} proving $(\frac{7}{25{,}000}, 69)$ and $(\frac{7}{25{,}000}, 110)$ for $D \ge \texttt{bjsPaper\allowbreak Two\allowbreak Level\allowbreak V247}$, and \texttt{BJSNumerical\allowbreak Table\allowbreak Rows\allowbreak V247} for $D \ge \texttt{bjsNumerical\allowbreak Level\allowbreak V247}$) mounted over $100\%$-verified \texttt{Euler\allowbreak Cell\allowbreak Core\allowbreak 419} \texttt{v6} \cite{WeeZeta26} ($0.261497205362 \le \allowbreak B_1 \le \allowbreak 0.261497214631$ in \texttt{V6Mertens\allowbreak B3602000} and $C_{\mathrm{sharp}} \le \allowbreak 6.4\times 10^{108} \le \allowbreak 6.703509\times 10^{108}$ in \texttt{V6Adaptive\allowbreak Perron}) and \texttt{Brun\allowbreak Titchmarsh} \cite{Wee26c}. Above \texttt{V247}, Continuations~316--347 add $153$ kernel-verified \texttt{*V248} modules: (a)~\texttt{Constructive\allowbreak CRT\allowbreak Lower\allowbreak Bounds\allowbreak V248} ($13$ CRT lower bounds), \texttt{Cor16\allowbreak Primorial\allowbreak Upgrade\allowbreak V248}, \texttt{Covering\allowbreak Bootstrap\allowbreak V248} and \texttt{Primorial\allowbreak Covering\allowbreak Reuse\allowbreak V248}, \texttt{Explicit\allowbreak ZF\allowbreak Coefficient\allowbreak V248} (coarse zero-free constant $1{,}185{,}000$), and Continuation~340's \texttt{PaperTwo\allowbreak 419} and \texttt{Subcubic\allowbreak Donor\allowbreak Prerequisites\allowbreak V248} provenance; (b)~the support modules \texttt{Tilted\allowbreak Support\allowbreak Finite\allowbreak Bases\allowbreak V248}, \texttt{Tilted\allowbreak Support\allowbreak Compact\allowbreak Medium\allowbreak V248}, and \texttt{Tilted\allowbreak Support\allowbreak Through\allowbreak 521\allowbreak V248}, discharging finite prime bases through $521$ via \texttt{Tilted\allowbreak Grid104\allowbreak Certified\allowbreak V218} and chaining $s > 4$ monotonicity across the base, main, and $q = 13$ ($\frac{1563}{250{,}000}$) kernels to reduce medium support ($z \ge 43$, $D \ge z^2$) $3{,}645\times$ from $2^{29}$ to $521 < w < 147{,}267$, $2 < s \le 4$; and (c)~for Lock~B's normalized retained Rosser-head allowance $\frac{483}{25{,}000}$ across $1{,}403{,}000 < D < \texttt{bjsNumerical\allowbreak Level\allowbreak V247}$ (immune in Lemma~\ref{lem:stage1} to child-cutoff re-normalization), \texttt{BJSFinite\allowbreak Depth\allowbreak LockB\allowbreak V248} ($T_{2m}(D, z) = 0$ once $q_{2m-1}\cdots q_3 q_2^3 \ge D$), the prime-seven ledger \texttt{BJSPrime\allowbreak Seven\allowbreak Ledger\allowbreak V248} ($z \le 20{,}000{,}000$ via \texttt{Subcubic.\allowbreak Pass110} in \cite{Wee26b}), layer-$14$ truncation in \texttt{BJSLedger\allowbreak Tail\allowbreak Fourteen\allowbreak V248}, layers $1$--$3$ ($\frac{130}{100{,}000}$) and fourth-layer analytic main ($\frac{43}{100{,}000}$) budgets, \texttt{BJSPrime\allowbreak Boundary\allowbreak Weighted\allowbreak Budget\allowbreak V248} (exact jump $V(q+1) = (1 - 1/q)V(q)$ across $979$ fine cells, rational mass $\le \frac{551}{100{,}000}$ on $46 \le q \le 1{,}024$, weighted allowance $\frac{7}{500}$ on $2 \le s \le \frac{12}{5}$), cubic-threshold reductions through $320$ (\texttt{BJSFourth\allowbreak Cubic\allowbreak Main\allowbreak 320\allowbreak V248}), reduction of the first near box ($10^{10} \le D \le 320^4$, $100{,}000 \le z \le 102{,}400$, where layers $\ge 8$ vanish via \texttt{BJSNear\allowbreak Exact\allowbreak Depth\allowbreak V248}) to raw sixth-layer cap $\le \frac{1}{2{,}500}$ (\texttt{BJSNear\allowbreak Lower\allowbreak Sixth\allowbreak Budget\allowbreak V248}, \texttt{BJSSixth\allowbreak Discard\allowbreak Terminal\allowbreak V248}), and fixed-point ceiling-division and \texttt{Pass110.\allowbreak prime\allowbreak Flag} reciprocal-numerator soundness in \texttt{BJSSixth\allowbreak Bin\allowbreak Fixed\allowbreak Point\allowbreak V248} (reconnaissance $\frac{3{,}714{,}931}{10^{10}} < \frac{1}{2{,}500}$ across $75$ bins); and (d)~Rounds~24--32 (\texttt{BJSLockB\allowbreak Round24\allowbreak FastTrack\allowbreak Alpha0\allowbreak V248} through \texttt{Master\allowbreak Manuscript\allowbreak Complete\allowbreak V248}): an $\alpha = 0$ constant-defect Lock~B contraction (factor $\le 17/20$, $C_2 \le 150$), a $408$-cell $[20\text{M}, 46\text{M}]$ density ledger (\texttt{density\_all\_of\_cube\_bridge}, \texttt{--trust=0} verified in Round~30), a $72{,}652$-cell ($411$-band) discrete prime-sum cover closing $[71, 3{,}000]$ (\texttt{bjsPrimeSeven\_\allowbreak lockB\_\allowbreak fasttrack150\_\allowbreak of\_\allowbreak cube\_\allowbreak bridge\_\allowbreak v248}), and \texttt{Tilted\allowbreak Stage74\allowbreak Cube\allowbreak Bridge\allowbreak V248} certifying the stage caps and sharp $5/4$ uniform $\theta = 7/4$ cap for $z \ge 241$, $D \ge z^2$ (\texttt{--trust=0} verified). \texttt{Master\allowbreak Manuscript\allowbreak Complete\allowbreak V248.lean} bundles five core sieve and support-contraction inputs---including the $\theta = 3/2$ and $\theta = 7/4$ support caps, the $u \le 10$ sieve bounds, the fixed-$\varepsilon$ Lock~B row $(\varepsilon = \frac{7}{25{,}000}, C_2 = 150)$ for all $D, z$, and the finite-range table (all $509/509$ release-graph modules incrementally replayed under \texttt{Lean~4.19.0} over the frozen baseline \texttt{.olean} cache and verified across $15/15$ \texttt{--trust=0} declarations in \texttt{Audit\allowbreak Master\allowbreak Manuscript\allowbreak Complete\allowbreak V248.lean} using strictly \texttt{[propext, Classical.choice, Quot.sound]}), while the multi-rung schedules and final numerical constants are proved in Section~\ref{sec:analytic} and verified by \path{audit_analytic_constants.py}---parameterized explicitly by two hypotheses: \texttt{CanonicalHarmonicCubeBridge} ($|\sum_{p \le t} p^{-1} - \log\log t - M| \le \frac{3}{4}(\log t)^{-3}$ for $t \ge 4.6\times 10^7$, implied by Dusart \cite[Theorem~5.6]{Dus18}, which gives $|\sum_{p \le t} p^{-1} - \log\log t - B_1| \le 0.2(\log t)^{-3}$ for all $t \ge 2{,}278{,}383$) and \texttt{FiniteProofDAG} ($89{,}515$ nodes, $868$ roots, independently replayed via \path{check_certificate.py}) with zero \texttt{sorry}, \texttt{native\_decide}, or custom Lean axioms).
+\end{enumerate}
+
+\paragraph{Data and code availability.}
+The standalone zero-float Python~3 verification suite (\path{verify_all.py}, \path{check_certificate.py}, \path{audit_analytic_constants.py}), the $89{,}515$-node proof-DAG certificate (\path{certificates/upper_bounds_1_to_434.json}), and the \path{SHA256SUMS.txt} manifest are included in the \texttt{anc/} directory of the arXiv source distribution and archived under a Creative Commons Attribution~4.0 International (CC~BY~4.0) license on Zenodo (\href{https://doi.org/10.5281/zenodo.24376184}{\texttt{doi:10.5281/\allowbreak zenodo.24376184}}, together with the full Lean~4.19.0 source archive \texttt{Jacobsthal\_\allowbreak Lean419\_\allowbreak V248\_\allowbreak SourceRepo.zip}).
+
+\paragraph{Disclosure of AI assistance.}
+Large language models---OpenAI's ChatGPT (GPT-6 Astra), Google's Gemini (Carbon), and Anthropic's Claude (Fable~5.2)---were used to assist with literature cross-checks, proof exploration, Lean~4 formalization, verification scripting, and manuscript editing; in accordance with arXiv policy, no AI system is listed as an author. All mathematical claims, derivations, code, and references were independently reviewed and verified by the author, who takes sole responsibility for the contents of this paper.
+
+
+{\small\begin{thebibliography}{99}\raggedright\setlength{\itemsep}{0.5pt plus 0.4pt}\setlength{\parsep}{0pt}\setlength{\parskip}{0pt}
+
+\bibitem{Alp26}
+L.~Alp\"oge,
+\emph{The Riemann Hypothesis is the classic problem in number theory} (announcement note and Lean~4 formalization of RH and Dirichlet GRH, Nov.~20, 2026),
+\href{https://alpo.ge/remark.pdf}{alpo.ge/remark.pdf}; independent kernel verification files by A.~Sutherland at \url{https://math.mit.edu/~drew/grh/} and Lean/Mathlib community certification (Nov.~21, 2026) at \href{https://leanprover-community.github.io/blog/posts/riemann-hypothesis/}{leanprover-community.github.io}.
+
+\bibitem{Axl19}
+C.~Axler,
+\emph{New estimates for the $n$th prime number},
+J.\ Th\'eor.\ Nombres Bordeaux \textbf{31} (2019), no.~2, 293--311,
+\href{https://arxiv.org/pdf/1706.03651}{arXiv:1706.03651v2}.
+
+\bibitem{BRU24}
+G.~Baldi, R.~Richard, and E.~Ullmo,
+\emph{Manin--Mumford in arithmetic pencils},
+preprint (2024), \href{https://arxiv.org/html/2105.12027v2}{arXiv:2105.12027v2}.
+
+\bibitem{BJS25}
+M.~Bordignon, D.~R.~Johnston, and V.~Starichkova,
+\emph{An explicit version of Chen's theorem and the linear sieve},
+Int.\ J.\ Number Theory \textbf{21} (2025), no.~10, 2497--2572,
+\href{https://www.worldscientific.com/doi/abs/10.1142/S1793042125501192}{doi:10.1142/S1793042125501192} (\href{https://arxiv.org/html/2207.09452v6}{arXiv:2207.09452v6}; cf.\ \href{https://arxiv.org/html/2207.09452v4}{v4}).
+
+\bibitem{BFKNW26}
+S.~Broadbent, A.~Fiori, H.~Kadiri, N.~Ng, and K.~Wilk,
+\emph{Bounds for Mertens sums},
+preprint (2026), \href{https://arxiv.org/abs/2608.01498}{arXiv:2608.01498}.
+
+\bibitem{Cam26}
+P.~J.~Campbell,
+\emph{On the existence of integers with at most $3$ prime factors between every pair of consecutive squares},
+preprint (2026), \href{https://arxiv.org/pdf/2603.10356}{arXiv:2603.10356v2}; see also \emph{A sharper explicit result for the sum of two almost primes}, preprint (2026), \href{https://arxiv.org/abs/2608.09488}{arXiv:2608.09488}.
+
+\bibitem{CE26}
+L.~Carroll and M.~Elder,
+\emph{Testing epimorphism onto the bicyclic monoid is $\mathsf{NP}$-complete},
+preprint (2026), \href{https://arxiv.org/abs/2610.08198}{arXiv:2610.08198v2}.
+
+\bibitem{CS26}
+M.~Chamberland and A.~Straub,
+\emph{Weakening the Legendre conjecture},
+Amer.\ Math.\ Monthly \textbf{133} (2026), no.~9, 855--866,
+\href{https://www.tandfonline.com/doi/pdf/10.1080/00029890.2026.2694309}{doi:10.1080/00029890.2026.2694309} (\href{https://arxiv.org/abs/2602.22502}{arXiv:2602.22502}).
+
+\bibitem{CW13}
+F.~Costello and P.~Watts,
+\emph{A short note on Jacobsthal's function},
+preprint (2013), \href{https://arxiv.org/abs/1306.1064}{arXiv:1306.1064}.
+
+\bibitem{CW15}
+F.~Costello and P.~Watts,
+\emph{An upper bound on Jacobsthal's function},
+Math.\ Comp.\ \textbf{84} (2015), no.~293, 1389--1399,
+\href{https://arxiv.org/abs/1208.5342}{arXiv:1208.5342}.
+
+\bibitem{DJ25}
+A.~W.~Dudek and D.~R.~Johnston,
+\emph{Almost primes between all squares},
+J.\ Number Theory \textbf{278} (2026), 726--745,
+\href{https://arxiv.org/pdf/2501.18048}{arXiv:2501.18048}.
+
+\bibitem{Dus18}
+P.~Dusart, \emph{Explicit estimates of some functions over primes},
+Ramanujan J.\ \textbf{45} (2018), no.~1, 227--251,
+\href{https://doi.org/10.1007/s11139-016-9839-4}{doi:10.1007/s11139-016-9839-4}.
+
+\bibitem{Els20}
+C.~Elsholtz,
+\emph{Unconditional prime-representing functions, following Mills},
+Amer.\ Math.\ Monthly \textbf{127} (2020), no.~7, 639--642,
+\href{https://arxiv.org/abs/2004.01285}{arXiv:2004.01285}.
+
+\bibitem{Erd62}
+P.~Erd\H{o}s,
+\emph{On the integers relatively prime to $n$ and on a number-theoretic function considered by Jacobsthal},
+Math.\ Scand.\ \textbf{10} (1962), 163--170.
+
+\bibitem{FJ26}
+A.~Fiori and M.~Jaskari,
+\emph{Explicit bounds for the prime number theorem},
+preprint (2026), \href{https://arxiv.org/abs/2609.23222}{arXiv:2609.23222v2}.
+
+\bibitem{FKS23}
+A.~Fiori, H.~Kadiri, and J.~Swidinsky,
+\emph{Sharper bounds for the error term in the prime number theorem},
+Res.\ Number Theory \textbf{9} (2023), no.~3, art.~63,
+\href{https://arxiv.org/pdf/2206.12557}{arXiv:2206.12557v2}.
+
+\bibitem{HS11}
+L.~Hajdu and N.~Saradha,
+\emph{On a problem of Recaman and its generalization},
+J.\ Number Theory \textbf{131} (2011), no.~1, 18--24.
+
+\bibitem{HS12}
+L.~Hajdu and N.~Saradha,
+\emph{Disproof of a conjecture of Jacobsthal},
+Math.\ Comp.\ \textbf{81} (2012), no.~280, 2461--2471,
+\href{https://math.unideb.hu/sites/default/files/inline-files/jacobsrevsaradha.pdf}{author preprint}.
+
+\bibitem{HR74}
+H.~Halberstam and H.-E.~Richert,
+\emph{Sieve Methods},
+London Mathematical Society Monographs, vol.~4, Academic Press, London, 1974.
+
+\bibitem{Iwa71}
+H.~Iwaniec,
+\emph{On the error term in the linear sieve},
+Acta Arith.\ \textbf{19} (1971), 1--30,
+\href{https://matwbn.icm.edu.pl/ksiazki/aa/aa19/aa1911.pdf}{EuDML / ICM PDF}.
+
+\bibitem{Iwa78}
+H.~Iwaniec,
+\emph{On the problem of Jacobsthal},
+Demonstratio Math.\ \textbf{11} (1978), no.~1, 225--231,
+\href{https://www.researchgate.net/publication/247044626_On_the_problem_of_Jacobsthal}{ResearchGate scan}.
+
+\bibitem{Joh26}
+D.~R.~Johnston,
+\emph{An effective Bombieri--Vinogradov error term for sifting problems},
+preprint (2026), \href{https://arxiv.org/html/2510.10853v3}{arXiv:2510.10853v3}.
+
+\bibitem{JSTW26}
+D.~R.~Johnston, J.~P.~Sorenson, S.~N.~Thomas, and J.~E.~Webster,
+\emph{Primes and almost primes between cubes},
+preprint (2026), \href{https://arxiv.org/abs/2601.15564}{arXiv:2601.15564v2}.
+
+\bibitem{Kan67}
+H.-J.~Kanold,
+\emph{\"Uber eine zahlentheoretische Funktion von Jacobsthal},
+Math.\ Ann.\ \textbf{170} (1967), 314--326.
+
+\bibitem{LZZ26}
+R.~F.~Lu, A.~Zaman, and H.~Zhao,
+\emph{Numerical computations concerning Landau--Siegel zeros},
+preprint (2026), \href{https://arxiv.org/html/2602.03626v2}{arXiv:2602.03626v2}.
+
+\bibitem{OEIS}
+OEIS Foundation Inc.,
+\emph{Sequence A048670: Jacobsthal's function $j(P_n)$ for primorials},
+The On-Line Encyclopedia of Integer Sequences, \href{https://oeis.org/A048670}{https://oeis.org/A048670}.
+
+\bibitem{OAI26}
+OpenAI,
+\emph{A quadratic bound for Jacobsthal's function},
+OpenAI Math Release preprint no.~021 (dated Sept.~25, 2026; released Oct.~6, 2026, commit \texttt{adc7f124}),
+\href{https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/A-quadratic-bound-for-Jacobsthals-function-September-25-2026/paper.pdf}{paper.pdf}
+(\href{https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/lean/OAI/NumberTheory/Jacobsthal/Conclusions/IteratedLogBound.lean}{IteratedLogBound.lean}; audited in \cite{EPAD26}).
+
+\bibitem{PalIwa26}
+Palomar Registry,
+\emph{Iwaniec's linear sieve at the sifting limit and Jacobsthal's problem},
+Lean~4 formalization of \cite{Iwa71,Iwa78}, entry \texttt{PALOMAR-2026-10-22-000021~v1} (registered Oct.~22, 2026),
+\href{https://palomar-registry.org/subject?kind=msc&code=11N35}{palomar-registry.org (MSC~11N35)}.
+
+\bibitem{Pas14}
+G.~R.~Paseman,
+\emph{Updating an upper bound of Erik Westzynthius},
+preprint (2014), \href{https://arxiv.org/pdf/1311.5944}{arXiv:1311.5944v2}.
+
+\bibitem{RS62}
+J.~B.~Rosser and L.~Schoenfeld,
+\emph{Approximate formulas for some functions of prime numbers},
+Illinois J.\ Math.\ \textbf{6} (1962), no.~1, 64--94,
+\href{https://projecteuclid.org/journals/illinois-journal-of-mathematics/volume-6/issue-1/Approximate-formulas-for-some-functions-of-prime-numbers/10.1215/ijm/1255631807.full}{Project Euclid}.
+
+\bibitem{SW25}
+J.~Sorenson and J.~Webster,
+\emph{An algorithm and computation to verify Legendre's conjecture up to $7 \cdot 10^{13}$},
+Res.\ Number Theory \textbf{11} (2025), no.~1, art.~4,
+\href{https://doi.org/10.1007/s40993-024-00589-4}{doi:10.1007/s40993-024-00589-4}.
+
+\bibitem{Ste77}
+H.~Stevens,
+\emph{On Jacobsthal's $g(n)$-function},
+Math.\ Ann.\ \textbf{226} (1977), 95--97.
+
+\bibitem{Tao26}
+T.~Tao,
+\emph{An experimental AI math challenge: using tenth discriminant bounds to explore arguments ruling out Siegel zeroes},
+What's New (Oct.~20, 2026), \href{https://terrytao.wordpress.com/2026/10/20/an-experimental-ai-math-challenge-using-tenth-discriminant-bounds-to-explore-arguments-ruling-out-siegel-zeroes/}{terrytao.wordpress.com}.
+
+\bibitem{Vau77}
+R.~C.~Vaughan,
+\emph{On the order of magnitude of Jacobsthal's function},
+Proc.\ Edinburgh Math.\ Soc.\ (2) \textbf{20} (1976/77), no.~4, 329--331,
+\href{https://www.cambridge.org/core/journals/proceedings-of-the-edinburgh-mathematical-society/article/on-the-order-of-magnitude-of-jacobsthals-function/BD6EBCDD8B8B3EDDF3AF69085DCD8F26}{Cambridge Core}.
+
+\bibitem{Vis25}
+M.~Visser,
+\emph{The $n$-th prime exponentially},
+Mathematics \textbf{13} (2025), 1844,
+\href{https://arxiv.org/abs/2504.14458}{arXiv:2504.14458}.
+
+\bibitem{Wee26}
+A.~Weeks,
+\emph{Computing Jacobsthal's Function on Primorials: Exact Values and Constructive Bounds},
+preprint (Oct.--Nov.\ 2026, extended through \texttt{H74.zip}--\texttt{H76.zip}), \href{https://hexagonmath.org/2610.00660v1}{hexagonmath:2610.00660v1}; code archive at \href{https://github.com/albenweeks/JacobsthalFunction/releases/tag/v1.0-paper}{GitHub v1.0-paper}.
+
+\bibitem{Wee26b}
+A.~Weeks,
+\emph{Odd Squarefree Semiprimes Between Consecutive Sub-Cubic Powers and Three-Almost-Primes in Both Oppermann Half-Intervals},
+Zenodo preprint v2 (\href{https://doi.org/10.5281/zenodo.24376075}{\texttt{doi:10.5281/\allowbreak zenodo.24376075}}; v1 at \href{https://doi.org/10.5281/zenodo.24234122}{\texttt{doi:10.5281/\allowbreak zenodo.24234122}}) and Lean~4.19.0 Pass~152 archive (Nov.\ 2026; $\beta_\sharp = 9/4$ upgrade).
+
+\bibitem{Wee26c}
+A.~Weeks,
+\emph{The Sharp Global Brun--Titchmarsh Constant and Explicit Wheeled Short-Interval Prime Bounds},
+Zenodo preprint v2 (\href{https://doi.org/10.5281/zenodo.24376490}{\texttt{doi:10.5281/\allowbreak zenodo.24376490}}; v1 at \href{https://doi.org/10.5281/zenodo.24285322}{\texttt{doi:10.5281/\allowbreak zenodo.24285322}}) and Lean~4.19.0 Pass~49 / \texttt{SiblingExports47} archive (Nov.\ 2026).
+
+\bibitem{WeeBrun26}
+A.~Weeks,
+\emph{Explicit Modulo-$6$ Parseval Large-Sieve Bounds for Twin Primes and Brun's Constant},
+Zenodo preprint (\texttt{V44}, \href{https://doi.org/10.5281/zenodo.24376138}{\texttt{doi:10.5281/\allowbreak zenodo.24376138}}) and Lean~4.19.0 Pass~115 archive (Nov.\ 2026).
+
+\bibitem{WeeTwin26}
+A.~Weeks,
+\emph{Explicit Polynomial and Rankin--Selberg Bounds for the Two-Residue and Twin Jacobsthal Functions},
+Zenodo preprint (\href{https://doi.org/10.5281/zenodo.24376219}{\texttt{doi:10.5281/\allowbreak zenodo.24376219}}) and Lean~4.19.0 Pass~126 archive (Nov.\ 2026).
+
+\bibitem{WeeZeta26}
+A.~Weeks,
+\emph{Euler-Cell Continuation, Reflected Zero Bounds, and Explicit Prime-Distribution Estimates for $\zeta(s)$},
+Zenodo preprint (\texttt{v6}, \href{https://doi.org/10.5281/zenodo.24376254}{\texttt{doi:10.5281/\allowbreak zenodo.24376254}}) and \texttt{EulerCell\allowbreak Core419} / \texttt{V5--V6Transfer} Lean~4.19.0 archive (Nov.\ 2026).
+
+\bibitem{Wei26}
+A.~Weingartner,
+\emph{Explicit bounds for Dickman's function},
+preprint (2026), \href{https://arxiv.org/abs/2606.07785}{arXiv:2606.07785}; and \emph{Explicit bounds for Buchstab's function}, preprint (2026), \href{https://arxiv.org/abs/2607.21883}{arXiv:2607.21883}.
+
+\bibitem{EPAD26}
+P.~White,
+\emph{Erd\H{o}s \#970: Jacobsthal's question answered --- OpenAI's proof that $h(k) \ll k^2/(\log\log k)^2$},
+Erd\H{o}s Problem a Day referee audit and Lean~4 kernel replay (Oct.~23--26, 2026),
+\href{https://erdosproblemaday.com/day/970-openai-jacobsthal-quadratic-refereed}{erdosproblemaday.com/day/970-openai-jacobsthal-quadratic-refereed}.
+
+\bibitem{Zil19}
+M.~Ziller,
+\emph{New computational results on a conjecture of Jacobsthal},
+preprint (2019), \href{https://arxiv.org/html/1903.11973v2}{arXiv:1903.11973v2}.
+
+\bibitem{ZM17}
+M.~Ziller and J.~F.~Morack,
+\emph{Algorithmic concepts for the computation of Jacobsthal's function},
+preprint (2017), \href{https://arxiv.org/html/1611.03310v2}{arXiv:1611.03310v2}; see also M.~Ziller, \href{https://arxiv.org/pdf/2007.01808}{arXiv:2007.01808} (2020).
+
+\end{thebibliography}}
+
+\end{document}
