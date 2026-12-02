@@ -1,0 +1,571 @@
+\documentclass[11pt]{article}
+\usepackage{iftex}
+\ifPDFTeX
+  \pdfoutput=1
+\fi
+\ifLuaTeX
+\else
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\fi
+\usepackage{lmodern}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,array}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{microtype}
+\definecolor{primary}{RGB}{22,68,148}
+\usepackage[
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary,
+  bookmarksnumbered=true,
+  bookmarksopen=true,
+  pdftitle={Explicit Wheeled Brun-Titchmarsh Inequalities and Sharp All-Interval Shift Constants},
+  pdfauthor={Alben Weeks}
+]{hyperref}
+
+\setlength{\parskip}{6pt plus 2pt minus 1pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2.5em}
+
+\pagestyle{fancy}
+\fancyhead{}
+\fancyfoot{}
+\fancyhead[L]{\small\scshape Explicit Wheeled Brun--Titchmarsh Inequalities}
+\fancyhead[R]{\small\scshape A.\ Weeks}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{14pt}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Ups}{\Upsilon}
+\newcommand{\rhoreal}{\rho_{\mathrm{real}}}
+\newcommand{\Ceff}{C_{\mathrm{eff}}}
+\newcommand{\Casymp}{C_{\mathrm{asymp}}}
+\newcommand{\xistar}{\xi_1^*}
+\newcommand{\xitwin}{\xi_{\mathrm{twin}}^*}
+
+\title{\textbf{Explicit Wheeled Brun--Titchmarsh Inequalities and\\Sharp All-Interval Shift Constants}}
+\author{Alben Weeks\\\small\texttt{weeks.alben@gmail.com}}
+\date{November 2026}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+For $y \ge y_0$ with $y_0$ ineffective, Selberg proved $\pi(x+y) - \pi(x) \le \frac{2y}{\log y + 2.81}$ and Ramar\'e and Schlage-Puchta (2008) established $\pi(x+y) - \pi(x) \le \frac{2y}{\log y + 3.53}$. For explicit bounds valid across all $x > 0, y > 1$, Montgomery and Vaughan (1973) proved $\pi(x+y) - \pi(x) \le \frac{2y}{\log y}$, and Yamada (2023) obtained $\pi(x+y) - \pi(x) < \frac{2y}{\log y + 0.8601}$ (approaching $+0.9912$ as $y \to \infty$). Here we establish an explicit bound valid for every $x \ge 0$ and $y > 1$ rather than a larger ineffective asymptotic constant. Sifting $(x, x+y] \cap \mathbb{Z}$ as a single coprime sequence modulo $W_0$ in Selberg's $\Lambda^2$ sieve avoids the $-\log W_0$ progression-splitting loss; combined with $\sum_{d \le W,\, (d, W_0)=1} |\lambda_d| = \Upsilon_{W_0}(W)/J_{W_0}(W)$, $|\Upsilon_{210}(W) - \frac{756}{325\pi^2}W| \le 1.1949\sqrt{W}$, $|J_{210}(W) - \frac{8}{35}(\log W + \eta_{210})| \le 3.5294/\sqrt{W}$, and $2^s$ M\"obius deletion from $Q_6 = 30{,}030$, it yields $\pi(x+y) - \pi(x) < \frac{2y}{\log y + 2.4225} < \frac{2y}{\log y + 2.42}$ for all $x \ge 0, y > 50$. Over all $256$ squarefree divisors of $Q_8 = 9{,}699{,}690$, $W_0 = 30{,}030$ uniquely maximizes the wheeled $\Lambda^2$ asymptotic shift at $2.4354684\dots$ and gives $+2.435468$ for all $x \in \mathbb{R}, y \ge 1.5\cdot 10^{14}$ ($+2.4354683$ for $y \ge 10^{16}$, $+2.439$ on $[4\cdot 10^{14}, 10^{48}]$, and $+2.4399$ on $[10^{16}, 10^{48}]$). Resolving $1 < y \le 50$ then yields the sharp all-interval constant $\xi_1^* = \frac{5}{2} - \log 5 = 0.8905620875\dots$ ($x \ge 0, y > 1$) and shifted-origin constants $\frac{8}{3} - 2\log 2$ ($x \ge 2$), $\xi_{\mathrm{twin}}^* = 2 - \log 2$ ($x \ge 3$), $+2.315$ ($x \ge 5, y > 12$), and $\frac{16}{3} - 4\log 2 > 2.560744$ ($x \ge 13, 13 < y \le 2{,}260$).
+\end{abstract}
+
+\smallskip\noindent{\small\textbf{2020 Mathematics Subject Classification:} Primary 11N36; Secondary 11N05, 11Y35, 68V20.\par
+\noindent\textbf{Keywords:} Brun--Titchmarsh inequality, Selberg sieve, wheel factorization, explicit prime bounds, formal verification.\par}
+
+\section{Introduction, Literature Landscape, and Main Results}
+
+For real $x \ge 0$ and $y > 1$, write $\pi(x, x+y) \coloneqq \pi(x+y) - \pi(x)$ (with $\pi(t) = 0$ for $t < 2$). Unlike initial-segment bounds on $[1, x]$---where zero-free regions and zero-density estimates give $\pi(x) = \operatorname{Li}(x) + O(x e^{-c\sqrt{\log x}})$ \cite{FJ26}, Siegel-zero barriers govern $L$-function progressions \cite{BJS25}, and Maynard \cite{May13} established $\pi(x; k, a) < \frac{2\operatorname{Li}(x)}{\varphi(k)}$ for $k_0 \le k \le x^{1/8}$---bounding $\pi(x+y) - \pi(x)$ uniformly across \emph{arbitrary} $x \to \infty$ rests on sieve methods and faces the Selberg parity barrier on the leading factor $2$. Measuring any upper bound $B(y) \ge \sup_{x \ge 0}\pi(x, x+y)$ through its effective denominator shift
+\begin{equation}\label{eq:ceff-def}
+\Ceff(y) \;\coloneqq\; \frac{2y}{B(y)} - \log y \qquad \Longleftrightarrow \qquad B(y) \;=\; \frac{2y}{\log y + \Ceff(y)},
+\end{equation}
+two distinct regimes appear in the literature (Table~\ref{tab:lit-comparison}):
+
+\emph{Ineffective asymptotic bounds ($y \ge y_0$, $y_0$ unspecified).} As summarized by Ramar\'e and Schlage-Puchta \cite[\S1]{RSP08}, Montgomery and Vaughan \cite{MV73} obtained $\Ceff(y) \ge \frac{5}{6}$ for large $y$, and Section~22 of Selberg's \emph{Lectures on Sieves} \cite{Sel91} established $\Ceff(y) \ge 2.81$ by pre-sifting a fixed modulus of small primes. Introducing the periodic coprime discrepancy envelopes $\theta_{\mathfrak{f}}^\pm(u)$ modulo $\mathfrak{f}$ (inspired by \cite[\S22]{Sel91}) together with Hilbertian \emph{local models} up to moduli $d \le y$ and linear-programming polynomial majorants for $\theta_{\mathfrak{f}}^*(v)$ (after degree-$200$ Bernstein approximations proved numerically insufficient), Ramar\'e and Schlage-Puchta \cite[Theorem~1.1, \S\S3--7]{RSP08} established the strongest known asymptotic shift, $\pi(x+y) - \pi(x) \le \frac{2y}{\log y + 3.53}$ ($x \ge 1, y \ge y_0$).
+
+\emph{Explicit all-$y$ bounds.} Montgomery and Vaughan \cite[Theorem~2]{MV73} proved $\Ceff(y) \ge 0$ for all $x > 0, y > 1$, and Preissmann \cite{Pre84} sharpened their denominator constant from $\frac{3}{2}$ to $1 + \frac{2}{3}\sqrt{6/5} \approx 1.31453$. Combining Preissmann's inequality with Alterman's explicit squarefree Mertens estimates \cite{Alt22}, Yamada \cite[Theorem~1]{Yam23} proved the sharpest explicit bound in the prior literature, $\pi(x+y) - \pi(x) < \frac{2y}{\log y + 0.8601}$ for all $x > 0, y > 1$, approaching $2\eta_1 - \log(16/3) = +0.991188\dots$ as $y \to \infty$, where $\eta_1 \coloneqq \gamma + \sum_p \frac{\log p}{p(p-1)} = 1.3325822757\dots$ (and Ramar\'e's Parseval large sieve \cite{Ram26a,Ram26b} yields asymptotic shift $+1.7518$ under a $255$-bin Fourier majorant \cite{WeeTwinBrun26}).
+
+\begin{table}[!htb]
+\centering
+\caption{Comparison of unconditional upper bounds of the form $\pi(x+y) - \pi(x) \le \frac{2y}{\log y + C}$ across short intervals.}
+\label{tab:lit-comparison}
+\small\setlength{\tabcolsep}{3.2pt}
+\begin{tabularx}{\textwidth}{@{}ll>{\raggedright\arraybackslash}Xll@{}}
+\toprule
+Reference & Domain & Method & Global $C$ & Asymp.\ $C$ \\
+\midrule
+Montgomery--Vaughan (1973) \cite{MV73} & $x > 0,\; y > 1$ & Weighted Hilbert large sieve & $0$ & $5/6 \approx 0.8333^*$ \\
+Selberg (1991) \cite[\S22]{Sel91} & $x \ge 1,\; y \ge y_0$ & Small-prime pre-sifting $+$ Selberg sieve & (ineff.) & $2.81^*$ \\
+Ramar\'e--Schlage-Puchta (2008) \cite{RSP08} & $x \ge 1,\; y \ge y_0$ & Periodic $\theta_{\mathfrak{f}}^\pm$, local models $+$ LP majorant & (ineff.) & $3.53^*$ \\
+Yamada (2023) \cite{Yam23} & $x > 0,\; y > 1$ & Preissmann large sieve $+$ Alterman $H_1(z)$ & $0.8601$ & $0.9912$ \\
+\textbf{Theorem~\ref{thm:explicit-sieve}} & $x \ge 0,\; y > 50$ & Single-board $W_0$ Selberg $+$ $Q_6$ deletion & $\mathbf{2.4225}$ & $\mathbf{2.4355}^\dagger$ [$2.4279$] \\
+\textbf{Theorem~\ref{thm:global-sharp}(1)} & $x \ge 0,\; y > 1$ & Theorem~\ref{thm:explicit-sieve} $+$ $U_{30030}(\lceil y \rceil)$ on $(1, 50]$ & $\mathbf{0.89056\dots}$ \textbf{(sharp)} & $2.4355^\dagger$ \\
+\textbf{Theorem~\ref{thm:global-sharp}(2)} & $x \ge 3,\; y > 1$ & First-prime pinning $+$ twin-cluster audit & $\mathbf{1.30685\dots}$ \textbf{(sharp)} & $2.4355^\dagger$ \\
+\bottomrule
+\end{tabularx}
+\par\smallskip\footnotesize\raggedright
+$^*$Valid only for $y \ge y_0$ with $y_0$ unspecified (see \cite[\S1]{RSP08} for \cite{MV73,Sel91}).\quad $^\dagger$At the unique $256$-wheel optimum $W_0 = 30{,}030 \mid Q_8$ ($\Casymp(30{,}030) \in (2.435468392, 2.435468450)$, giving $+2.435468$ for all $x \in \mathbb{R}, y \ge 1.5\cdot 10^{14}$, $+2.4354683$ for $y \ge 10^{16}$, $+2.439$ on $[4\cdot 10^{14}, 10^{48}]$, and $+2.4399$ on $[10^{16}, 10^{48}]$; $W_0 = 210$ attains $\Casymp(210) = 2.427905\dots$).
+\end{table}
+
+\paragraph{Scope and relation to local models.}
+Because classical $\Lambda^2$ sifting truncates divisor support at $W \le \sqrt{y}$ and bounds each lattice remainder uniformly by the scalar periodic discrepancy $\rhoreal(W_0)$ rather than carrying Hilbertian local-model bilinear forms up to level $y$ \cite{Sel91,RSP08}, its asymptotic shift peaks at $\Casymp(30{,}030) = 2.4354684\dots$, strictly below Selberg's $2.81$ and Ramar\'e--Schlage-Puchta's $3.53$. Conversely, every term in the single-board $\Lambda^2$ remainder admits closed-form, contour-free $\sqrt{W}$ envelopes without numerical linear-programming majorants. Within explicit methods, sifting $\mathcal{A}_{W_0}(x,y) = \{n \in (x, x+y] \cap \mathbb{Z} : \gcd(n, W_0) = 1\}$ as \emph{one combined sequence} (in the spirit of Selberg's small-prime pre-sifting \cite[\S22]{Sel91} and Ramar\'e--Schlage-Puchta's $\theta_{\mathfrak{f}}^\pm$ and local models \cite[\S\S3--4]{RSP08}) divides $\frac{\varphi(W_0)}{W_0}y$ by $J_{W_0}(W) \sim \frac{\varphi(W_0)}{W_0}(\log W + \eta_{W_0})$, canceling $\frac{\varphi(W_0)}{W_0}$ without shrinking $y$ to $y/W_0$; by contrast, splitting $(x, x+y]$ into $\varphi(W_0)$ separate progressions modulo $W_0$ loses $-\log W_0$ against $+2\sum_{p \mid W_0}\frac{\log p}{p}$, a net penalty of $\frac{2-p}{p}\log p < 0$ at every odd prime $p \mid W_0$.
+
+\subsection{Statement of Main Theorems and Corollaries}
+
+\begin{theorem}[Explicit Wheeled Short-Interval Prime Bounds for $y > 50$ and Long Intervals]\label{thm:explicit-sieve}
+Let $x \ge 0$ and $y > 50$ be real numbers.
+\begin{enumerate}
+\item \emph{(Uniform $y > 50$ inequality)} Across all real $x \ge 0$ and $y > 50$,
+\begin{equation}\label{eq:y50-bound}
+\pi(x + y) - \pi(x) \;<\; \frac{2y}{\log y + 2.4225} \;<\; \frac{2y}{\log y + 2.42}.
+\end{equation}
+On the initial segment $50 < y \le 2{,}672$, the exact prime-cluster envelope already satisfies $\Ceff(y) > 2.43692 > 2.435468$, with $\inf_{x \ge 0,\, 50 < y \le 2500} S(x, y) = \frac{102}{16} - \log 51 = 2.44317\dots$ attained as $(x, y) \to (2^-, 51^+)$ at $\{2, 3, \dots, 53\}$, where $S(x, y) \coloneqq \frac{2y}{\max(1, \pi(x+y)-\pi(x))} - \log y$.
+\item \emph{(Asymptotic wheel optimum and explicit long-interval bounds)} For every integer $W_0 \ge 1$ as $y \to \infty$, $\sup_{x \ge 0}(\pi(x+y) - \pi(x)) \le \frac{2y}{\log y + \Casymp(W_0) - o_{W_0}(1)}$ with $\Casymp(W_0) = 2\eta_{W_0} - \log(2 B_{W_0}) - 1$ (Table~\ref{tab:wheel-constants}). Among all $2^8 = 256$ squarefree moduli $W_0 \mid Q_8 = \prod_{p \le 19} p = 9{,}699{,}690$, the primorial $W_0 = Q_6 = 30{,}030$ uniquely maximizes $\Casymp(W_0)$, with $\Casymp(30{,}030) \in (2.435468392068,\allowbreak 2.435468449289)$ exceeding the runner-up $\Casymp(210) \in (2.427905298964,\allowbreak 2.427905356179)$ by $> 0.007563$. Applying single-board $W_0 = 30{,}030$ sifting directly yields, for all real $x \in \mathbb{R}$ and $y \ge 1.5 \times 10^{14}$,
+\begin{equation}\label{eq:y16-bound}
+\pi(x + y) - \pi(x) \;<\; \frac{2y}{\log y + 2.435468},
+\end{equation}
+sharpening to $< \frac{2y}{\log y + 2.4354683}$ for all $y \ge 10^{16}$, alongside the finite-height bounds $< \frac{2y}{\log y + 2.439}$ across $4 \times 10^{14} \le y \le 10^{48}$ and $< \frac{2y}{\log y + 2.4399}$ across $10^{16} \le y \le 10^{48}$ (where the positive finite-$y$ algebra term $+\frac{1}{2(\log W + a) + 1}$ lifts $\Ceff(y)$ strictly above $\Casymp(30{,}030)$ before relaxing to $\Casymp(30{,}030)$ from above as $y \to \infty$).
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Sharp All-Interval and Origin-Shifted Thresholds Across $y > 1$]\label{thm:global-sharp}
+Combining Theorem~\ref{thm:explicit-sieve} on $y > 50$ with exact periodic wheel and prime-cluster analysis on $1 < y \le 50$ yields:
+\begin{enumerate}
+\item \emph{(Sharp all-interval constant and quantitative stability)} For all real $x \ge 0$ and $y > 1$,
+\begin{equation}\label{eq:global-sharp}
+\pi(x + y) - \pi(x) \;<\; \frac{2y}{\log y + \xistar},
+\qquad
+\xistar \;\coloneqq\; \frac{5}{2} - \log 5 \;=\; 0.8905620875\dots,
+\end{equation}
+with $\inf_{x \ge 0,\, y > 1} S(x, y) = \xistar$ attained uniquely as $(x, y) \to (2^-, 5^+)$ at $\{2, 3, 5, 7\}$: every $(x, y)$ with $x \ge 0, y > 1$, and $S(x, y) < \frac{9}{10} = 0.9$ satisfies $(x, x+y] \cap \mathbb{P} = \{2, 3, 5, 7\}$ and $0 < 2 - x \le y - 5 \le \frac{10}{3}\bigl(S(x, y) - \xistar\bigr)$ (in particular $x > 1.968$).
+\item \emph{(Shifted origins and parity-free $13$-rough pinch)} For $x \ge 2, y > 1$, $\inf_{x \ge 2,\, y > 1} S(x, y) = \frac{8}{3} - 2\log 2 = 1.2803723055\dots$ at $\{3, 5, 7\}$. For all $x \ge 3$ and $y > 1$,
+\begin{equation}\label{eq:twin-sharp}
+\pi(x + y) - \pi(x) \;<\; \frac{2y}{\log y + \xitwin},
+\qquad
+\xitwin \;\coloneqq\; 2 - \log 2 \;=\; 1.3068528194\dots,
+\end{equation}
+with $\inf_{x \ge 3,\, y > 1} S(x, y) = \xitwin$, and every $(x, y)$ with $x \ge 3, y > 1$, and $S(x, y) \le 1.31$ satisfies $(x, x+y] \cap \mathbb{P} = \{p, p+2\}$ for a twin-prime pair with $0 < p - x \le y - 2 \le 2(S(x,y) - \xitwin)$ and $0 \le x + y - (p+2) \le 2(S(x,y) - \xitwin)$. For $x \ge 5, y > 12$, the shift improves to $+2.315$ across all lengths ($x_0 \ge 5$ necessary and sufficient via $\{5,7,11,13,17,19\}$). For $x \ge 13$, parity-free $Q_6$ pinning gives $\pi(x+y)-\pi(x) \le U_{30030}(\lceil y \rceil) < \frac{y}{\log y}$ across real $1 < y \le 8$ and at an integer $k \ge 2$ if and only if
+\[
+k \;\in\; \{2, \dots, 20\} \cup \{22, \dots, 32\} \cup \{36, 41, 42, 46, 47, 48\},
+\]
+gives $U_{30030}(\lceil y \rceil) < \frac{3}{2}\,\frac{y}{\log y}$ across real $1 < y \le 2{,}254$ and integer $2 \le y \le 2{,}264$ (sharp right after $2{,}254$ and at $2{,}265$), and yields $\inf_{x \ge 13,\, 13 < y \le 2260} S(x, y) = \frac{16}{3} - 4\log 2 = 2.5607446\dots > 2.560744$ (attained at $\{97, 101, 103, 107, 109, 113\}$ as $y \to 16^+$).
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Twin-prime isolation gap at large origins]\label{rem:twin-gap}
+Because Theorem~\ref{thm:global-sharp}(2) forces every non-twin prime configuration on $x \ge 3, y > 1$ to satisfy $S(x, y) > 1.31$, any threshold $x_0 \ge 3$ satisfies $\inf_{x \ge x_0,\, y > 1} S(x, y) = \xitwin$ if a twin-prime pair has $p > x_0$ and $\inf_{x \ge x_0,\, y > 1} S(x, y) \ge 1.31$ otherwise; thus $\lim_{x_0 \to \infty}\inf_{x \ge x_0,\, y > 1} S(x, y)$ equals $\xitwin$ if infinitely many twin primes exist and is at least $1.31$ otherwise.
+\end{remark}
+
+\begin{corollary}[Power Intervals, Factorial-Offset Deserts, and Unsmoothing]\label{cor:applications}
+Theorems~\ref{thm:explicit-sieve} and~\ref{thm:global-sharp} and Lemma~\ref{lem:wheel-envelope} yield the following unconditional consequences:
+\begin{enumerate}
+\item \emph{(Oppermann, Legendre, cubic, and sub-cubic intervals)} Because $n(n+1)$ is composite for $n \ge 2$ and open integer intervals $(a, a+L+1)$ agree on primes with $(a, a+L]$, applying Theorems~\ref{thm:explicit-sieve} and~\ref{thm:global-sharp} at exact lengths $n$, $2n$, and $3n(n+1)$ gives $\pi(I_n^\pm) < \frac{2n}{\log n + 2.4225}$ for $n \ge 51$ ($< \frac{2n}{\log n + 2.435468}$ for $n \ge 1.5\cdot 10^{14}$, $+2.4399$ on $[10^{16}, 10^{48}]$, $< \frac{2n}{\log n + 2.315}$ for $n \ge 13$, and $< \frac{2n}{\log n + \xitwin}$ for all $n \ge 2$) on both Oppermann half-intervals $I_n^- = (n^2, n(n+1))$ and $I_n^+ = (n(n+1), (n+1)^2)$, $\pi((n^2, (n+1)^2)) < \frac{4n}{\log(2n) + 2.4225} < \frac{4n}{\log n + 3.11564}$ for $n \ge 26$ ($+2.435468$ inside $\log(2n)$ for $2n \ge 1.5\cdot 10^{14}$, improving $+1.5532$ from \cite{Yam23} alongside \cite{DJ25,Cam26}), $\pi((n^3, (n+1)^3)) < \frac{6n(n+1)}{\log(3n(n+1)) + 2.4225} < \frac{6n(n+1)}{2\log n + 3.52111}$ for $n \ge 4$ ($+2.435468$ when $3n(n+1) \ge 1.5\cdot 10^{14}$), and $\pi((x, x + x^\theta]) < \frac{2 x^\theta}{\theta\log x + 2.4225}$ for $0 < \theta < 1$, $x^\theta > 50$ ($+2.435468$ when $x^\theta \ge 1.5\cdot 10^{14}$).
+\item \emph{(Factorial-offset intervals)} Beyond the prime-free desert $(n! + 1, n! + n]$, for every integer $n \ge 2$, real $y > 0$, and primorial $Q_r$ with $p_r \le n$, every prime in $(n! + 1, n! + 1 + y]$ exceeds $n! + 1 > n \ge p_r$; hence $\pi(n! + 1 + y) - \pi(n! + 1) \le U_{Q_r}(\lceil y \rceil)$ holds with zero small-prime exceptions, and the small-prime filter in~\eqref{eq:prime-selberg} vanishes whenever $W \le n$.
+\item \emph{(Buchstab quotient sifting and prime/harmonic unsmoothing)} On prime-deleted sub-intervals $(x/p, (x+h)/p]$ with $h/p > 50$, \eqref{eq:y50-bound}--\eqref{eq:y16-bound} supply denominator $\log(h/p) + 2.4225$ ($+2.435468$ when $h/p \ge 1.5\cdot 10^{14}$, $+2.4399$ on $[10^{16}, 10^{48}]$) inside upper Buchstab decompositions (used in companion almost-prime and twin-sieve estimates \cite{WeeSub26,WeeTwinBrun26}), and imply $\sum_{x < p \le x+h}(x + h - p) < \frac{2h^2}{\log h + 2.4225}$ ($< \frac{2h^2}{\log h + \xistar}$ for $h > 1$, $< \frac{2h^2}{\log h + \xitwin}$ for $x \ge 3, h > 1$) and $\sum_{x < p \le x+h} \frac{1}{p} < \frac{2h}{x(\log h + 2.4225)}$ for $x > 0, h > 50$ ($+2.435468$ when $h \ge 1.5\cdot 10^{14}$, with $(x, h) = (1, 51)$ refuting numerator $h^2$).
+\end{enumerate}
+\end{corollary}
+
+\begin{remark}[Extension to arithmetic and fixed-valuation progressions]\label{rem:ap-v2}
+For every modulus $k \ge 1$ and integer $a \in \mathbb{Z}$ (without requiring $\gcd(a, k) = 1$, thus including fixed-valuation progressions $d \parallel m$), sifting $\{n \in \mathbb{Z} : x < k n + a \le x + y,\; \gcd(k n + a, W_0(k)) = 1\}$ under $W_0(k) \coloneqq 210/\gcd(210, k)$ and $M(k) \coloneqq \operatorname{lcm}(k, 210)$ preserves single-board cancellation: for all $x, y \ge 0$ and $W \ge 7$, $\sup_{x > 0}(\pi(x+y; k, a) - \pi(x; k, a)) \le \frac{2y}{\varphi(k)(\log(y/k) + \Casymp^{\mathrm{prog}}(k) - o_k(1))}$ with $B(k) \coloneqq \rhoreal(W_0(k))\,\bigl(\frac{15}{\pi^2}\prod_{p \mid M(k)}(1+p^{-2})^{-1}\bigr)^2$ and $\Casymp^{\mathrm{prog}}(k) \coloneqq 2\eta_{M(k)} - \log(2 B(k)) - 1 \ge \Casymp(210) > 2.4279$, exceeding Yamada's $\xi_k$ \cite[Table~1]{Yam23} across all $k \ge 2$ (with equality $\Casymp^{\mathrm{prog}}(k) = \Casymp(210)$ if and only if $k = 2^m$).
+\end{remark}
+
+\section{Proof Architecture Across Interval Scales}
+
+Every inequality in Theorems~\ref{thm:explicit-sieve} and~\ref{thm:global-sharp} is proved without contour integration or zero-free regions by partitioning $(1, \infty)$ into three overlapping regimes (Table~\ref{tab:dag}):
+\begin{enumerate}
+\item \textbf{Asymptotic and Large-Scale Sieve Regime ($y \ge 5.83092 \times 10^{13}$):} Proposition~\ref{prop:upsilon-envelope} establishes explicit $\sqrt{W}$ error envelopes for $\Ups_M(W)$ and $J_M(W)$ across all seven wheels in Table~\ref{tab:wheel-constants}, together with $M = 2 \times 10^7$ enclosures of $\eta_M$ to width $\le 2.861 \times 10^{-8}$. Choosing $W = \sqrt{y/K_i}$ across five overlapping rational windows above $y = 5.83092 \times 10^{13}$ at $W_0 = 210$ and absorbing near-origin primes $0 \le x < W$ via Lemma~\ref{lem:origin-closure}(1)'s fourth-root bound $\pi(\lfloor W \rfloor) \le W$ gives $\Ceff(y) > 2.4225$, while evaluating the same window identity directly at the $256$-wheel optimum $W_0 = 30{,}030$ (Proposition~\ref{prop:wheel-peak}) yields $+2.435468$ for all $y \ge 1.5 \times 10^{14}$, $+2.4354683$ for $y \ge 10^{16}$, $+2.439$ on $[4\cdot 10^{14}, 10^{48}]$, and $+2.4399$ on $[10^{16}, 10^{48}]$.
+\item \textbf{Finite Log-Concave and Wheel-Deletion Bridge ($50 < y \le 5.83092 \times 10^{13}$):} Lemma~\ref{lem:cluster-audit}(3) covers $(50, 26{,}000]$ (and $(50, 30{,}000]$ in the companion rational audit) by combining exact prime-cluster envelopes $B^*(\lceil y \rceil)$ ($\Ceff(y) > 2.43692$ through $y = 2{,}672$) with iterated $2^s$ M\"obius deletion from $Q_6 = 30{,}030$ (Lemma~\ref{lem:wheel-envelope}(3)) and discrete $W \in \{52, 70\}$ Selberg splits. Lemma~\ref{lem:log-dp}(1) then bridges $[26{,}000, 5.83092 \times 10^{13}]$ with zero discretization gap via exact log-concavity $h_r''(t) < 0$ across $48$ folded modulo-$210$ sieve rungs up to $W = 3 \times 10^6$ with exact $+\pi(W)$ origin allowances (and up to $W = 5 \times 10^6$, $y \le 1.65 \times 10^{14}$ at $\Ceff \ge 2.4442$ in rational Python), completing Theorem~\ref{thm:explicit-sieve}(1).
+\item \textbf{Short-Length Pinning and Cluster Stability ($1 < y \le 50$, plus $x \ge 13$ to $2{,}264$):} Once Theorem~\ref{thm:explicit-sieve}(1) supplies $\Ceff(y) > 2.4225 > 2.315 > 1.31$ for all $y > 50$, all global and shifted-origin infima on $x \ge 0$, $x \ge 2$, $x \ge 3$, and $x \ge 5$ reduce to the compact window $1 < y \le 50$ (with $x \ge 5, y > 50$ covered directly by $+2.4225 > 2.315$, and $x \ge 13, 13 < y \le 2{,}260$ analyzed directly on $U_{30030}(\lceil y \rceil)$). Lemma~\ref{lem:wheel-envelope}(2) pins the first prime $p_1 \in (x, x+y]$ either above the wheel prime $p_r$ (bounding $\pi(x, x+y) \le U_{Q_r}(\lceil y \rceil)$) or into the finite set $p_1 \le p_r$, yielding all sharp constants and stability bounds in Theorem~\ref{thm:global-sharp} (Lemma~\ref{lem:cluster-audit}(1)--(2)).
+\end{enumerate}
+
+\begin{table}[!htb]
+\centering
+\caption{Mathematical dependency structure for Theorems~\ref{thm:explicit-sieve}--\ref{thm:global-sharp} and Corollary~\ref{cor:applications}.}
+\label{tab:dag}
+\small\setlength{\tabcolsep}{4.0pt}
+\begin{tabularx}{\textwidth}{@{}ll>{\raggedright\arraybackslash}Xl@{}}
+\toprule
+Component & Statement & Core Mathematical Mechanism & Interval Domain \\
+\midrule
+Wheel Pinning & Lemma~\ref{lem:wheel-envelope} & Periodic $U_Q(k)$, duality $L_Q+U_Q=\varphi(Q)$ \& $2^s$-deletion & All $x \ge 0,\; y > 0$ \\
+Palindromes & Lemma~\ref{lem:palindromic} & Midpoint symmetry $r(W_0-1-N)$ \& exact $\sup |R_{W_0}| = \rhoreal(W_0)$ & All $\beta \ge \alpha \ge 0$ \\
+Sieve Core & Lemmas~\ref{lem:wheeled-selberg}, \ref{lem:dit-convolution} & Single-board $\Lambda^2$ diagonalization, $L^1$ identity \& $v_1 * Q_M^{\mathrm{sqf}}$ & All $W \ge 1$ \\
+$\Ups$ \& $J$ Envelopes & Prop.~\ref{prop:upsilon-envelope}, Tab.~\ref{tab:wheel-constants} & Mod-$36$ $Q_1^{\mathrm{sqf}}$, $J_{1/2}$ Euler product \& $2\cdot 10^7$ $\eta_M$ bridge & All $X, W \ge 1$ \\
+Wheel Peak & Proposition~\ref{prop:wheel-peak} & $\eta_1$-free differences \& inclusion--exclusion witnesses on $256$ wheels & $W_0 \mid 9{,}699{,}690$ \\
+Large-$y$ Closure & Lemmas~\ref{lem:log-dp}(2), \ref{lem:origin-closure} & Rational $K_i W^2$ windows ($W_0 \in \{210, 30{,}030\}$) \& origin absorption & $y \ge 5.831\cdot 10^{13}$ \\
+Finite Bridge & Lemmas~\ref{lem:log-dp}(1), \ref{lem:cluster-audit}(3) & $h_r''(t) < 0$ concavity, $Q_6$ deletion \& $W \le 3\cdot 10^6$ rungs & $50 < y \le 5.831\cdot 10^{13}$ \\
+Short Intervals & Lemma~\ref{lem:cluster-audit}(1)--(2) & Exact $B^*(k)$ audit, $\xistar$ / $\xitwin$ stability \& $U_{30030}$ pinch & $1 < y \le 2{,}672$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Periodic Wheel Envelopes, Covering Duality, and Discrepancy}
+
+For any integer $Q \ge 1$, real $X \ge 0$, and integer $n \ge 0$, write $N_Q(X) \coloneqq \sum_{1 \le m \le X,\, \gcd(m, Q)=1} 1$, $Q_M^{\mathrm{sqf}}(X) \coloneqq \sum_{1 \le m \le X,\, \gcd(m, M)=1} \mu^2(m)$, $C_Q(a, n) \coloneqq \sum_{j=1}^n \mathbf{1}_{\gcd(a+j, Q)=1}$ ($a \in \mathbb{Z}$), and the periodic lower and upper coprime envelopes $L_Q(n) \coloneqq \min_{a \in \mathbb{Z}} C_Q(a, n)$ and $U_Q(n) \coloneqq \max_{a \in \mathbb{Z}} C_Q(a, n)$ (see \cite{ZM17,WeeJac26,WeeTwinJac26} for single- and paired-progression Jacobsthal coverings).
+
+\begin{lemma}[First-Prime Pinning, Covering Duality, and $2^s$ M\"obius Deletion]\label{lem:wheel-envelope}
+Let $Q_r = \prod_{i=1}^r p_i$ be the $r$-th primorial, and let $x \ge 0$ and $y > 0$ be real numbers.
+\begin{enumerate}
+\item \emph{(Periodic decomposition and primorial-Jacobsthal covering duality)} Writing $k \coloneqq \lceil y \rceil \ge 1$ and $k = q Q_r + s$ ($q \ge 0$, $0 \le s < Q_r$), every $a \in \mathbb{Z}$ satisfies $C_{Q_r}(a, k) = q\varphi(Q_r) + C_{Q_r}(a \bmod Q_r, s) \le U_{Q_r}(k) = q\varphi(Q_r) + \max_{0 \le a < Q_r} C_{Q_r}(a, s)$. Moreover, for every $0 \le k \le Q_r$, splitting a full period $\{a+1, \dots, a+Q_r\}$ at $a + k$ yields $C_{Q_r}(a, k) + C_{Q_r}(a+k, Q_r - k) = \varphi(Q_r)$, hence the exact covering duality
+\begin{equation}\label{eq:covering-duality}
+L_{Q_r}(k) + U_{Q_r}(Q_r - k) \;=\; \varphi(Q_r) \qquad (0 \le k \le Q_r),
+\end{equation}
+so Jacobsthal's function $j(Q_r) = \min\{m \ge 1 : L_{Q_r}(m) \ge 1\}$ satisfies $L_{Q_r}(k) = 0 \iff U_{Q_r}(Q_r - k) = \varphi(Q_r) \iff k < j(Q_r)$ (giving $j(30{,}030) = 22$ via $L_{30030}(21) = 0$, $L_{30030}(22) = 1$).
+\item Let $p_1$ denote the smallest prime in $(x, x+y]$ (if any exist). Because every prime $p' \in (x, x+y]$ satisfies $0 \le p' - p_1 < y$, all primes in $(x, x+y]$ lie inside $\{p_1, p_1 + 1, \dots, p_1 + \lceil y \rceil - 1\}$. Consequently, if $p_1 > p_r$ (in particular, whenever $x \ge p_r$), then
+\begin{equation}\label{eq:uq-ceil}
+\pi(x + y) - \pi(x) \;\le\; U_{Q_r}(\lceil y \rceil).
+\end{equation}
+More generally, whenever $x \ge x_0$, $p_1 > x_0$ restricts the small-prime branch to primes $p \in (x_0, p_r]$, giving $\pi(x + y) - \pi(x) \le \max\bigl(U_{Q_r}(\lceil y \rceil),\, \max_{p \in (x_0, p_r] \cap \mathbb{P}} (\pi(p + \lceil y \rceil - 1) - \pi(p - 1))\bigr)$.
+\item \emph{(Iterated real-interval M\"obius deletion)} For any integer $Q \ge 1$ and prime $p \nmid Q$, $N_{Qp}(X) = N_Q(X) - N_Q(X/p)$ for all $X \ge 0$, so writing $R_Q(\alpha, \beta) \coloneqq N_Q(\beta) - N_Q(\alpha) - \frac{\varphi(Q)}{Q}(\beta - \alpha)$ gives $R_{Qp}(\alpha, \beta) = R_Q(\alpha, \beta) - R_Q(\alpha/p, \beta/p)$. Inductively, if $|R_Q(\alpha, \beta)| < B_Q$ for all $\alpha, \beta \ge 0$ and $p_1', \dots, p_s'$ are distinct primes coprime to $Q$, then $Q' = Q p_1' \cdots p_s'$ satisfies $|R_{Q'}(\alpha, \beta)| < 2^s B_Q$, and for $x \ge \max(p_{\max}(Q), p_1', \dots, p_s')$, $\pi(x+y) - \pi(x) < \frac{\varphi(Q')}{Q'}y + 2^s B_Q$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(1) follows from $Q_r$-periodicity of $\mathbf{1}_{\gcd(\cdot, Q_r)=1}$ and minimizing $C_{Q_r}(a, k) = \varphi(Q_r) - C_{Q_r}(a+k, Q_r - k)$ across the shift bijection $a \mapsto a + k \pmod{Q_r}$. For~(2), $x_0 \le x < p_1 \le p' \le x + y$ gives $p_1 > x_0$ and $p' - p_1 < y \le \lceil y \rceil$; since $p' - p_1 \in \mathbb{Z}$, $p' \le p_1 + \lceil y \rceil - 1$, and $p_1 > p_r$ implies $\gcd(p', Q_r) = 1$, yielding~\eqref{eq:uq-ceil} and the $p_1 \in (x_0, p_r]$ maximum. For~(3), $\mathbf{1}_{\gcd(m, Qp)=1} = \mathbf{1}_{\gcd(m, Q)=1} - \mathbf{1}_{p \mid m}\mathbf{1}_{\gcd(m/p, Q)=1}$ since $p \nmid Q$, so subtracting $N_Q(X/p)$ cancels $\frac{\varphi(Q)}{Q}(1 - 1/p)X = \frac{\varphi(Qp)}{Qp}X$ and doubles the strict error bound at each step.
+\end{proof}
+
+\begin{lemma}[Palindromic Midpoint Symmetry and Strict Real-Interval Discrepancy]\label{lem:palindromic}
+Let $W_0 \ge 2$ be any integer. Define the centered lattice-point error $e_{W_0}(X) \coloneqq N_{W_0}(X) - \frac{\varphi(W_0)}{W_0} X$ for real $X \ge 0$, and set $\rho_1(W_0) \coloneqq \max_{0 \le a, L < W_0} \bigl|C_{W_0}(a, L) - \frac{\varphi(W_0)}{W_0} L\bigr|$ and $\rhoreal(W_0) \coloneqq \rho_1(W_0) + \frac{\varphi(W_0)}{W_0}$ (with $\rho_1(1) \coloneqq 0$, $\rhoreal(1) \coloneqq 1$).
+\begin{enumerate}
+\item \emph{(Exact palindrome and asymmetric real bounds)} Because $\gcd(W_0 - m, W_0) = \gcd(m, W_0)$ for $1 \le m < W_0$ and $\gcd(W_0, W_0) = W_0 > 1$, the discrete prefix discrepancy $r(N) \coloneqq e_{W_0}(N)$ ($N \in \mathbb{Z}_{\ge 0}$) satisfies $r(W_0 - 1 - N) = \frac{\varphi(W_0)}{W_0} - r(N)$ for $0 \le N \le W_0 - 1$, so $\min_{0 \le N < W_0} r(N) = \frac{\varphi(W_0)}{W_0} - \max_{0 \le N < W_0} r(N)$ and $\rhoreal(W_0) = 2\max_{0 \le N < W_0} r(N) \ge 1$. Since $0 \le X - \lfloor X \rfloor < 1$ and $\varphi(W_0) > 0$, every real $X \ge 0$ satisfies
+\begin{equation}\label{eq:midpoint-zero}
+-\frac{1}{2}\,\rhoreal(W_0) \;<\; e_{W_0}(X) \;\le\; +\frac{1}{2}\,\rhoreal(W_0).
+\end{equation}
+\item \emph{(Strict real-interval bound and supremum optimality)} Subtracting~\eqref{eq:midpoint-zero} at any real $\alpha, \beta \ge 0$ gives $|R_{W_0}(\alpha, \beta)| = |e_{W_0}(\beta) - e_{W_0}(\alpha)| < \rhoreal(W_0)$ strictly, with $\sup_{0 \le \alpha \le \beta}|R_{W_0}(\alpha, \beta)| = \rhoreal(W_0)$ (Table~\ref{tab:rho-table}; at $W_0 = 30{,}030$, $\rhoreal(30{,}030) = \frac{7102}{1001}$ is attained at $N = 11{,}029$).
+\end{enumerate}
+\end{lemma}
+
+\begin{table}[!htb]
+\centering
+\caption{Exact single-board wheel densities and real-interval discrepancies $\rhoreal(W_0)$ for primorials and divisors of $210$.}
+\label{tab:rho-table}
+\small\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+$W_0$ & $1$ & $2$ & $6$ & $14$ & $30$ & $35$ & $42$ & $70$ & $210$ & $2{,}310$ \\
+\midrule
+$\varphi(W_0)/W_0$ & $1$ & $1/2$ & $1/3$ & $3/7$ & $4/15$ & $24/35$ & $2/7$ & $12/35$ & $8/35$ & $16/77$ \\
+$\rho_1(W_0)$ & $0$ & $1/2$ & $1$ & $9/7$ & $8/5$ & $64/35$ & $2$ & $76/35$ & $14/5$ & $372/77$ \\
+$\rhoreal(W_0)$ & $1$ & $1$ & $4/3$ & $12/7$ & $28/15$ & $88/35$ & $16/7$ & $88/35$ & $106/35$ & $388/77$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Wheeled Selberg \texorpdfstring{$\Lambda^2$}{Lambda-2} Sieve and Contour-Free \texorpdfstring{$\Ups_{W_0}(W)$}{Upsilon} Bounds}
+
+For any integer $M \ge 1$ and real $W \ge 0$ (with divisor-closed support $\mathcal{D}_M(W) \coloneqq \{1 \le n \le \lfloor W \rfloor : \mu^2(n) = 1,\; \gcd(n, M) = 1\}$, so $Q_M^{\mathrm{sqf}}(W) = \#\mathcal{D}_M(W)$, $J_M(W) = J_M(\lfloor W \rfloor)$, and $\Ups_M(W) = \Ups_M(\lfloor W \rfloor)$), define the squarefree sieve sums
+\begin{equation}\label{eq:j-ups-def}
+J_M(W) \;\coloneqq\; \sum_{n \in \mathcal{D}_M(W)} \frac{1}{\varphi(n)},
+\qquad\qquad
+\Ups_M(W) \;\coloneqq\; \sum_{n \in \mathcal{D}_M(W)} \prod_{p \mid n}\frac{p+1}{p-1}.
+\end{equation}
+
+\begin{lemma}[Single-Board Wheeled Selberg $\Lambda^2$ Optimization and Prime Corollary]\label{lem:wheeled-selberg}
+Let $W_0 \ge 1$ be an integer, and let $W \ge 1$ and $x, y \ge 0$ be real numbers. Set $\mathcal{A}_{W_0}(x, y) \coloneqq \{n \in (x, x+y] \cap \mathbb{Z} : \gcd(n, W_0) = 1\}$ and define the divisor-sum weights on $\mathcal{D} \coloneqq \mathcal{D}_{W_0}(W)$ (and zero off $\mathcal{D}$) by
+\begin{equation}\label{eq:selberg-weights}
+\lambda_d \;\coloneqq\; \frac{\mu(d)\,d}{J_{W_0}(W)}\sum_{\substack{n \in \mathcal{D} \\ d \mid n}} \frac{1}{\varphi(n)}
+\;=\; \frac{\mu(d)\,d}{\varphi(d)\,J_{W_0}(W)}\sum_{\substack{1 \le r \le W/d \\ \gcd(r, d W_0)=1}} \frac{\mu^2(r)}{\varphi(r)}
+\qquad (1 \le d \le W,\; \gcd(d, W_0) = 1).
+\end{equation}
+\begin{enumerate}
+\item \emph{(Optimized single-board inequality)} Whenever $|R_{W_0}(\alpha, \beta)| \le \rho$ holds for all $\alpha, \beta \ge 0$ (in particular for $\rho = \rhoreal(W_0)$ across all $W_0 \ge 1$), the sifted set $\mathcal{S}(\mathcal{A}_{W_0}(x,y), \mathcal{D}) = \{n \in (x, x+y] \cap \mathbb{Z} : \gcd(n, W_0 \prod_{p \le W} p) = 1\}$ satisfies
+\begin{equation}\label{eq:wheeled-selberg}
+\#\mathcal{S}\bigl(\mathcal{A}_{W_0}(x,y),\, \mathcal{D}\bigr)
+\;\le\; \frac{\frac{\varphi(W_0)}{W_0}\,y}{J_{W_0}(W)} + \rho\left(\sum_{\substack{1 \le d \le W \\ \gcd(d, W_0)=1}} |\lambda_d|\right)^2.
+\end{equation}
+\item \emph{(Direct prime-counting bound)} Suppose every prime factor $q \mid W_0$ satisfies $q \le W$. Combining~\eqref{eq:wheeled-selberg} with Lemma~\ref{lem:palindromic}(2) and Lemma~\ref{lem:dit-convolution}(1) yields
+\begin{equation}\label{eq:prime-selberg}
+\pi(x + y) - \pi(x)
+\;\le\; \frac{\frac{\varphi(W_0)}{W_0}\,y}{J_{W_0}(W)} + \rhoreal(W_0)\left(\frac{\Ups_{W_0}(W)}{J_{W_0}(W)}\right)^2 + \#\{p \in (x, x+y] \cap \mathbb{P} : p \le W\},
+\end{equation}
+where the final small-prime count vanishes identically whenever $x \ge W$ (or whenever $(x, x+y] \cap \mathbb{P} \subseteq (W, \infty)$, as in Corollary~\ref{cor:applications}(2)).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $1 \in \mathcal{D}$ and $\lambda_1 = 1$, every $n \in \mathcal{S}(\mathcal{A}_{W_0}(x,y), \mathcal{D})$ has $(\sum_{d \in \mathcal{D},\, d \mid n}\lambda_d)^2 = 1$. Summing over $n \in \mathcal{A}_{W_0}(x,y)$ and rescaling multiples of $L = \operatorname{lcm}(d_1, d_2)$ ($\gcd(L, W_0) = 1$) bounds the left-hand side of~\eqref{eq:wheeled-selberg} by $\frac{\varphi(W_0)}{W_0}y\,E(\lambda) + \rho(\sum_{d \in \mathcal{D}}|\lambda_d|)^2$, where $E(\lambda) = \sum_{d_1, d_2 \in \mathcal{D}}\frac{\lambda_{d_1}\lambda_{d_2}}{\operatorname{lcm}(d_1, d_2)}$. Because $\mathcal{D}$ is divisor-closed and $\frac{1}{\operatorname{lcm}(d_1, d_2)} = \frac{1}{d_1 d_2}\sum_{r \mid \gcd(d_1, d_2)}\varphi(r)$, setting $y_r \coloneqq \sum_{d \in \mathcal{D},\, r \mid d}\frac{\lambda_d}{d}$ diagonalizes $E(\lambda) = \sum_{r \in \mathcal{D}}\varphi(r)y_r^2$ subject to $\sum_{r \in \mathcal{D}}\mu(r)y_r = \lambda_1 = 1$, with exact square completion $E(\lambda) - \frac{1}{J_{W_0}(W)} = \sum_{r \in \mathcal{D}}\varphi(r)\bigl(y_r - \frac{\mu(r)}{\varphi(r)J_{W_0}(W)}\bigr)^2$. Substituting~\eqref{eq:selberg-weights}, reindexing $n = d r$ via $\lfloor W/d \rfloor = \lfloor W \rfloor / d$, and applying M\"obius inversion on squarefree multiples $r \mid d \mid n$ gives $y_r = \frac{\mu(r)}{\varphi(r)J_{W_0}(W)}$ and $E(\lambda) = \frac{1}{J_{W_0}(W)}$, proving~(1) for every $W_0 \ge 1$ and real $W \ge 1$. For~(2), every prime $p > W$ is coprime to $W_0$ (as $q \mid W_0 \Rightarrow q \le W < p$) and has no divisor $d \in \mathcal{D} \setminus \{1\}$, so $p \in \mathcal{S}(\mathcal{A}_{W_0}(x,y), \mathcal{D})$.
+\end{proof}
+
+\begin{remark}[Why naive $3^{\omega(D)}$ bounds and combinatorial linear sieves lose $\log\log y$]\label{rem:3omega}
+Although $|\lambda_d| \le 1$ on $\mathcal{D}_{W_0}(W)$ (via the injective divisor map $(t, r) \mapsto t r$ in $\varphi(d) = \sum_{t \mid d}\mu(d/t)t$), bounding $\sum_{d_1, d_2 \in \mathcal{D}_{W_0}(W),\, [d_1,d_2]=D} |\lambda_{d_1}\lambda_{d_2}| \le 3^{\omega(D)}$ yields only the coarse remainder $\rhoreal(W_0)\,Q_{W_0}^{\mathrm{sqf}}(W)^2 \asymp W^2$ lacking $1/J_{W_0}(W)^2 \asymp (\log W)^{-2}$, forcing $W \asymp \sqrt{y}/\log y$ and losing $-2\log\log y$ in $\Ceff(y)$. Similarly, although combinatorial Rosser--Iwaniec upper sieves \cite{BJS25} match Selberg's leading factor $2$ at $z = \sqrt{y}$ via $V(z)U(2) \sim \frac{e^{-\gamma}}{\log z}\cdot \frac{2e^\gamma}{2} = \frac{2}{\log y}$, their indicator weights $|\lambda_d^+| \in \{0, 1\}$ up to $D$ carry zero $(\log D)^{-2}$ suppression, forcing $D \asymp y/(\log y)^2$ and losing $-4\log\log y$. Lemma~\ref{lem:dit-convolution} preserves $(\log W)^{-2}$ and permits $W \asymp \sqrt{y}$.
+\end{remark}
+
+\begin{lemma}[$L^1$ Identity for Optimal Selberg Weights and Squarefree Convolution]\label{lem:dit-convolution}
+For every integer $M \ge 1$ and every real $W \ge 1$:
+\begin{enumerate}
+\item \emph{(Exact $L^1$ weight identity; cf.\ \cite[Chapter~7]{FI10})} On $\mathcal{D}_M(W)$ (and across all $1 \le d \le W$ with $\gcd(d, M) = 1$), the optimal Selberg weights~\eqref{eq:selberg-weights} satisfy
+\begin{equation}\label{eq:dit-identity}
+\sum_{\substack{1 \le d \le W \\ \gcd(d, M)=1}} |\lambda_d| \;=\; \sum_{d \in \mathcal{D}_M(W)} |\lambda_d| \;=\; \frac{\Ups_M(W)}{J_M(W)}.
+\end{equation}
+\item \emph{(Exact squarefree convolution)} Let $v_1$ be the multiplicative function supported on integers coprime to $M$ defined by $v_1(d) \coloneqq (-1)^{\Omega(d)}\prod_{p \mid d}\bigl(-\frac{2}{p-1}\bigr)$ for $\gcd(d, M) = 1$, so that $v_1(p^k) = (-1)^{k-1}\frac{2}{p-1}$ on prime powers $p^k$ ($k \ge 1$, $p \nmid M$). Then for all real $W \ge 0$,
+\begin{equation}\label{eq:cubefree-conv}
+\Ups_M(W) \;=\; \sum_{\substack{1 \le d \le W \\ \gcd(d, M)=1}} v_1(d)\,Q_M^{\mathrm{sqf}}(W/d).
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(1), $\mu(d) = 0$ vanishes off $\mathcal{D}_M(W)$ while $|\mu(d)| = 1$ on $\mathcal{D}_M(W)$ gives $J_M(W)|\lambda_d| =\allowbreak \sum_{n \in \mathcal{D}_M(W),\, d \mid n} \frac{d}{\varphi(n)}$; reversing summation over $\mathcal{D}_M(W)$ yields $\frac{1}{\varphi(n)}\sum_{d \mid n} d =\allowbreak \prod_{p \mid n}\frac{p+1}{p-1}$. For~(2), both $n \mapsto\allowbreak \mu^2(n)\mathbf{1}_{\gcd(n,M)=1}\prod_{p \mid n}\frac{p+1}{p-1}$ and the Dirichlet convolution $v_1 *\allowbreak (\mu^2\mathbf{1}_{\gcd(\cdot,M)=1})$ are multiplicative and vanish when $\gcd(n, M) > 1$. On any prime power $p^k$ ($p \nmid M$, $k \ge 1$), $\mu^2(p^j) = 0$ for $j \ge 2$ leaves at most two terms: for $k = 1$, $v_1(1)\mu^2(p) + v_1(p)\mu^2(1) = 1 + \frac{2}{p-1} = \frac{p+1}{p-1}$, while for $k \ge 2$, $v_1(p^k)\mu^2(1) +\allowbreak v_1(p^{k-1})\mu^2(p) =\allowbreak (-1)^{k-1}\frac{2}{p-1} +\allowbreak (-1)^{k-2}\frac{2}{p-1} =\allowbreak 0$. Summing $n = d m \le \lfloor W \rfloor$ by divisors $d \le \lfloor W \rfloor$ and using $\lfloor \lfloor W \rfloor / d \rfloor = \lfloor W / d \rfloor$ gives~\eqref{eq:cubefree-conv}.
+\end{proof}
+
+\begin{proposition}[Contour-Free Envelopes for $\Ups_M(W)$ and $J_M(W)$]\label{prop:upsilon-envelope}
+Let $M \ge 1$ be any squarefree integer, and write $\rho_M \coloneqq \varphi(M)/M$, $A_{\mathrm{sqf}}(M) \coloneqq \frac{6}{\pi^2}\prod_{p \mid M}(1 + p^{-1})^{-1}$, and $\eta_M \coloneqq \gamma + \sum_p \frac{\log p}{p(p-1)} + \sum_{p \mid M}\frac{\log p}{p}$ \cite{BFKNW26}. Define
+\begin{equation}\label{eq:aups-c12}
+A_{\Ups}(M) \;\coloneqq\; \rho_M\cdot \frac{15}{\pi^2}\prod_{p \mid M}\left(1 + \frac{1}{p^2}\right)^{-1},
+\qquad
+V_{1/2}(M) \;\coloneqq\; \prod_{p \nmid M}\left(1 + \frac{2}{(p-1)(\sqrt{p}-1)}\right) \;<\; \infty.
+\end{equation}
+\begin{enumerate}
+\item \emph{($Q_M^{\mathrm{sqf}}$ and $\Ups_M$ envelopes)} For $M = 1$, $|Q_1^{\mathrm{sqf}}(X) - \frac{6}{\pi^2}X| \le \frac{17}{25}\sqrt{X} = 0.68\sqrt{X}$ holds for all real $X \ge 1$, while for every $M \in \{2, 6, 30, 210, 2{,}310, 30{,}030\}$, $|Q_M^{\mathrm{sqf}}(X) - A_{\mathrm{sqf}}(M)X| \le (1 - A_{\mathrm{sqf}}(M))\sqrt{X}$ holds with optimal constant $\kappa_{\mathrm{sqf}}^*(M) = 1 - A_{\mathrm{sqf}}(M)$ for all $X \ge 1$. Consequently, $|\Ups_M(W) - A_{\Ups}(M)W| \le K_{\Ups}(M)\sqrt{W}$ holds for all $W \ge 0$ across all seven wheels in Table~\ref{tab:wheel-constants}; in particular,
+\begin{equation}\label{eq:upsilon-bound}
+\left|\Ups_{210}(W) - \frac{756}{325\pi^2}\,W\right| \;\le\; 1.1949\,\sqrt{W} \;\le\; 1.1973\,\sqrt{W} \qquad (\forall\, W \ge 0).
+\end{equation}
+\item \emph{($\eta_M$ enclosures and $J_M$ envelopes)} One has $\eta_1 \in (1.3325822649,\allowbreak 1.3325822935)$, enclosing $\eta_M$ across all $M \in \{1, 2, 6, 30, 210, 2{,}310, 30{,}030\}$ to width $\le 2.861 \times 10^{-8}$ and $\Casymp(M)$ to width $\le 5.7221 \times 10^{-8}$ (Table~\ref{tab:wheel-constants}). Moreover, $J_M(X) - \rho_M\log X \to \rho_M\eta_M$ as $X \to \infty$, and every real $X \ge 1$ satisfies $|J_M(X) - \rho_M(\log X + \eta_M)| \le c_J(M)/\sqrt{X}$ with $c_J(1,\allowbreak 2,\allowbreak 6,\allowbreak 30,\allowbreak 210,\allowbreak 2{,}310,\allowbreak 30{,}030) = 23.4452,\allowbreak 6.2496,\allowbreak 4.2205,\allowbreak 3.7455,\allowbreak 3.5294,\allowbreak 3.4526,\allowbreak 3.3978$; at $M = 210$,
+\begin{equation}\label{eq:j-harmonic-bound}
+\left|J_{210}(X) - \frac{8}{35}\bigl(\log X + \eta_{210}\bigr)\right| \;\le\; \frac{3.5294}{\sqrt{X}} \;\le\; \frac{3.6056}{\sqrt{X}} \;\le\; \frac{4.35}{\sqrt{X}} \qquad (\forall\, X \ge 1).
+\end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(1), $\frac{2}{(p-1)(\sqrt{p}-1)} \le \frac{16}{p^{3/2}}$ proves convergence of $V_{1/2}(M)$, $\sum_{d \ge 1}v_1(d)/d = \zeta(2)^2/\zeta(4) = \frac{5}{2}$ gives $A_{\mathrm{sqf}}(M)\sum_{(d,M)=1}v_1(d)/d = A_{\Ups}(M)$, and whenever $|e_M(t)| \le B$, Abel summation on $Q_M^{\mathrm{sqf}}(X) = \sum_{b \le \lfloor\sqrt{X}\rfloor,\, (b,M)=1}\mu(b)N_M(X/b^2)$ yields $|Q_M^{\mathrm{sqf}}(X) - A_{\mathrm{sqf}}(M)X| \le (B\rho_M + \rho_M^2)\sqrt{X} + B^2 + 2\rho_M B$, hence $|\Ups_M(W) - A_{\Ups}(M)W| \le \max(\kappa_{\mathrm{sqf}}(M), A_{\mathrm{sqf}}(M))V_{1/2}(M)\sqrt{W}$ via~\eqref{eq:cubefree-conv}. At $M = 1$, a $19{,}600$-step jump check on $[1, 19{,}600)$ combined with a modulus-$36$ grouped M\"obius decomposition on $X \ge 19{,}600$ proves $|Q_1^{\mathrm{sqf}}(X) - \frac{6}{\pi^2}X| \le \frac{17}{25}\sqrt{X}$ across all $X \ge 1$ (nearly attained at $X = 3^-$). At $M = 210$, $X \ge 64$ and $1 \le n \le 63$ interpolation give $\kappa_{\mathrm{sqf}}^*(210) = 1 - \frac{35}{16\pi^2}$, while a $313$-prime product ($p \le 2{,}100$) and $210$-coprime tail ($n > 2{,}100$) give $V_{1/2}(210) \le \frac{175}{114}$ and~\eqref{eq:upsilon-bound}. Restoring $p \in \{2,3,5,7\}$ ($V_{1/2}(1,2,6,30) \le 35.3407, 6.0617, 2.5620, 1.8241$), prime-$2$ deletion $\Ups_1(X) = \Ups_2(X) + 3\Ups_2(X/2)$, and removing $p \in \{11,13\}$ ($V_{1/2}(2{,}310, 30{,}030) \le 1.3964, 1.3124$) yield all seven $K_{\Ups}(M)$ constants.
+
+For~(2), setting $T_M(X) \coloneqq \sum_{n \in \mathcal{D}_M(X)}\frac{n}{\varphi(n)} = \sum_{1 \le d \le X,\, (d,M)=1}w_1(d)Q_M^{\mathrm{sqf}}(X/d)$ with $w_1(p^k) = (-1)^{k-1}\frac{1}{p-1}$, $J_{1/2}(M) \coloneqq \sum_{(d,M)=1}|w_1(d)|/\sqrt{d} = \prod_{p \nmid M}\bigl(1 + ((p-1)(\sqrt{p}-1))^{-1}\bigr) < \infty$ gives $T_M(n) - \rho_M n = O_M(\sqrt{n})$, absolute convergence of $C_M \coloneqq \sum_{n=1}^\infty \frac{T_M(n) - \rho_M n}{n(n+1)}$, and $J_M(X) - \rho_M\log X \to C_M + \rho_M\gamma$. Prime deletion $J_M(X) = J_{Mp}(X) + \frac{1}{p-1}J_{Mp}(X/p)$ ($p \nmid M$) gives $C_M + \rho_M\gamma = \rho_M\bigl(C_1 + \gamma + \sum_{p \mid M}\frac{\log p}{p}\bigr)$. At $M = 1$, $g \coloneqq \mu * (\mu^2\operatorname{id}/\varphi)$ satisfies $g(p) = \frac{1}{p-1}$, $g(p^2) = -\frac{p}{p-1}$, and $g(p^k) = 0$ ($k \ge 3$), giving $J_1(X) = \sum_{1 \le d \le \lfloor X \rfloor}\frac{g(d)}{d}H_{\lfloor X/d \rfloor}$, dominated convergence $C_1 = -\sum_{n \ge 1}\frac{g(n)}{n}\log n$, and dual-number Euler-product evaluation $C_1 = \sum_p \frac{\log p}{p(p-1)}$ in $\mathbb{R}[\varepsilon]/(\varepsilon^2)$. Bridging the exact prime prefix up to $3{,}602{,}000$ \cite{WeeZeta26} through $20{,}000{,}000$ via two join bounds and $201$ monotone harmonic bins $\frac{\log b_j}{b_j - 1}H_j \le \sum_{a_j < p \le b_j}\frac{\log p}{p(p-1)} \le \frac{\log a_j}{a_j - 1}H_j$ \cite{WeeSub26}, combined with a monotone discrete potential upper tail ($< 6.65 \times 10^{-8}$) and a delayed $c = 0.8999$ Chebyshev lower tail ($\ge 4.0335 \times 10^{-8}$ at $b = 2.22 \times 10^7$), yields $\eta_1 \in (1.3325822649,\allowbreak 1.3325822935)$. Finally, bounding $J_{1/2}(1) \le 9.3844$ via primes $p \le 131{,}460$ and a $210$-coprime tail (with prime-$2$ deletion $T_1(X) = T_2(X) + 2T_2(X/2)$) gives $|T_M(X) - \rho_M X| \le K_M^{(J)}\sqrt{X}$ with $K_M^{(J)} = 6.3845, 1.6355, 1.1373, 1.0149, 0.9606, 0.9427, 0.9301$; Abel summation on $X \ge 4$ ($\frac{7}{2}K_M^{(J)} + \frac{2}{3}\rho_M$) and direct inspection on $[1, 4]$ establish all seven $c_J(M)$ constants.
+\end{proof}
+
+\begin{table}[!htb]
+\centering
+\caption{Self-contained wheel parameters and asymptotic shifts $\Casymp(W_0) =\allowbreak 2\eta_{W_0} -\allowbreak \log(2 B_{W_0}) -\allowbreak 1$ across the seven primorial wheels ($\eta_{W_0}$ certified to width $\le 2.861\cdot 10^{-8}$ and $\Casymp(W_0)$ to width $\le 5.7221\cdot 10^{-8}$, with $\Casymp(30{,}030) \in\allowbreak (2.435468392068,\allowbreak 2.435468449289)$; for $W_0 \in\allowbreak \{1, 2, 6\}$, \cite{Alt22,Yam23} also give $c_J(W_0) =\allowbreak 2.4400,\allowbreak 2.1692,\allowbreak 3.0495$).}
+\label{tab:wheel-constants}
+\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+Wheel $W_0$ & $\eta_{W_0}$ & $A_{\Ups}(W_0)$ & $c_J(W_0)$ & $K_{\Ups}(W_0)$ & $B_{W_0}$ & $\Casymp(W_0)$ \\
+\midrule
+$1$ & $1.3325823$ & $1.519818$ & $23.4452^\dagger$ & $24.2473^\dagger$ & $2.30985$ & $+0.134837$ \\
+$2$ & $1.6791559$ & $0.607927$ & $6.2496^\dagger$ & $3.6484^*$ & $1.47830$ & $+1.274271$ \\
+$6$ & $2.0453600$ & $0.364756$ & $4.2205^\dagger$ & $1.8047^*$ & $1.59657$ & $+1.929718$ \\
+$30$ & $2.3672476$ & $0.280582$ & $3.7455^\dagger$ & $1.3785^*$ & $2.06656$ & $+2.315462$ \\
+$210$ & $2.6452347$ & $0.235689$ & $3.5294^\dagger$ & $1.1949^*$ & $3.22011$ & $+2.427905$ \\
+$2{,}310$ & $2.8632252$ & $0.212506$ & $3.4526^\dagger$ & $1.1261^*$ & $5.27018$ & $+2.371238$ \\
+$30{,}030$ & $3.0605290$ & $0.195006$ & $3.3978^\dagger$ & $1.0776^*$ & $7.33342$ & $+2.435468$ \\
+\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize\raggedright
+$^*$From exact $\kappa_{\mathrm{sqf}}^*(W_0) = 1 - A_{\mathrm{sqf}}(W_0)$ and $V_{1/2}(W_0)$ Euler-product enclosures ($B_{W_0} \coloneqq \rhoreal(W_0)(A_{\Ups}(W_0)/\rho_{W_0})^2$, certified to $\le 2\cdot 10^{-12}$).\quad $^\dagger$From Proposition~\ref{prop:upsilon-envelope}'s direct $J_{1/2}(1)$ product ($p \le 131{,}460$), modulus-$36$ $Q_1^{\mathrm{sqf}}$ bound, and prime-$2$ deletion, improving \cite{Alt22}'s $c_J(30,\allowbreak 210,\allowbreak 2{,}310,\allowbreak 30{,}030) = 4.5886,\allowbreak 4.9610,\allowbreak 6.7412,\allowbreak 9.0358$.
+\end{table}
+
+\begin{proposition}[Unique Optimality of $Q_6 = 30{,}030$ Across All $256$ Squarefree Wheels Dividing $Q_8$]\label{prop:wheel-peak}
+Appending a prime $p \nmid W_0$ multiplies $B_{W_0}$ by $\frac{\rhoreal(W_0 p)}{\rhoreal(W_0)}\cdot(1 + p^{-2})^{-2}$ while adding $\frac{\log p}{p}$ to $\eta_{W_0}$, changing $\Casymp$ by
+\[
+\Delta\Casymp(W_0; p) \;=\; \frac{2\log p}{p} + 2\log\left(1 + \frac{1}{p^2}\right) - \log\frac{\rhoreal(W_0 p)}{\rhoreal(W_0)}.
+\]
+Among all $2^8 = 256$ squarefree moduli $W_0 \mid Q_8 = \prod_{p \le 19} p = 9{,}699{,}690$, $W_0 = Q_6 = 30{,}030$ uniquely maximizes $\Casymp(W_0)$, with top five values
+\[
+\begin{aligned}
+\Casymp(30{,}030) = 2.435468\dots \;&>\; \Casymp(210) = 2.427905\dots \;>\; \Casymp(2{,}310) = 2.371238\dots \\
+&>\; \Casymp(510{,}510) = 2.348368\dots \;>\; \Casymp(2{,}730) = 2.343126\dots
+\end{aligned}
+\]
+\end{proposition}
+
+\begin{proof}
+For every squarefree $W_0 \ge 1$, canceling $\Casymp(1) = 2\eta_1 - \log(450/\pi^4) - 1$ yields the $\eta_1$- and $\pi$-free relative merit $\Casymp(W_0) - \Casymp(1) = 2\sum_{p \mid W_0}\frac{\log p}{p} + 2\sum_{p \mid W_0}\log(1 + p^{-2}) - \log\rhoreal(W_0)$, making all pairwise differences $\Casymp(30{,}030) - \Casymp(W_0)$ completely independent of the $\eta_1$ ledger. At $p = 11$ ($210 \to 2{,}310$), $\rhoreal$ jumps by $\frac{970}{583} \approx 1.6638$ ($\Delta\Casymp \approx -0.056667$), whereas at $p = 13$ ($2{,}310 \to 30{,}030$) $\rhoreal$ grows by only $\frac{3551}{2522} \approx 1.4080$ ($\Delta\Casymp \approx +0.064230$); at $p = 17$ ($30{,}030 \to 510{,}510$), $\rhoreal(Q_7) = \frac{185104}{17017}$ drops $\Casymp(Q_7)$ to $+2.348368\dots$. Because $-\log\rhoreal(W_0)$ enters negatively, any lower bound on $\rhoreal(W_0)$ bounds $\Casymp(W_0) - \Casymp(1)$ from above without scanning a full period of length $W_0$: for $111$ of the $255$ divisors $W_0 \mid Q_8$ with $W_0 \ne 30{,}030$, $\rhoreal(W_0) \ge 1$ (Lemma~\ref{lem:palindromic}(1)) already forces $\Casymp(W_0) < \Casymp(30{,}030)$, while for each of the remaining $144$ divisors a single integer witness $0 \le N^*(W_0) < W_0$ evaluated by $2^{\omega(W_0)}$-term inclusion--exclusion $N_{W_0}(N^*) = \sum_{d \mid W_0}\mu(d)\lfloor N^*/d \rfloor$ certifies $\rhoreal(W_0) \ge 2\bigl(N_{W_0}(N^*) - \frac{\varphi(W_0)}{W_0}N^*\bigr)$ and forces $\Casymp(W_0) \le \Casymp(210) < \Casymp(30{,}030) - 0.007563$. Finally, writing $L \coloneqq \log W + a$ in~\eqref{eq:prime-selberg} at $W = \sqrt{y/K}$, $\frac{4L^2}{2L+1} = 2L - 1 + \frac{1}{2L+1}$ supplies a positive finite-$y$ bonus $+\frac{1}{2(\log W + a) + 1} > +0.024$ around $y \in [1.5\cdot 10^{14}, 10^{18}]$, allowing $W_0 = 30{,}030$ alone to exceed $+2.435468$ across all $y \ge 1.5\cdot 10^{14}$ (and $+2.4399$ on $[10^{16}, 10^{48}]$) without a multi-wheel handoff.
+\end{proof}
+
+\section{Exact Log-Concave Bridge, Near-Origin Closure, and Assembly}
+
+\begin{lemma}[Exact Log-Concavity and $10^{-12}\mathbb{Z}$ Squarefree DFS Bridge]\label{lem:log-dp}
+For any fixed linear upper bound $B_r(y) = a_r y + b_r$ ($a_r, b_r > 0$), write $h_r(t) \coloneqq \frac{2 e^t}{a_r e^t + b_r} - t$ ($t = \log y$) and $u \coloneqq a_r e^t / b_r$. Differentiating twice gives $h_r''(t) = \frac{2 u (1 - u)}{a_r (u + 1)^3} < 0$ for all $y > b_r / a_r$, so $\min_{y \in [Y_m, Y_{m+1}]} \bigl(\frac{2y}{B_r(y)} - \log y\bigr) = \min\bigl(h_r(\log Y_m),\, h_r(\log Y_{m+1})\bigr)$ holds with zero discretization loss whenever $a_r Y_m > b_r$.
+\begin{enumerate}
+\item Evaluating $48$ folded modulo-$210$ sieve rungs up to $W = 3 \times 10^6$ (using $216{,}946$ certified primes $\le 3{,}002{,}000$) across $48$ log-concave cells with exact $+\pi(W)$ near-origin allowances proves $\pi(x+y) - \pi(x) < \frac{2y}{\log y + 2.4225}$ across all $x \ge 0$ and $26{,}000 \le y \le 5.83092 \times 10^{13}$, meeting Part~(2) with zero gap (extending to $W = 5 \times 10^6$ across $1{,}108{,}205$ squarefree integers coprime to $210$ and $124$ cells covering $30{,}000 \le y \le 1.65 \times 10^{14}$ with $\Ceff(y) \ge 2.4442$ in rational Python).
+\item For $x \ge W(y) = \sqrt{y/K_i}$, Proposition~\ref{prop:upsilon-envelope} ($K_{\Ups}(210) \le 1.1949$, $c_J(210) \le 3.5294$) across five overlapping rational windows $y = K_i W^2$ ($K_i \ge 4$) on $[1.9\cdot 10^6, 2\cdot 10^6]$, $[2\cdot 10^6, 3\cdot 10^6]$, $[3\cdot 10^6, 10^7]$, $[10^7, 10^9]$, and $[10^9, \infty)$ proves far-origin shift $+2.4201$ for all $y \ge 2.3423846 \times 10^{13}$ and far-origin shift $+2.424$ for all $y \ge 5.83092 \times 10^{13}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{lemma}[Near-Origin Closure for $0 \le x < W$]\label{lem:origin-closure}
+Let $W \le \sqrt{y}$ denote the chosen sieve threshold.
+\begin{enumerate}
+\item \emph{(Direct fourth-root absorption above $2^{44}$)} For any $y \ge 2^{44}$ and $W(y) = \sqrt{y/K_i} \le \frac{1}{2}\sqrt{y}$ ($K_i \ge 4$), the elementary bound $\pi(\lfloor W \rfloor) \le W$ gives $\pi(x+y) - \pi(x) \le (\pi(W+y) - \pi(W)) + W$, and a $10^{-4}$ shift margin absorbs $+W$ directly to prove $\pi(x+y) - \pi(x) < \frac{2y}{\log y + 2.42}$ across all $x \ge 0, y \ge 2.3423846 \times 10^{13}$ and $< \frac{2y}{\log y + 2.4225}$ across all $x \ge 0, y \ge 5.83092 \times 10^{13}$ (and likewise absorbs $+W$ in all $W_0 = 30{,}030$ windows across $y \ge 1.5 \times 10^{14}$).
+\item \emph{(Strong-induction $+2.4225$ origin bound across $y \ge 2{,}500$)} Once $\pi(t) < \frac{2t}{\log t + 2.4225}$ is established on $(50, Y]$ (anchored on $(50, 2{,}500]$ by Lemma~\ref{lem:cluster-audit}(3)'s finite cluster check $\Ceff(t) > 2.44317 > 2.4225$, or across all $t > 50$ once Theorem~\ref{thm:explicit-sieve}(1) is proved via Part~(1)), every $y \in [2{,}500, Y^2]$ and $0 \le W \le \sqrt{y}$ satisfies $W \le Y$ and hence, by strong induction on scale,
+\begin{equation}\label{eq:self-origin}
+\pi(W) \;<\; \frac{4\sqrt{y}}{\log y + 4.845} \qquad (\forall\, y \ge 2{,}500,\; 0 \le W \le \sqrt{y}).
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(1), if $y \ge 2^{44}$, then $r \coloneqq y^{1/4} \ge 2{,}048$ satisfies $\frac{1}{4}\log y - 11\log 2 = \log(r/2{,}048) \le \frac{r}{2048} - 1$, giving $\log y + 3 \le y^{1/4}/60$ and $(\log y + D)(\log y + C) \le \sqrt{y}/3{,}600$ whenever $0 < D < C \le 3$ with $C - D \ge 10^{-4}$; hence $W(y) \le \frac{1}{2}\sqrt{y}$ gives $W(y)(\log y + D)(\log y + C) \le y/7{,}200 < y/5{,}000 \le 2y(C - D)$. For~(2), $t \mapsto \frac{2t}{\log t + 2.4225}$ is strictly increasing on $(50, \infty)$ (derivative $2\,\frac{\log t + 1.4225}{(\log t + 2.4225)^2} > 0$), so the induction hypothesis at $t = W \in (50, \sqrt{y}]$ gives $\pi(W) < \frac{2\sqrt{y}}{\frac{1}{2}\log y + 2.4225} = \frac{4\sqrt{y}}{\log y + 4.845}$, while for $W \le 50$ and $y \ge 2{,}500$, $\pi(W) \le \pi(50) = 15 < 15.786 < \frac{200}{\log 2500 + 4.845} \le \frac{4\sqrt{y}}{\log y + 4.845}$.
+\end{proof}
+
+\begin{lemma}[Finite Prime-Cluster, $13$-Rough Pinch, and Deletion Audit on $1 < y \le 30{,}000$]\label{lem:cluster-audit}
+For each integer $k = \lceil y \rceil \in \{2, 3, \dots, 2{,}700\}$ ($y \in (k-1, k]$), define the exact cluster upper envelope $B^*(k) \coloneqq \max\bigl(U_{30030}(k),\allowbreak\, \max_{p \in \{2,3,5,7,11,13\}}(\pi(p+k-1)-\pi(p-1))\bigr)$. Because $y \mapsto \frac{2y}{B} - \log y$ is strictly increasing on $(k-1, k]$ whenever $k - 1 \ge B/2$ (which holds for $B^*(k)$ across all $2 \le k \le 2{,}700$, starting with $B^*(2) = 2$ at $\{2, 3\}$), finite integer inspection yields:
+\begin{enumerate}
+\item Across $2 \le k \le 2{,}500$ (and already on wheel $Q_3 = 30$ across $2 \le k \le 50$, with $\Ceff > \frac{9}{10} = 0.9$ for all $k \ne 6$, tightest at $k = 4$ where $\{2, 3, 5\}$ gives $2 - \log 3 = 0.9013877\dots > 0.9$, and $S(0, y) > \frac{3}{2} > 0.9$ across all $y > 1$), the unique minimum on $x \ge 0, 1 < y \le 50$ is $\frac{5}{2} - \log 5 = 0.8905620875\dots$ at $k = 6$ ($y \to 5^+$, $B^*(6) = 4$ from $\{2, 3, 5, 7\}$), with quantitative stability $0 < 2 - x \le y - 5 \le \frac{10}{3}(S(x,y) - \xistar)$ (hence $x > 1.968$) whenever $S(x,y) < \frac{9}{10} = 0.9$.
+\item By Lemma~\ref{lem:wheel-envelope}(2), $x \ge 2$ gives minimum $\frac{8}{3} - 2\log 2 = 1.2803723055\dots$ at $k = 5$ ($\{3,5,7\}$); $x \ge 3$ gives minimum $\xitwin = 2 - \log 2 = 1.3068528194\dots$ at $k = 3$ ($\{5,7\}$) with $\Ceff > 1.31$ for $k \ne 3$; $x \ge 5$ restricts to $U_{30}(k)$ with minimum $\frac{24}{5} - \log 12 > 2.315$ at $k = 13$ over $y > 12$; and $x \ge 13$ restricts to $U_{30030}(\lceil y \rceil)$. Here $U_{30030}(\lceil y \rceil) < \frac{y}{\log y}$ holds across real $(1, 8]$ (whereas $\{101,103,107,109\}$ at $x = 109 - y$ attains $4 > \frac{y}{\log y}$ across $(8,\allowbreak 8.6131694564]$ below the unique root $y_* \in (8.6131694564,\allowbreak 8.6131694565)$ of $y = 4\log y$), holds at $36$ integers $k \in \{2,\dots,20\} \cup \{22,\dots,32\} \cup \{36, 41, 42, 46, 47, 48\}$ (failing on $\{21, 33, 34, 35, 37, 38, 39, 40, 43, 44, 45\}$ and every $k \ge 49$), satisfies $U_{30030}(\lceil y \rceil) < \frac{3}{2}\,\frac{y}{\log y}$ on real $(1, 2{,}254]$ and integer $2 \le y \le 2{,}264$ (failing right after $2{,}254$ and at $2{,}265$), and yields $\inf_{x \ge 13,\, 13 < y \le 2260} S(x,y) = \frac{16}{3} - 4\log 2 = 2.5607446\dots > 2.560744$ at $\{97,101,103,107,109,113\}$ as $y \to 16^+$.
+\item Across $51 \le k \le 2{,}672$ ($50 < y \le 2{,}672$, all $x \ge 0$), $B^*(k)$ satisfies $\Ceff(y) > 2.43692 > 2.435468$ (minimum $2.4369207\dots$ at $k = 2{,}619$; $\inf_{x \ge 0,\, 50 < y \le 2500} S(x,y) = \frac{102}{16} - \log 51 = 2.44317\dots$ at $\{2,\dots,53\}$, while $U_{30030}(52) = 14 < 16 = B^*(52)$). Across $50 < y \le 26{,}000$, rolling modulo-$210$ scans on $51 \le k \le 200$, Lemma~\ref{lem:wheel-envelope}(3)'s $2^s$ M\"obius deletion from $Q_6 = 30{,}030$ ($\rhoreal(Q_6) = \frac{7102}{1001}$) across $\{17, 19, 23, 29, 31, 37\}$ on $[200, 14{,}000]$, and $W \in \{52, 70\}$ origin splits using $\pi(20{,}052) \le 2{,}300$ and $\pi(26{,}070) \le 3{,}000$ prove $\Ceff(y) > 2.4225$ for all $x \ge 0$ (and width-$50$ log-concave cells across $[2{,}500, 30{,}000]$ certify $\Ceff(y) \ge 2.4431$ in rational Python).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}[Assembly of Theorems~\ref{thm:explicit-sieve} and~\ref{thm:global-sharp} and Corollary~\ref{cor:applications}]
+Combining Lemma~\ref{lem:cluster-audit}(3) on $(50, 26{,}000]$, Lemma~\ref{lem:log-dp}(1) on $[26{,}000, 5.83092 \times 10^{13}]$, and Lemmas~\ref{lem:log-dp}(2) and~\ref{lem:origin-closure}(1) on $[5.83092 \times 10^{13}, \infty)$ establishes~\eqref{eq:y50-bound} across all $x \ge 0$ and $y > 50$. Applying Lemma~\ref{lem:wheeled-selberg}(2), Proposition~\ref{prop:upsilon-envelope}, Proposition~\ref{prop:wheel-peak}, and Lemma~\ref{lem:origin-closure}(1) directly at $W_0 = 30{,}030$ across $[1.5\cdot 10^{14},\allowbreak 3\cdot 10^{14}] \cup [3\cdot 10^{14},\allowbreak 4\cdot 10^{14}] \cup [4\cdot 10^{14},\allowbreak 1.5\cdot 10^{15}] \cup [1.5\cdot 10^{15},\allowbreak 10^{16}] \cup [10^{16},\allowbreak 10^{48}] \cup [10^{48},\allowbreak \infty)$ ($\eta_{30030} > 3.060528974$, $c_J(30{,}030) \le 3.3978$, $K_{\Ups}(30{,}030) \le 1.0776$) proves $+2.435468$ for all $x \in \mathbb{R}, y \ge 1.5\cdot 10^{14}$, $+2.4354683$ for $y \ge 10^{16}$, $+2.439$ on $[4\cdot 10^{14}, 10^{48}]$, and $+2.4399$ on $[10^{16}, 10^{48}]$, completing Theorem~\ref{thm:explicit-sieve}. Since $\Ceff(y) > 2.4225 > 2.315 > 1.31 > 0.9$ across all $y > 50$, Lemma~\ref{lem:cluster-audit}(1)--(2) establishes Theorem~\ref{thm:global-sharp}: in particular, on $x \ge 0$, $S(x,y) < 0.9$ rules out $x = 0$ and $k \ne 6$ and forces $(x, x+y] \cap \mathbb{P} = \{2, 3, 5, 7\}$, so $x + y \ge 7$ gives $0 < 2 - x \le y - 5$ while $\log(y/5) \le \frac{y - 5}{5}$ gives $S(x,y) - \xistar = \frac{y - 5}{2} - \log(y/5) \ge \frac{3}{10}(y - 5)$ (hence $2 - x < \frac{10}{3}(0.9 - \xistar) < 0.032$, i.e.\ $x > 1.968$); similarly, on $x \ge 3$, $S(x,y) \le 1.31$ forces $\lceil y \rceil = 3$ and $\pi(x+y)-\pi(x) = 2$, so $(x, x+y] \cap \mathbb{P} = \{p, p+2\}$ and $y - 2 \le 2(S(x,y) - \xitwin)$. Corollary~\ref{cor:applications}(1)--(3) follow via $\log 2 + 2.4225 > 3.11564$, $\log 3 + 2.4225 > 3.52111$, $n! + 1 > n$, and termwise bounds $0 \le x + h - p < h$ and $\frac{1}{p} < \frac{1}{x}$.
+\end{proof}
+
+\section{Verification Boundary, Clean-Room Replay, and Formal Lookup}
+
+\begin{table}[!t]
+\centering
+\caption{Correspondence between manuscript statements and public Lean~4.19.0 declarations in \texttt{BrunTitchmarsh.SiblingExports50} (re-exporting \texttt{SiblingExports49}).}
+\label{tab:lean-lookup}
+\footnotesize\setlength{\tabcolsep}{4.0pt}
+\begin{tabularx}{\textwidth}{@{}ll>{\raggedright\arraybackslash}X@{}}
+\toprule
+Manuscript Item & Domain / Scope & Public Lean Declarations \\
+\midrule
+Theorem~\ref{thm:explicit-sieve}(1) & $x \ge 0,\; y > 50$ ($+2.4225$, $>2.43692$) & \texttt{primeCounting\_\allowbreak 24225\_\allowbreak all\_\allowbreak lengths}, \texttt{global\_\allowbreak cluster\_\allowbreak shift\_\allowbreak to\_\allowbreak 2672}, \texttt{cluster\_\allowbreak isGLB} \\
+Theorem~\ref{thm:explicit-sieve}(2) & $x \in \mathbb{R},\; y \ge 1.5\cdot 10^{14}$ ($W_0=30{,}030$) & \texttt{primeCounting\_\allowbreak 2435468\_\allowbreak from\_\allowbreak 15e13}, \texttt{primeCounting\_\allowbreak 24354683\_\allowbreak from\_\allowbreak 1e16}, \texttt{primeCounting\_\allowbreak 2439\_\allowbreak band}, \texttt{primeCounting\_\allowbreak 24399\_\allowbreak band} \\
+Theorem~\ref{thm:global-sharp}(1) & $x \ge 0,\; y > 1$ ($\xistar$ \& $0.9$ stability) & \texttt{manuscript\_\allowbreak global\_\allowbreak sharp\_\allowbreak nonneg\_\allowbreak stability50}, \texttt{manuscript\_\allowbreak global\_\allowbreak sharp\_\allowbreak complete}, \texttt{globalSharpConstant\_\allowbreak decimal\_\allowbreak bounds} \\
+Theorem~\ref{thm:global-sharp}(2), Rem.~\ref{rem:twin-gap} & $x \ge 2, 3, 5, 13$ \& twin gap & \texttt{manuscript\_\allowbreak shifted\_\allowbreak origin\_\allowbreak ladder}, \texttt{twin\_\allowbreak nearSharp\_\allowbreak stability}, \texttt{shifted2315\_\allowbreak origin\_\allowbreak threshold\_\allowbreak all\_\allowbreak lengths\_\allowbreak iff}, \texttt{pinch\_\allowbreak 13rough\_\allowbreak sub\_\allowbreak pnt}, \texttt{pinch\_\allowbreak isGLB}, \texttt{sub\_\allowbreak pnt\_\allowbreak integers\_\allowbreak exact\_\allowbreak iff50} \\
+Corollary~\ref{cor:applications}(1)--(3) & Powers, $n!+1$, quotients \& sums & \texttt{oppermann\_\allowbreak 24225\_\allowbreak all\_\allowbreak lengths}, \texttt{oppermann\_\allowbreak peak49}, \texttt{square\_\allowbreak decimal\_\allowbreak chain49}, \texttt{cubic\_\allowbreak decimal\_\allowbreak chain49}, \texttt{factorial\_\allowbreak primeCounting\_\allowbreak le\_\allowbreak primorial}, \texttt{quotient\_\allowbreak peak49}, \texttt{triangular\_\allowbreak sum\_\allowbreak peak49}, \texttt{harmonic\_\allowbreak sum\_\allowbreak peak49} \\
+Remark~\ref{rem:ap-v2} & Progressions $k n + a$ & \texttt{manuscript\_\allowbreak progression\_\allowbreak selberg}, \texttt{manuscript\_\allowbreak wheel\_\allowbreak counting\_\allowbreak asymptotic} \\
+Lemmas~\ref{lem:wheel-envelope}, \ref{lem:palindromic}, Tab.~\ref{tab:rho-table} & Duality, $j(Q_6)=22$ \& $\rhoreal$ & \texttt{covering\_\allowbreak duality\_\allowbreak exact}, \texttt{complementary\_\allowbreak saturation\_\allowbreak iff49}, \texttt{jacobsthal\_\allowbreak 30030}, \texttt{manuscript\_\allowbreak palindrome\_\allowbreak and\_\allowbreak discrepancy}, \texttt{discrepancyTable\_\allowbreak *} \\
+Lemmas~\ref{lem:wheeled-selberg}, \ref{lem:dit-convolution} & Wheeled $\Lambda^2$ \& $L^1$ convolution & \texttt{manuscript\_\allowbreak selberg\_\allowbreak and\_\allowbreak DIT} \\
+Prop.~\ref{prop:upsilon-envelope}, Tab.~\ref{tab:wheel-constants} & $Q_1^{\mathrm{sqf}}$, $K_{\Ups}, c_J$, $2\cdot 10^7$ $\eta_M$ & \texttt{squarefree\_\allowbreak one\_\allowbreak uniform49}, \texttt{jHalf\_\allowbreak one\_\allowbreak le}, \texttt{upsilon\_\allowbreak error49\_\allowbreak *}, \texttt{jSum\_\allowbreak error49\_\allowbreak *}, \texttt{selbergEta\_\allowbreak bounds49\_\allowbreak *}, \texttt{wheelAsymptoticShift\_\allowbreak bounds49\_\allowbreak *} \\
+Proposition~\ref{prop:wheel-peak} & $256$-wheel optimum $W_0 \mid Q_8$ & \texttt{wheel30030\_\allowbreak optimal\_\allowbreak divisors\_\allowbreak Q8\_\allowbreak 50}, \texttt{upperEnvelope\_\allowbreak 30030\_\allowbreak at\_\allowbreak 52} \\
+Lemma~\ref{lem:cluster-audit}(2) & Four-prime root $(8, 8.6131694564]$ & \texttt{cutoff\_\allowbreak decimal\_\allowbreak signs}, \texttt{corrected\_\allowbreak cluster\_\allowbreak cutoff}, \texttt{revised\_\allowbreak four\_\allowbreak prime\_\allowbreak set} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{enumerate}
+\item \textbf{Self-Contained Zero-Float Python Suite (\texttt{anc/}):} Four standalone ancillary scripts in \texttt{anc/} (archived unchanged in Zenodo~v1 record \href{https://doi.org/10.5281/zenodo.24285322}{\texttt{doi:10.5281/zenodo.24285322}}; ${\approx}\,9.5\,\mathrm{s}$ single-core runtime), together with \texttt{verify\_\allowbreak pass52\_\allowbreak upgrades.py} (${<}\,0.2\,\mathrm{s}$ runtime) for Proposition~\ref{prop:wheel-peak}'s $\eta_1$-free $256$-wheel inclusion--exclusion witnesses, Lemma~\ref{lem:wheel-envelope}(1)'s $j(30{,}030)=22$ check, Lemma~\ref{lem:cluster-audit}(1)'s full $2 \le k \le 50$ cluster / $x = 0$ / $0.9$-stability audit, and Lemma~\ref{lem:cluster-audit}(2)'s $36$-integer sub-PNT classification, use exclusively Python \texttt{int}, \texttt{fractions.\allowbreak Fraction}, and outward-rounded \texttt{decimal.\allowbreak Decimal} with \texttt{Inexact} traps enabled and static \texttt{ast} audits confirming zero IEEE-754 \texttt{float} literals or operations (frozen v1 SHA-256 digests: \texttt{bt\_analytic\_constants.py} \texttt{91231112...}, \texttt{bt\_cluster\_audit.py} \texttt{847e1031...}, \texttt{bt\_selberg\_bridge.py} \texttt{2ee7a55a...}, and \texttt{verify\_bt\_all.py} \texttt{e2001bcc...}).
+\item \textbf{Lean~4.19.0 / Mathlib Formalization and Clean-Room Replay Protocol:} The formalization (toolchain \texttt{leanprover/lean4:v4.19.0}, Mathlib commit \texttt{c44e0c8ee6\allowbreak 3ca1664509\allowbreak 22a373c740\allowbreak 9c5d26b00b}; zero \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, \texttt{@[extern]}, or custom axioms beyond \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}) comprises:
+\begin{itemize}\raggedright\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\item \emph{Core definitions and base proofs (\texttt{Pass~47} base, $607$ compiled modules, $52$ frozen exports in \texttt{SiblingExports47}):} Defines \texttt{intervalPrimeCount}, \texttt{upperEnvelope}, \texttt{jSum}, \texttt{upsilonSum}, and \texttt{selbergEta}, and proves~\eqref{eq:y50-bound} ($+2.4225$ across $x \ge 0, y > 50$), Theorem~\ref{thm:global-sharp}(1) ($\xistar$ and stability), the $\xitwin$ and $+2.315$ branches of Theorem~\ref{thm:global-sharp}(2), Lemmas~\ref{lem:palindromic}--\ref{lem:dit-convolution}, Remark~\ref{rem:ap-v2}, and the $+2.4225$ forms of Corollary~\ref{cor:applications} (extending Zenodo~v1 \texttt{Pass~45}, $382$ modules).
+\item \emph{Upstream analytic donor closure ($233$ modules from \cite{WeeSub26,WeeZeta26}, zero downstream imports):} Supplies the $3{,}602{,}000$ prime-log prefix (\texttt{V5Eta3602000}), the $[10^{16}, 10^{48}]$ $+2.4399$ windows (\texttt{V5LongBTExport}, \texttt{V6BT24399}), and the $2 \times 10^7$ prime-density ledger (\texttt{Pass122.Ledger20000000}).
+\item \emph{\texttt{Pass~49}--\texttt{50} overlay (\texttt{SiblingExports49}--\texttt{50}, $114$ compiled \texttt{Pass~49} modules + $4$ \texttt{Pass~50} modules across $6{,}711$ compiled modules):} Proves covering duality~\eqref{eq:covering-duality}, $j(30{,}030)=22$, the $x \ge 13$ sub-PNT / $\frac{3}{2}$ / $\frac{16}{3}-4\log 2$ pinch and $(8, 8.6131694564]$ root bracket, the $50 < y \le 2{,}672$ cluster floor $> 2.43692$, self-contained $|Q_1^{\mathrm{sqf}}(X) - \frac{6}{\pi^2}X| \le \frac{17}{25}\sqrt{X}$, $J_{1/2}(1) \le 9.3844$ ($p \le 131{,}460$), the $M = 2\cdot 10^7$ $\eta_{W_0}$ enclosures ($\le 2.861\cdot 10^{-8}$), standalone $W_0 = 30{,}030$ bounds~\eqref{eq:y16-bound}, Corollary~\ref{cor:applications} peak specializations, uniform $x \ge 0$ global-sharp / $0.9$-stability exports, the exact $36$-integer sub-PNT classification, and Proposition~\ref{prop:wheel-peak}'s $\eta_1$-free $256$-wheel optimality over $W_0 \mid Q_8$.
+\end{itemize}
+Because inspecting precompiled \texttt{.olean} headers checks axiom hygiene without re-running kernel typechecking on imported objects, the Zenodo~v2 archive (\href{https://doi.org/10.5281/zenodo.24376490}{\texttt{doi:10.5281/zenodo.24376490}}) bundles all first-party \texttt{.lean} sources in a single pinned Lake workspace verified from source via \texttt{lake build} and \texttt{lean4checker -{}-fresh BrunTitchmarsh.SiblingExports50}. Only the supplementary Python $W \le 5 \times 10^6$ margins ($+2.4431$ / $+2.4442$) and cited literature constants $c_J(1,2,6)$ from \cite{Alt22,Yam23} belong to the Python and literature layer. Table~\ref{tab:lean-lookup} maps each manuscript statement to its public Lean declarations.
+\end{enumerate}
+
+\smallskip\noindent\textbf{Data and code availability.} The manuscript, zero-float Python verification scripts in \texttt{anc/}, and monolithic \texttt{Lean~4.19.0} Lake workspace are deposited under a CC~BY~4.0 license on Zenodo at v2 record \href{https://doi.org/10.5281/zenodo.24376490}{\texttt{doi:10.5281/\allowbreak zenodo.\allowbreak 24376490}} (v1 at \href{https://doi.org/10.5281/zenodo.24285322}{\texttt{doi:10.5281/\allowbreak zenodo.\allowbreak 24285322}}).
+
+\smallskip\noindent\textbf{Disclosure of AI assistance.} In accordance with scholarly and preprint policies on generative AI language tools, AI language models---OpenAI's ChatGPT (\texttt{GPT-6 Astra}), Google's Gemini (\texttt{Carbon}), and Anthropic's Claude (\texttt{Fable~5.2})---were used for Lean~4 formalization engineering, literature verification, zero-float pure-rational audit scripting, \LaTeX{} manuscript drafting and editing, and adversarial mathematical review; no AI system is listed as an author. Every proof, explicit inequality, computational certificate, and bibliographic reference was checked and verified independently by the author, who bears sole responsibility for the contents and mathematical accuracy of this work.
+
+{\small\begin{thebibliography}{99}\raggedright\setlength{\itemsep}{1pt plus 0.4pt}\setlength{\parsep}{0pt}\setlength{\parskip}{0pt}
+
+\bibitem{Alt22}
+S.~Zuniga Alterman,
+\emph{Explicit averages of square-free supported functions: to the edge of the convolution method},
+Colloq.\ Math.\ \textbf{168} (2022), 1--23,
+\href{https://arxiv.org/abs/2003.05887}{arXiv:2003.05887}.
+
+\bibitem{BJS25}
+M.~Bordignon, D.~R.~Johnston, and V.~Starichkova,
+\emph{An explicit version of Chen's theorem and the linear sieve},
+Int.\ J.\ Number Theory \textbf{21} (2025), no.~10, 2497--2572,
+\href{https://arxiv.org/abs/2207.09452}{arXiv:2207.09452}.
+
+\bibitem{BFKNW26}
+S.~Broadbent, A.~Fiori, H.~Kadiri, N.~Ng, and K.~Wilk,
+\emph{Bounds for Mertens sums},
+preprint (Aug.\ 2026), \href{https://arxiv.org/abs/2608.01498}{arXiv:2608.01498}.
+
+\bibitem{Cam26}
+P.~J.~Campbell,
+\emph{On the existence of integers with at most $3$ prime factors between every pair of consecutive squares},
+preprint (Mar.\ 2026; v2, May 2026), \href{https://arxiv.org/abs/2603.10356}{arXiv:2603.10356}.
+
+\bibitem{DJ25}
+A.~W.~Dudek and D.~R.~Johnston,
+\emph{Almost primes between all squares},
+preprint (Jan.\ 2025), \href{https://arxiv.org/abs/2501.18048}{arXiv:2501.18048}.
+
+\bibitem{FJ26}
+A.~Fiori and M.~Jaskari,
+\emph{Explicit bounds for the prime number theorem},
+preprint (Sept.\ 2026), \href{https://arxiv.org/abs/2609.23222}{arXiv:2609.23222}.
+
+\bibitem{FI10}
+J.~Friedlander and H.~Iwaniec,
+\emph{Opera de Cribro},
+Amer.\ Math.\ Soc.\ Colloq.\ Publ., vol.~57, Amer.\ Math.\ Soc., Providence, RI, 2010.
+
+\bibitem{May13}
+J.~Maynard,
+\emph{On the Brun--Titchmarsh theorem},
+Acta Arith.\ \textbf{157} (2013), no.~3, 249--296,
+\href{https://eudml.org/doc/279293}{EuDML}.
+
+\bibitem{MV73}
+H.~L.~Montgomery and R.~C.~Vaughan,
+\emph{The large sieve},
+Mathematika \textbf{20} (1973), 119--134,
+\href{https://www.cambridge.org/core/journals/mathematika/article/large-sieve/2B0269C6D6662EED351C6C06AA8D62ED}{DOI:10.1112/S0025579300004708}.
+
+\bibitem{Pre84}
+E.~Preissmann,
+\emph{Sur une in\'egalit\'e de Montgomery et Vaughan},
+Enseign.\ Math.\ (2) \textbf{30} (1984), 95--113.
+
+\bibitem{Ram26a}
+O.~Ramar\'e,
+\emph{The large sieve through Parseval, Large sifted sets are regular},
+preprint (Sept.\ 2026), \href{https://arxiv.org/abs/2609.25879}{arXiv:2609.25879}.
+
+\bibitem{Ram26b}
+O.~Ramar\'e,
+\emph{The weighted large sieve through Parseval},
+preprint (Sept.\ 2026), \href{https://arxiv.org/abs/2609.25885}{arXiv:2609.25885}.
+
+\bibitem{RSP08}
+O.~Ramar\'e and J.-C.~Schlage-Puchta,
+\emph{Improving on the Brun--Titchmarsh theorem},
+Acta Arith.\ \textbf{131} (2008), no.~4, 351--366,
+\href{https://arxiv.org/abs/2607.04283}{arXiv:2607.04283}.
+
+\bibitem{Sel91}
+A.~Selberg,
+\emph{Lectures on sieves},
+in \emph{Collected Papers}, Vol.~II, Springer-Verlag, Berlin, 1991, pp.~65--247 (\S22; cf.\ \cite[Sections~1, 3]{RSP08}).
+
+\bibitem{WeeJac26}
+A.~Weeks,
+\emph{Explicit Polynomial Bounds for Jacobsthal's Function},
+preprint, v2.45 (Nov.\ 2026; \texttt{Jacobsthal\allowbreak Formal} \texttt{Lean~4.19.0} \texttt{V248} archive), \href{https://doi.org/10.5281/zenodo.24376184}{\texttt{doi:10.5281/\allowbreak zenodo.\allowbreak 24376184}}.
+
+\bibitem{WeeSub26}
+A.~Weeks,
+\emph{Odd Squarefree Semiprimes Between Consecutive Sub-Cubic Powers and Three-Almost-Primes in Both Oppermann Half-Intervals},
+preprint, v2 (Nov.\ 2026; \texttt{Subcubic} \texttt{Lean~4.19.0} Pass~152 archive), \href{https://doi.org/10.5281/zenodo.24376075}{\texttt{doi:10.5281/\allowbreak zenodo.\allowbreak 24376075}} (v1 at \href{https://doi.org/10.5281/zenodo.24234122}{\texttt{doi:10.5281/\allowbreak zenodo.\allowbreak 24234122}}).
+
+\bibitem{WeeTwinBrun26}
+A.~Weeks,
+\emph{Explicit Modulo-$6$ Parseval Large-Sieve Bounds for Twin Primes and Brun's Constant},
+preprint, v44 (Nov.\ 2026; \texttt{Twin\allowbreak Brun\allowbreak Sieve} \texttt{Lean~4.19.0} Pass~118 archive), \href{https://doi.org/10.5281/zenodo.24376138}{\texttt{doi:10.5281/\allowbreak zenodo.\allowbreak 24376138}}.
+
+\bibitem{WeeTwinJac26}
+A.~Weeks,
+\emph{Explicit Polynomial and Rankin--Selberg Bounds for the Two-Residue and Twin Jacobsthal Functions},
+preprint (Nov.\ 2026; \texttt{Twin\allowbreak Jacobsthal} \texttt{Lean~4.19.0} Pass~126 archive), \href{https://doi.org/10.5281/zenodo.24376219}{\texttt{doi:10.5281/\allowbreak zenodo.\allowbreak 24376219}}.
+
+\bibitem{WeeZeta26}
+A.~Weeks,
+\emph{Euler-Cell Continuation, Reflected Zero Bounds, and Explicit Prime-Distribution Estimates for $\zeta(s)$},
+preprint, v6 (Nov.\ 2026; \texttt{Euler\allowbreak Cell\allowbreak Core419} \texttt{Lean~4.19.0} Pass~20 archive), \href{https://doi.org/10.5281/zenodo.24376254}{\texttt{doi:10.5281/\allowbreak zenodo.\allowbreak 24376254}}.
+
+\bibitem{Yam23}
+T.~Yamada,
+\emph{Explicit improvements of the Brun--Titchmarsh theorem for arbitrary intervals},
+preprint (Dec.\ 2023), \href{https://arxiv.org/abs/2312.16090}{arXiv:2312.16090}.
+
+\bibitem{ZM17}
+M.~Ziller and J.~F.~Morack,
+\emph{Divisibility in paired progressions, Goldbach's conjecture, and the infinitude of prime pairs},
+preprint (June 2017), \href{https://arxiv.org/abs/1706.00317}{arXiv:1706.00317}.
+
+\end{thebibliography}}
+
+\end{document}
